@@ -38,3 +38,5 @@ O build de Pages copia os módulos compartilhados e gera apenas a configuração
 ## Desempenho (v8.2)
 
 `FramePacer` mantém deadlines de renderização; `FixedStepper` desacopla o movimento da taxa de quadros e limita a recuperação de atraso. `PoseCache` reutiliza geometria dos NPCs e a translação preserva a posição interpolada; o modo CPU integra decoração estática à camada de profundidade. O perfil de qualidade ajusta a escala com histerese, e o FPS observado é separado da meta configurada.
+
+O build Pages publica os módulos numa pasta com o número de versão e gera uma página de acesso direto, evitando carregar módulos de versões diferentes a partir do cache HTTP ou do service worker.

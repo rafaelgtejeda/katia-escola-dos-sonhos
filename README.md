@@ -76,6 +76,8 @@ A edição web estática usa os arquivos gerados por `npm run build:pages`. A br
 
 Jogue online: https://rafaelgtejeda.github.io/katia-escola-dos-sonhos/
 
+Acesso direto à versão 8.2.0: https://rafaelgtejeda.github.io/katia-escola-dos-sonhos/v8.2.0.html
+
 GitHub Pages não executa o Worker nem a API de nuvem. A edição estática mantém o progresso no navegador e permite exportar/importar JSON. Para transferir o progresso de outro domínio, exporte o backup na origem e importe no destino. Não há sincronização automática.
 
 ## Desenvolvimento e qualidade
