@@ -1,5 +1,5 @@
 const BASE=new URL(self.registration.scope).pathname;
-const CACHE='katia-school-portable-v8-1-'+BASE;
+const CACHE='katia-school-portable-v8-2-'+BASE;
 const AUDIO=['/assets/audio/tema-escola.mp3','/assets/audio/collect.mp3','/assets/audio/reward.mp3','/assets/audio/build.mp3','/assets/audio/bell.mp3','/assets/audio/step.mp3','/assets/audio/click.mp3'];
 const ASSETS=['/','/index.html','/v3.css','/main3.mjs','/model.mjs','/school.mjs','/life.mjs','/save-tools.mjs','/save-repository.mjs','/deployment.mjs','/audio.mjs','/performance.mjs','/engine.mjs','/animation.mjs','/world.mjs','/npc.mjs','/joystick.mjs','/assets/katia.webp','/assets/katia-walk-v6.webp','/assets/katia-idle-v6.webp','/assets/katia-diagonal-idle.webp','/assets/katia-diagonal-walk.webp','/assets/icon-192.png','/assets/icon-512.png','/assets/patio-ambience.mp3','/manifest.webmanifest'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS.map(p=>new URL('.'+p,self.registration.scope).href))).then(()=>self.skipWaiting())));

@@ -75,3 +75,5 @@
 .decor-slot{position:absolute;transform:translate(-50%,-50%);min-width:26px;height:26px;background:#fcf8d9;border:2px solid #3c8068;border-radius:8px;display:grid;place-items:center;font-size:13px;font-weight:900;z-index:2}
 .staff-tools{flex-wrap:wrap}
 .volume-row{display:grid;grid-template-columns:74px 1fr 42px;align-items:center;gap:12px;padding:5px 11px 12px;font-size:13px;color:#315e4a;font-weight:750}.volume-row input{accent-color:#318363;width:100%;min-width:0;cursor:pointer}.volume-row output{text-align:right;font-variant-numeric:tabular-nums}
+
+#fps-monitor{position:fixed;z-index:9;left:10px;bottom:calc(90px + env(safe-area-inset-bottom));padding:5px 9px;border-radius:8px;background:#133b35e8;color:#efffe8;font:600 11px/1.3 system-ui;pointer-events:none;max-width:95vw;white-space:nowrap;font-variant-numeric:tabular-nums}#fps-monitor[hidden]{display:none}
