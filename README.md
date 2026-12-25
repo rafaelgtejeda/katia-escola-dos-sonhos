@@ -2,7 +2,7 @@
 
 **Um jogo 3D original de gerenciamento escolar e evolução de uma comunidade, ambientado na cidade fictícia de DobraCity.**
 
-**Versão 8.2.2 — Identidade visual PWA** · Português brasileiro · JavaScript ES Modules · WebGL · PWA · Node.js para desenvolvimento
+**Versão 8.2.3 — Áudio e integração Android** · Português brasileiro · JavaScript ES Modules · WebGL · PWA · Node.js para desenvolvimento
 
 ## Sobre o jogo
 
@@ -76,7 +76,7 @@ A edição web estática usa os arquivos gerados por `npm run build:pages`. A br
 
 Jogue online: https://rafaelgtejeda.github.io/katia-escola-dos-sonhos/
 
-Acesso direto à versão 8.2.2: https://rafaelgtejeda.github.io/katia-escola-dos-sonhos/v8.2.2.html
+Acesso direto à versão 8.2.3: https://rafaelgtejeda.github.io/katia-escola-dos-sonhos/v8.2.3.html
 
 GitHub Pages não executa o Worker nem a API de nuvem. A edição estática mantém o progresso no navegador e permite exportar/importar JSON. Para transferir o progresso de outro domínio, exporte o backup na origem e importe no destino. Não há sincronização automática.
 
@@ -106,3 +106,7 @@ A exportação utiliza os atlas WebP em vez dos PNGs antigos e não inclui crede
 ### Ícones PWA (8.2.2)
 
 Nova identidade visual com o retrato da Kátia, livro e escola. O manifesto usa PNG de 192 e 512 pixels para instalação e um conjunto separado de ícones maskable com margem segura. O HTML declara favicons de 16, 32 e 48 pixels (além do ICO) e Apple Touch Icons de 152, 167 e 180 pixels. Os caminhos versionados evitam misturar a arte antiga com a nova; os ícones também são pré-armazenados para uso offline. A atualização do ícone de um PWA já instalado depende do sistema e do navegador.
+
+### Áudio do jogo (8.2.3)
+
+Música e ambiente usam o mixer Web Audio por padrão, sem elementos de mídia contínua que acionem o player do navegador. Os sons pausam quando o documento fica oculto ou sai de página, retomando a posição ao voltar. Se a API ou a decodificação falhar, o player de compatibilidade usa Media Session com a capa PWA atual e controles de reprodução. A exibição final de controles nativos depende do navegador e do Android/iOS.

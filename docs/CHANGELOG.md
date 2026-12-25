@@ -102,3 +102,9 @@ A exportação pública contém os atlas WebP usados pelo jogo; os três PNGs an
 
 - Nova arte original de instalação em 192/512 px, variantes maskable separadas com área segura, favicons PNG/ICO e Apple Touch Icons 152/167/180 px.
 - Metadados, cache offline, URLs versionadas e testes de dimensões e entrega de arquivos. O identificador do PWA e as chaves de progresso permanecem inalterados.
+
+## v8.2.3 — Áudio e integração Android
+
+- Música e ambiente migrados para Web Audio, evitando transformar o jogo em player de música em uso normal.
+- Pausa no segundo plano, retomada da posição, cancelamento de efeitos e proteção contra decodificação atrasada.
+- Player de compatibilidade com capa PWA atual, metadados e botões play/pause/stop; limpeza da sessão ao ocultar o jogo.
