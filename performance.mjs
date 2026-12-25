@@ -16,13 +16,15 @@ export function makeQuality(mobile,software,mode='auto',requested=0){
  const fps=deviceTarget(mobile,software,mode,requested);
  return {mode,mobile,software,fps,requested,scale:software?.78:mode==='eco'?.72:mode==='high'?1:mobile?.82:1,detail:software?.50:mode==='eco'?.58:mode==='high'?1:mobile?.72:1,slow:0,fast:0};
 }
-export function adaptQuality(q,cost,actualFps){
+export function adaptQuality(q,cost,actualFps,moving=false){
  if(q.mode==='high'&&!q.software)return q;
+ // Do not resize the canvas or change mesh detail during camera motion.
+ if(moving){q.slow=0;q.fast=0;return q}
  const budget=1000/q.fps;
- if(cost>budget*.82||actualFps<q.fps*.94){q.slow++;q.fast=0}
+ if(cost>budget*.82||(cost>budget*.40&&actualFps<q.fps*.94)){q.slow++;q.fast=0}
  else if(cost<budget*.44&&actualFps>=q.fps*.98){q.fast++;q.slow=0}
  else{q.slow=0;q.fast=0}
- if(q.slow>=2){q.scale=Math.max(q.software?.43:.45,q.scale-.09);q.detail=Math.max(q.software?.38:.46,q.detail-.06);q.slow=0}
+ if(q.slow>=2){q.scale=Math.max(q.software?.60:.64,q.scale-.06);q.detail=Math.max(q.software?.42:.52,q.detail-.04);q.slow=0}
  if(q.fast>=6){q.scale=Math.min(q.software?.90:q.mode==='eco'?.78:1,q.scale+.04);q.detail=Math.min(q.software?.62:q.mode==='eco'?.65:q.mobile?.82:1,q.detail+.03);q.fast=0}return q;
 }
 // Maintain a deadline instead of rounding every frame to a display refresh.
@@ -60,3 +62,13 @@ export function chunkMesh(data,cell=7){
  return [...chunks.values()].map(c=>({...c,data:new Float32Array(c.data),center:c.min.map((n,i)=>(n+c.max[i])*.5),radius:c.min.map((n,i)=>(c.max[i]-n)*.5)}));
 }
 export function chunkVisible(c,r){let d=c.center.map((n,i)=>n-r.target[i]),project=(v,a)=>v[0]*a[0]+v[1]*a[1]+v[2]*a[2],extent=a=>Math.abs(a[0])*c.radius[0]+Math.abs(a[1])*c.radius[1]+Math.abs(a[2])*c.radius[2];return Math.abs(project(d,r.right))<=r.halfW+extent(r.right)&&Math.abs(project(d,r.up))<=r.half+extent(r.up)}
+
+// Follow with a small dead zone, continuous easing, and exact settling for the CPU's static cache.
+export function cameraFollow(current,aim,dt,deadZone=.0,rate=5){
+ const dx=aim.x-current.x,dz=aim.z-current.z,d=Math.hypot(dx,dz);
+ if(d<=deadZone+.001)return {...current};
+ const amount=(d-deadZone)*(1-Math.exp(-Math.max(0,dt)*rate));
+ if(d-deadZone<.008)return {x:aim.x-dx/d*deadZone,z:aim.z-dz/d*deadZone};
+ return {x:current.x+dx/d*amount,z:current.z+dz/d*amount};
+}
+export function smoothValue(current,target,dt,rate=7){return Math.abs(target-current)<.004?target:current+(target-current)*(1-Math.exp(-Math.max(0,dt)*rate))}
