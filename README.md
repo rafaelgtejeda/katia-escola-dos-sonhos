@@ -2,7 +2,7 @@
 
 **Um jogo 3D original de gerenciamento escolar e evolução de uma comunidade, ambientado na cidade fictícia de DobraCity.**
 
-**Versão 8.2.4 — Nitidez em movimento** · Português brasileiro · JavaScript ES Modules · WebGL · PWA · Node.js para desenvolvimento
+**Versão 8.2.5 — Estabilidade, salvamentos e controles** · Português brasileiro · JavaScript ES Modules · WebGL · PWA · Node.js para desenvolvimento
 
 ## Sobre o jogo
 
@@ -76,7 +76,7 @@ A edição web estática usa os arquivos gerados por `npm run build:pages`. A br
 
 Jogue online: https://rafaelgtejeda.github.io/katia-escola-dos-sonhos/
 
-Acesso direto à versão 8.2.4: https://rafaelgtejeda.github.io/katia-escola-dos-sonhos/v8.2.4.html
+Acesso direto à versão 8.2.5: https://rafaelgtejeda.github.io/katia-escola-dos-sonhos/v8.2.5.html
 
 GitHub Pages não executa o Worker nem a API de nuvem. A edição estática mantém o progresso no navegador e permite exportar/importar JSON. Para transferir o progresso de outro domínio, exporte o backup na origem e importe no destino. Não há sincronização automática.
 
@@ -118,3 +118,15 @@ O renderer CPU usa resolução interna maior, mantém a cena estática em cache 
 ### Política de regressão
 
 Antes de publicar, executar `npm run validate:release`. Toda correção deve incluir teste automatizado que reproduza o defeito, sempre que tecnicamente possível. Os testes existentes cobrem economia, saves, NPCs, cenários, caminhos e interações, áudio, PWA, FPS e renderização. A suíte de renderização compara pixel a pixel (cor e profundidade) o cache deslocado com uma renderização integral. A validação estática também verifica os arquivos reais que serão publicados. A automação em `.github/workflows/regression.yml` executa as verificações em pushes e pull requests para main. Uma aprovação nos testes não substitui a verificação de fluidez no aparelho físico.
+
+
+### Estabilidade e controles (8.2.5)
+
+- Controle de qualidade com velocímetro, três modos, indicação independente da renderização CPU/WebGL e alteração sem recarregar a página.
+- Ícones vetoriais dos controles principais e menu; alvos de toque maiores em smartphones.
+- Salvamento validado antes da migração: backup íntegro preservado quando a cópia principal contém dados inválidos.
+- A localização da Kátia é restaurada quando válida, com recuperação de colisões durante a construção do cenário.
+- A rede escolar recebe 5 moedas a cada 20 segundos enquanto possuir pelo menos uma horta, inclusive offline (limite de duas horas), independentemente do campus ativo. Frações de período são preservadas.
+- O PWA pré-armazena o áudio e a edição legada; atualizações aguardam o fechamento do jogo ou aprovação em Configurações. Mantém um cache anterior para versões abertas.
+- A suíte verifica 64 configurações externas e 928 destinos com percurso de ida e volta. O teste Chromium móvel verifica controles, persistência e offline. Para executá-lo localmente, instale Playwright 1.51.1, rode `npx playwright install chromium` e `npm run build:pages && npm run test:browser`.
+- A taxa de FPS deve ser medida em um smartphone físico: Chromium automatizado não reproduz a GPU, temperatura ou condições reais de cada aparelho.

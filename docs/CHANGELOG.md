@@ -115,3 +115,10 @@ A exportação pública contém os atlas WebP usados pelo jogo; os três PNGs an
 - Cache estático ortográfico incremental: deslocamento inteiro por pixel, reuso de cor/profundidade, renderização das faixas expostas e invalidação na rotação, zoom ou iluminação.
 - Filtragem bilinear de sprites CPU sem vazamento entre quadros. Monitor informa resolução real.
 - Testes de paridade visual e profundidade, 49 deslocamentos assinados, filtros e política de resolução; validação do build estático e workflow de regressão.
+
+## v8.2.5 — Estabilidade, salvamentos e controles
+- Correção da seleção de backup válido e proteção da cópia anterior.
+- Renda offline integrada à rede de campi; posição persistida e validada.
+- Seletor gráfico sem recarregamento, ícones de controle e menu e melhor área de toque.
+- Cache offline de áudio, edição legada e atualização explícita do PWA.
+- Cobertura de 928 pontos em 64 configurações e teste de Chromium móvel.

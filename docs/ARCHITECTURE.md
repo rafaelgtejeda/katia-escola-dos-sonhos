@@ -48,3 +48,6 @@ O build Pages publica os módulos numa pasta com o número de versão e gera uma
 ### Estabilidade visual (8.2.4)
 
 `render-stability.mjs` contém funções puras para dimensionamento, alinhamento do cache ortográfico, deslocamento dos buffers e filtragem bilinear. `SoftwareRenderer` reaproveita cor e profundidade quando projeção e iluminação não mudam; somente os retângulos recém-expostos são rastrizados. O renderer invalida o cache se o cenário, tamanho, orientação, zoom ou iluminação mudarem. A saída e a lógica são verificadas contra uma renderização integral.
+
+### Integridade e qualidade (8.2.5)
+O modelo valida os campos essenciais antes de migrar a cópia local. O repositório prioriza a primeira cópia válida e o salvamento não sobrescreve um backup íntegro com uma cópia inválida. O domínio calcula a renda de horta da rede, mantendo o restante do período. A localização é validada por campus, sala e limites antes de ser ajustada pelo sistema de colisão. A seleção de qualidade é independente do backend de renderização. O service worker aguarda ativação segura e mantém um cache anterior.
