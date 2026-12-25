@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {overlaps,labelPosition} from '../web/hud-layout.mjs';
+const viewport={width:390,height:844},cam={x:288,y:465,w:92,h:182},action={x:52,y:656,w:286,h:57},dock={x:12,y:733,w:366,h:70};
+assert(!overlaps(action,cam));assert(!overlaps(dock,action));assert(!overlaps(cam,dock));
+assert.equal(labelPosition({x:340,y:520},100,28,viewport,[cam]),null);
+const shifted=labelPosition({x:194,y:655},130,28,viewport,[action]);assert(shifted);assert(!overlaps(shifted.box,action,4));
+assert.equal(labelPosition({x:15,y:420},100,28,viewport,[]),null);
+assert.equal(labelPosition({x:194,y:790},180,28,viewport,[dock,action]),null);
+const html=readFileSync('web/index.html','utf8'),css=readFileSync('web/v3.css','utf8');
+for(const [panel,emoji] of Object.entries({bag:'🎒',map:'🗺️',tasks:'📋',build:'🔨',staff:'👥',school:'🏆'}))assert(html.includes('data-panel="'+panel+'"><span>'+emoji+'</span>'));
+assert(html.includes('class="hud-bottom"'));assert(css.includes('grid-template-columns:minmax(0,1fr) auto'));assert(css.includes('pointer-events:none'));
+console.log('PASS: restored original colored menu icons, HUD layout, control avoidance and label clipping.');

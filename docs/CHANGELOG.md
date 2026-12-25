@@ -130,3 +130,8 @@ A exportação pública contém os atlas WebP usados pelo jogo; os três PNGs an
 - NPCs permanecem no local durante reformas, recalculando as rotas.
 - Regressões de conservação do inventário, limites, tarefas bloqueadas, recompensas, migração, rotinas e interface Chromium.
 - Recuperação do contexto de áudio interrompido, fechado ou com retomada pendente; ação explícita de reativação e testes de regressão.
+
+## v8.3.1 — Interface mobile e ícones clássicos
+- Restaurados os seis ícones coloridos anteriores da navegação.
+- Grade de HUD sem sobreposição de câmera, ação e barra.
+- Posicionamento de rótulos evita controles e bordas, com validação geométrica e cinco resoluções de navegador.

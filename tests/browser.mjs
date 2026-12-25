@@ -44,6 +44,23 @@ try{
  await page.locator('#close').click();
  // The quality control remains accessible and touchable on a narrow mobile viewport.
  const box=await control.boundingBox();assert(box.width>=40&&box.height>=40);
+ const hudChecks=[];
+ for(const [width,height] of [[320,568],[390,844],[432,900],[844,390],[1024,768]]){
+  await page.setViewportSize({width,height});await page.waitForTimeout(300);
+  const geometry=await page.evaluate(()=>{
+   const rect=el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}};
+   const selectors=['.cam','.actions','.dock'];
+   return {zones:selectors.map(sel=>rect(document.querySelector(sel))),buttons:[...document.querySelectorAll('.dock button')].map(rect),icons:[...document.querySelectorAll('.dock button span')].map(el=>el.textContent),width:innerWidth,height:innerHeight}
+  });
+  const hit=(a,b)=>a.x<b.x+b.w-.5&&a.x+a.w>b.x+.5&&a.y<b.y+b.h-.5&&a.y+a.h>b.y+.5;
+  for(let i=0;i<geometry.zones.length;i++){const a=geometry.zones[i];assert(a.x>=-1&&a.y>=-1&&a.x+a.w<=geometry.width+1&&a.y+a.h<=geometry.height+1,'HUD out of bounds at '+width+'x'+height);for(let j=i+1;j<geometry.zones.length;j++)assert(!hit(a,geometry.zones[j]),'HUD overlap at '+width+'x'+height)}
+  for(let i=0;i<geometry.buttons.length-1;i++)assert(!hit(geometry.buttons[i],geometry.buttons[i+1]),'menu overlap');
+  assert.deepEqual(geometry.icons,['🎒','🗺️','📋','🔨','👥','🏆']);
+  hudChecks.push(width+'x'+height);
+ }
+ console.log('PASS: non-overlapping HUD, original colorful icons and in-bounds controls at '+hudChecks.join(', '));
+ await page.setViewportSize({width:390,height:844});
+
  await page.evaluate(async()=>{await navigator.serviceWorker.ready});
  await page.waitForFunction(()=>!!navigator.serviceWorker.controller,{timeout:30000});
  await ctx.setOffline(true);

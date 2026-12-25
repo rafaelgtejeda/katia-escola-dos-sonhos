@@ -2,7 +2,7 @@
 
 **Um jogo 3D original de gerenciamento escolar e evolução de uma comunidade, ambientado na cidade fictícia de DobraCity.**
 
-**Versão 8.3.0 — Escola viva e gestão de recursos** · Português brasileiro · JavaScript ES Modules · WebGL · PWA · Node.js para desenvolvimento
+**Versão 8.3.1 — Interface mobile e ícones clássicos** · Português brasileiro · JavaScript ES Modules · WebGL · PWA · Node.js para desenvolvimento
 
 ## Sobre o jogo
 
@@ -76,7 +76,7 @@ A edição web estática usa os arquivos gerados por `npm run build:pages`. A br
 
 Jogue online: https://rafaelgtejeda.github.io/katia-escola-dos-sonhos/
 
-Acesso direto à versão 8.3.0: https://rafaelgtejeda.github.io/katia-escola-dos-sonhos/v8.3.0.html
+Acesso direto à versão 8.3.1: https://rafaelgtejeda.github.io/katia-escola-dos-sonhos/v8.3.1.html
 
 GitHub Pages não executa o Worker nem a API de nuvem. A edição estática mantém o progresso no navegador e permite exportar/importar JSON. Para transferir o progresso de outro domínio, exporte o backup na origem e importe no destino. Não há sincronização automática.
 
@@ -140,3 +140,10 @@ Antes de publicar, executar `npm run validate:release`. Toda correção deve inc
 - Salvamentos antigos recebem o estoque inicial sem alterar sua verba, mochila ou construções. Os preços e quantidades são parâmetros de equilíbrio do jogo e podem ser ajustados após testes com jogadores.
 
 - Recuperação de áudio quando Android interrompe ou encerra o contexto Web Audio. Configurações → Reativar áudio permite recuperar manualmente sem redefinir o progresso ou alterar os volumes. O som continua pausado fora do jogo.
+
+### Interface mobile (8.3.1)
+
+- Ícones coloridos originais da barra inferior restaurados; o menu mantém seus seis atalhos.
+- Grade responsiva reserva regiões separadas para a câmera, ação e navegação, respeitando orientação e áreas seguras.
+- Rótulos de cenário evitam os controles e bordas por meio de cálculo geométrico, com medições do HUD apenas quando o layout muda.
+- Regressão Chromium mede a interface em cinco resoluções de retrato, paisagem e desktop.

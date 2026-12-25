@@ -54,3 +54,6 @@ O modelo valida os campos essenciais antes de migrar a cópia local. O repositó
 
 ### Estoque e projetos por campus (8.3.0)
 `school-stock.mjs` concentra regras de inventário escolar, capacidade, encomendas, alocação diária e projetos semanais. Os estados são armazenados por identificador de campus em `schoolStock`. As transferências conservam quantidade e não premiam XP; tarefas visíveis e remotas usam `completeStaffTask` com a mesma validação de material. O registro de atividades é compartilhado entre ações manuais e automáticas, sem contabilizar tarefas bloqueadas. O modelo inicializa a estrutura em saves antigos; o controlador somente apresenta ações e resultados.
+
+### Interface responsiva e regiões protegidas (8.3.1)
+A grade do HUD separa controles da câmera, ação e navegação. `hud-layout.mjs` fornece cálculo geométrico testável para os rótulos. ResizeObserver atualiza o cache de retângulos quando os componentes mudam de tamanho, sem medições contínuas na renderização.
