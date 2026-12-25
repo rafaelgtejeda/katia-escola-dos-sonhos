@@ -1,3 +1,4 @@
+import {renderDimensions,sameProjection,projectionShift,snapTranslation,exposedRects,scrollBuffer,chunkIntersectsRects,sampleSprite} from './render-stability.mjs';
 import {chunkMesh,chunkVisible} from './performance.mjs';
 const TAU=Math.PI*2,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 export const lerp=(a,b,t)=>a+(b-a)*t;
@@ -43,7 +44,8 @@ void main(){vec3 n=normalize(vNormal);vec3 light=normalize(vec3(-0.6,1.,0.75));f
 function compile(gl,type,src){let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s}
 export class Renderer{
  constructor(canvas){this.canvas=canvas;let gl=canvas.getContext('webgl',{alpha:true,antialias:true,depth:true,premultipliedAlpha:false,powerPreference:'high-performance'})||canvas.getContext('experimental-webgl');if(!gl)throw new Error('WebGL indisponível');this.gl=gl;let p=gl.createProgram();gl.attachShader(p,compile(gl,gl.VERTEX_SHADER,VS));gl.attachShader(p,compile(gl,gl.FRAGMENT_SHADER,FS));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));gl.useProgram(p);this.program=p;this.attrs=['aPosition','aNormal','aColor'].map(k=>gl.getAttribLocation(p,k));this.u={};for(let k of ['uTarget','uRight','uUp','uView','uHalf','uNight'])this.u[k]=gl.getUniformLocation(p,k);this.staticBuffer=gl.createBuffer();this.dynamicBuffer=gl.createBuffer();this.staticCount=0;this.lights=[];this.lightBuffer=new Float32Array(MAX_LIGHTS*4);this.uLights=gl.getUniformLocation(p,'uLights[0]');gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.clearColor(0,0,0,0);this.yaw=.78;this.pitch=.75;this.target=[10,0,10];this.half=13;this.width=1;this.height=1;this.resize()}
- resize(){let w=this.canvas.clientWidth,h=this.canvas.clientHeight,ratio=Math.min(w<700?1:2,devicePixelRatio||1,Math.sqrt(3840*2160/Math.max(1,w*h)))*(this.resolutionScale||1);if(this.canvas.width!==Math.floor(w*ratio)||this.canvas.height!==Math.floor(h*ratio)){this.canvas.width=Math.floor(w*ratio);this.canvas.height=Math.floor(h*ratio);this.gl.viewport(0,0,this.canvas.width,this.canvas.height)}this.width=w;this.height=h}
+ resize(){let w=this.canvas.clientWidth,h=this.canvas.clientHeight,dim=renderDimensions(w,h,{mode:this.qualityMode||'auto',scale:this.resolutionScale||1,dpr:globalThis.devicePixelRatio||1});if(this.canvas.width!==dim.width||this.canvas.height!==dim.height){this.canvas.width=dim.width;this.canvas.height=dim.height;this.gl.viewport(0,0,dim.width,dim.height)}this.width=w;this.height=h}
+
  basis(){let a=this.yaw,b=this.pitch;this.right=[Math.cos(a),0,-Math.sin(a)];this.view=[Math.sin(a)*Math.cos(b),Math.sin(b),Math.cos(a)*Math.cos(b)];this.up=cross(this.view,this.right);this.halfW=this.half*this.width/this.height}
  project(x,y,z){let d=sub([x,y,z],this.target);return {x:this.width*(.5+dot(d,this.right)/this.halfW/2),y:this.height*(.5-dot(d,this.up)/this.half/2),depth:dot(d,this.view)}}
  groundAt(sx,sy){let u=(sx/this.width*2-1)*this.halfW,v=(1-sy/this.height*2)*this.half;let p=this.target.map((e,i)=>e+u*this.right[i]+v*this.up[i]);let t=-p[1]/this.view[1];return{x:p[0]+t*this.view[0],z:p[2]+t*this.view[2]}}
@@ -69,36 +71,52 @@ export function route(start,end,solid,bounds,step=.38){let W=Math.ceil(bounds.w/
 // Cached static color/depth layers let animated meshes remain correctly occluded.
 export class SoftwareRenderer{
  constructor(canvas){this.canvas=canvas;this.ctx=canvas.getContext('2d',{alpha:true});if(!this.ctx)throw Error('Canvas indisponível');this.yaw=.78;this.pitch=.75;this.target=[10,0,10];this.half=13;this.width=1;this.height=1;this.static=[];this.cacheKey='';this.lights=[];this.software=true;this.resize()}
- resize(){let w=this.canvas.clientWidth,h=this.canvas.clientHeight,ratio=(w<700?Math.min(1,285/w,445/h):Math.min(1,640/w,420/h))*(this.resolutionScale||1);if(this.canvas.width!==Math.floor(w*ratio)||this.canvas.height!==Math.floor(h*ratio)){this.canvas.width=Math.max(1,Math.floor(w*ratio));this.canvas.height=Math.max(1,Math.floor(h*ratio));this.image=this.ctx.createImageData(this.canvas.width,this.canvas.height);this.colors=new Uint32Array(this.image.data.buffer);this.depth=new Float32Array(this.colors.length);this.staticColors=new Uint32Array(this.colors.length);this.staticDepth=new Float32Array(this.colors.length);this.cacheKey=''}this.width=w;this.height=h;this.ratio=ratio}
- basis(){Renderer.prototype.basis.call(this)}
+ resize(){let w=this.canvas.clientWidth,h=this.canvas.clientHeight,dim=renderDimensions(w,h,{software:true,mode:this.qualityMode||'auto',scale:this.resolutionScale||1,dpr:globalThis.devicePixelRatio||1});if(this.canvas.width!==dim.width||this.canvas.height!==dim.height||!this.colors){this.canvas.width=dim.width;this.canvas.height=dim.height;this.image=this.ctx.createImageData(dim.width,dim.height);this.colors=new Uint32Array(this.image.data.buffer);this.depth=new Float32Array(this.colors.length);this.staticColors=new Uint32Array(this.colors.length);this.staticDepth=new Float32Array(this.colors.length);this.cacheKey='';this.staticView=null}this.width=w;this.height=h;this.ratio=dim.ratio}
+ basis(){Renderer.prototype.basis.call(this);snapTranslation(this,this.staticView)}
+
  project(x,y,z){return Renderer.prototype.project.call(this,x,y,z)}
  groundAt(x,y){return Renderer.prototype.groundAt.call(this,x,y)}
- setStatic(m){this.static=chunkMesh(m.data);this.cacheKey=''}
+ setStatic(m){this.static=chunkMesh(m.data);this.cacheKey='';this.staticView=null}
  staticShade(chunk,night,key){if(chunk.shadeKey===key&&chunk.shades)return chunk.shades;let data=chunk.data,colors=new Uint32Array(data.length/27);for(let i=0;i<data.length;i+=27){let nx=(data[i+3]+data[i+12]+data[i+21])/3,ny=(data[i+4]+data[i+13]+data[i+22])/3,nz=(data[i+5]+data[i+14]+data[i+23])/3;colors[i/27]=this.triangleColor(data,i,nx,ny,nz,night)}chunk.shadeKey=key;chunk.shades=colors;return colors}
  triangleColor(data,i,nx,ny,nz,night){let diffuse=Math.max(0,-nx*.43+ny*.72+nz*.55),light=.64+.16*Math.max(ny,0)+.25*diffuse,local=night>0?localLight((data[i]+data[i+9]+data[i+18])/3,(data[i+1]+data[i+10]+data[i+19])/3,(data[i+2]+data[i+11]+data[i+20])/3,this.lights):{power:0,emit:0},rgb=nightTint(data[i+6]*light*1.04,data[i+7]*light*1.02,data[i+8]*light,night,local.power,local.emit),r=Math.round(rgb[0]*255),g=Math.round(rgb[1]*255),bl=Math.round(rgb[2]*255);return (255<<24)|(bl<<16)|(g<<8)|r}
- raster(data,night,colors,depths,shades=null){let rx=this.right,up=this.up,v=this.view,tx=this.target[0],ty=this.target[1],tz=this.target[2],W=this.canvas.width,H=this.canvas.height,hw=W/2,hh=H/2,kx=hw/this.halfW,ky=hh/this.half;
+ raster(data,night,colors,depths,shades=null,rects=null){let rx=this.right,up=this.up,v=this.view,tx=this.target[0],ty=this.target[1],tz=this.target[2],W=this.canvas.width,H=this.canvas.height,hw=W/2,hh=H/2,kx=hw/this.halfW,ky=hh/this.half;
  const X=(x,y,z)=>hw+((x-tx)*rx[0]+(y-ty)*rx[1]+(z-tz)*rx[2])*kx,Y=(x,y,z)=>hh-((x-tx)*up[0]+(y-ty)*up[1]+(z-tz)*up[2])*ky,Z=(x,y,z)=>x*v[0]+y*v[1]+z*v[2];
  for(let i=0;i<data.length;i+=27){let x=data[i],y=data[i+1],z=data[i+2],x1=data[i+9],y1=data[i+10],z1=data[i+11],x2=data[i+18],y2=data[i+19],z2=data[i+20];let nx=(data[i+3]+data[i+12]+data[i+21])/3,ny=(data[i+4]+data[i+13]+data[i+22])/3,nz=(data[i+5]+data[i+14]+data[i+23])/3;if(nx*v[0]+ny*v[1]+nz*v[2]<-.05)continue;
  let ax=X(x,y,z),ay=Y(x,y,z),bx=X(x1,y1,z1),by=Y(x1,y1,z1),cx=X(x2,y2,z2),cy=Y(x2,y2,z2),az=Z(x,y,z),bz=Z(x1,y1,z1),cz=Z(x2,y2,z2);let minX=Math.max(0,Math.floor(Math.min(ax,bx,cx))),maxX=Math.min(W-1,Math.ceil(Math.max(ax,bx,cx))),minY=Math.max(0,Math.floor(Math.min(ay,by,cy))),maxY=Math.min(H-1,Math.ceil(Math.max(ay,by,cy)));if(maxX<minX||maxY<minY)continue;
  let divisor=(by-cy)*(ax-cx)+(cx-bx)*(ay-cy);if(Math.abs(divisor)<.025)continue;let inv=1/divisor,du=(by-cy)*inv,dv=(cy-ay)*inv,dyu=(cx-bx)*inv,dyv=(ax-cx)*inv;
  let color=shades?shades[i/27]:this.triangleColor(data,i,nx,ny,nz,night);
- for(let py=minY;py<=maxY;py++){let u=du*(minX+.5-cx)+dyu*(py+.5-cy),vv=dv*(minX+.5-cx)+dyv*(py+.5-cy),index=py*W+minX;for(let px=minX;px<=maxX;px++,index++,u+=du,vv+=dv){if(u>=-.001&&vv>=-.001&&u+vv<=1.001){let d=cz+(az-cz)*u+(bz-cz)*vv;if(d>=depths[index]){depths[index]=d;colors[index]=color}}}}
+ for(let r=0;r<(rects?.length||1);r++){let clip=rects?.[r],l=clip?Math.max(minX,clip.x0):minX,rr=clip?Math.min(maxX,clip.x1):maxX,top=clip?Math.max(minY,clip.y0):minY,bottom=clip?Math.min(maxY,clip.y1):maxY;if(l>rr||top>bottom)continue;
+ for(let py=top;py<=bottom;py++){let u=du*(l+.5-cx)+dyu*(py+.5-cy),vv=dv*(l+.5-cx)+dyv*(py+.5-cy),index=py*W+l;for(let px=l;px<=rr;px++,index++,u+=du,vv+=dv){if(u>=-.001&&vv>=-.001&&u+vv<=1.001){let d=cz+(az-cz)*u+(bz-cz)*vv;if(d>=depths[index]){depths[index]=d;colors[index]=color}}}}}
  }}
  drawSprite(sprite,night=0){
  if(!sprite?.image?.complete||!sprite.image.naturalWidth)return;
  this.spriteCache??=new WeakMap();let atlas=this.spriteCache.get(sprite.image);
  if(!atlas){let c=document.createElement('canvas');c.width=sprite.image.naturalWidth;c.height=sprite.image.naturalHeight;let cx=c.getContext('2d',{willReadFrequently:true});cx.drawImage(sprite.image,0,0);atlas=cx.getImageData(0,0,c.width,c.height);this.spriteCache.set(sprite.image,atlas)}
- let r=spriteProjection(this,sprite),scale=this.ratio,W=this.canvas.width,H=this.canvas.height,L=r.left*scale,R=r.right*scale,T=r.top*scale,B=r.bottom*scale;
+ let r=spriteProjection(this,sprite),W=this.canvas.width,H=this.canvas.height,sxScale=W/this.width,syScale=H/this.height,L=r.left*sxScale,R=r.right*sxScale,T=r.top*syScale,B=r.bottom*syScale;
  let base=dot(this.target,this.view),cols=sprite.cols||4,rows=sprite.rows||4,aw=atlas.width/cols,ah=atlas.height/rows,src=atlas.data,dst=this.image.data;
- let sx0=sprite.col*aw,sy0=sprite.row*ah,local=night>0?localLight(sprite.x,.9,sprite.z,this.lights).power:0;
- for(let y=Math.max(0,Math.floor(T));y<Math.min(H,Math.ceil(B));y++){let v=(y+.5-T)/(B-T);if(v<0||v>=1)continue;let sy=Math.min(atlas.height-1,Math.floor(sy0+v*ah)),depth=base+lerp(r.depthTop,r.depthBottom,v);
+ let sx0=sprite.col*aw,sy0=sprite.row*ah,sample=[0,0,0,0],minSX=Math.ceil(sx0),minSY=Math.ceil(sy0),maxSX=Math.max(minSX,Math.ceil(sx0+aw)-1),maxSY=Math.max(minSY,Math.ceil(sy0+ah)-1),local=night>0?localLight(sprite.x,.9,sprite.z,this.lights).power:0;
+ for(let y=Math.max(0,Math.floor(T));y<Math.min(H,Math.ceil(B));y++){let v=(y+.5-T)/(B-T);if(v<0||v>=1)continue;let sy=sy0+v*ah-.5,depth=base+lerp(r.depthTop,r.depthBottom,v);
  for(let x=Math.max(0,Math.floor(L));x<Math.min(W,Math.ceil(R));x++){let u=(x+.5-L)/(R-L),ind=y*W+x;if(u<0||u>=1||depth+0.008<this.depth[ind])continue;
- let sx=Math.min(atlas.width-1,Math.floor(sx0+u*aw)),si=(sy*atlas.width+sx)*4,a=src[si+3]/255;if(a<.035)continue;
- let di=ind*4,red=src[si],green=src[si+1],blue=src[si+2];if(sprite.outfit||night>0){let c=uniformTint(red/255,green/255,blue/255,sprite.outfit),t=nightTint(...c,night,local);red=t[0]*255;green=t[1]*255;blue=t[2]*255;}
+ let sx=sx0+u*aw-.5;sampleSprite(src,atlas.width,sx,sy,minSX,minSY,maxSX,maxSY,sample);let a=sample[3];if(a<.035)continue;
+ let di=ind*4,red=sample[0],green=sample[1],blue=sample[2];if(sprite.outfit||night>0){let c=uniformTint(red/255,green/255,blue/255,sprite.outfit),t=nightTint(...c,night,local);red=t[0]*255;green=t[1]*255;blue=t[2]*255;}
  dst[di]=Math.round(red*a+dst[di]*(1-a));dst[di+1]=Math.round(green*a+dst[di+1]*(1-a));dst[di+2]=Math.round(blue*a+dst[di+2]*(1-a));dst[di+3]=Math.round((a+dst[di+3]/255*(1-a))*255);
  }}
  }
- render(dynamic,night,sprite=null,prepared=false){if(!prepared){this.resize();this.basis();}let key=[this.width,this.height,this.target[0],this.target[1],this.target[2],this.yaw,this.half,night,this.lights.map(l=>l.x+','+l.z).join(';')].join('|');
- if(key!==this.cacheKey){this.cacheKey=key;this.staticColors.fill(0);this.staticDepth.fill(-1e9);let shadeKey=night+'|'+(night?this.lights.map(l=>l.x+','+l.z).join(';'):'');for(let chunk of this.static)if(chunkVisible(chunk,this))this.raster(chunk.data,night,this.staticColors,this.staticDepth,this.staticShade(chunk,night,shadeKey))}
- this.colors.set(this.staticColors);this.depth.set(this.staticDepth);this.raster(dynamic.data,night,this.colors,this.depth);this.drawSprite(sprite,night);this.ctx.putImageData(this.image,0,0)}
+ render(dynamic,night=0,sprite=null,prepared=false){
+  if(!prepared){this.resize();this.basis()}
+  const W=this.canvas.width,H=this.canvas.height,view=this.staticView,lights=night?this.lights.map(l=>l.x+','+l.z+','+l.r).sort().join(';'):'',shadeKey=night+'|'+lights;
+  let rects=null,reused=false;
+  if(sameProjection(this,view)&&view.shadeKey===shadeKey){
+   const shift=projectionShift(this,view),dx=Math.round(shift.x),dy=Math.round(shift.y);
+   if(Math.abs(shift.x-dx)<1e-4&&Math.abs(shift.y-dy)<1e-4&&Math.abs(dx)<W&&Math.abs(dy)<H){
+    reused=true;rects=exposedRects(W,H,dx,dy);
+    if(dx||dy){scrollBuffer(this.staticColors,W,H,dx,dy,0);scrollBuffer(this.staticDepth,W,H,dx,dy,-1e9)}
+   }
+  }
+  if(!reused){this.staticColors.fill(0);this.staticDepth.fill(-1e9);this.fullStaticRenders=(this.fullStaticRenders||0)+1}
+  else if(rects.length)this.scrollStaticRenders=(this.scrollStaticRenders||0)+1;
+  if(!reused||rects.length)for(const chunk of this.static)if(chunkVisible(chunk,this)&&(!rects||chunkIntersectsRects(chunk,this,rects)))this.raster(chunk.data,night,this.staticColors,this.staticDepth,this.staticShade(chunk,night,shadeKey),rects);
+  this.staticView={target:this.target.slice(),yaw:this.yaw,pitch:this.pitch,half:this.half,cssW:this.width,cssH:this.height,w:W,h:H,shadeKey};
+  this.colors.set(this.staticColors);this.depth.set(this.staticDepth);this.raster(dynamic.data,night,this.colors,this.depth);this.drawSprite(sprite,night);this.ctx.putImageData(this.image,0,0);
+ }
 }

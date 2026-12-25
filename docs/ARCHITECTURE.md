@@ -44,3 +44,7 @@ O build Pages publica os módulos numa pasta com o número de versão e gera uma
 ### Navegação e cartografia (8.2.1)
 
 `navigation.mjs` normaliza pontos de parada após a montagem do mundo e valida segmentos e altura dos indicadores. O ponto de interação (x/z) é independente da âncora de rótulo (labelX/labelZ). `local-map.mjs` apresenta a mesma geometria (superfícies, edifícios, lotes e obstáculos), sem duplicar o layout. O controlador da cena e os NPCs compartilham os pontos normalizados; o controlador valida a proximidade antes de executar a ação.
+
+### Estabilidade visual (8.2.4)
+
+`render-stability.mjs` contém funções puras para dimensionamento, alinhamento do cache ortográfico, deslocamento dos buffers e filtragem bilinear. `SoftwareRenderer` reaproveita cor e profundidade quando projeção e iluminação não mudam; somente os retângulos recém-expostos são rastrizados. O renderer invalida o cache se o cenário, tamanho, orientação, zoom ou iluminação mudarem. A saída e a lógica são verificadas contra uma renderização integral.

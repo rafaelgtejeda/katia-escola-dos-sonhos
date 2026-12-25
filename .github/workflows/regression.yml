@@ -1,0 +1,26 @@
+name: Regression tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run complete regression suite
+        run: npm test
+      - name: Build static distribution
+        run: npm run build:pages
+      - name: Validate deployment assets
+        run: node scripts/check-pages.mjs

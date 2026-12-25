@@ -108,3 +108,10 @@ A exportação pública contém os atlas WebP usados pelo jogo; os três PNGs an
 - Música e ambiente migrados para Web Audio, evitando transformar o jogo em player de música em uso normal.
 - Pausa no segundo plano, retomada da posição, cancelamento de efeitos e proteção contra decodificação atrasada.
 - Player de compatibilidade com capa PWA atual, metadados e botões play/pause/stop; limpeza da sessão ao ocultar o jogo.
+
+## v8.2.4 — Nitidez em movimento e regressão
+
+- Buffer de renderização maior em CPU e WebGL; limites de resolução estáveis durante a caminhada.
+- Cache estático ortográfico incremental: deslocamento inteiro por pixel, reuso de cor/profundidade, renderização das faixas expostas e invalidação na rotação, zoom ou iluminação.
+- Filtragem bilinear de sprites CPU sem vazamento entre quadros. Monitor informa resolução real.
+- Testes de paridade visual e profundidade, 49 deslocamentos assinados, filtros e política de resolução; validação do build estático e workflow de regressão.

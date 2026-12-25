@@ -14,18 +14,18 @@ export const deviceTarget=(mobile,software,mode,requested=0)=>{
 export function makeQuality(mobile,software,mode='auto',requested=0){
  if(!['auto','eco','high'].includes(mode))mode='auto';
  const fps=deviceTarget(mobile,software,mode,requested);
- return {mode,mobile,software,fps,requested,scale:software?.78:mode==='eco'?.72:mode==='high'?1:mobile?.82:1,detail:software?.50:mode==='eco'?.58:mode==='high'?1:mobile?.72:1,slow:0,fast:0};
+ return {mode,mobile,software,fps,requested,scale:mode==='eco'?.86:1,detail:software?(mode==='eco'?.52:mode==='high'?.82:.67):mode==='eco'?.65:mode==='high'?1:mobile?.83:1,slow:0,fast:0};
 }
 export function adaptQuality(q,cost,actualFps,moving=false){
- if(q.mode==='high'&&!q.software)return q;
+ if(q.mode==='high')return q;
  // Do not resize the canvas or change mesh detail during camera motion.
  if(moving){q.slow=0;q.fast=0;return q}
  const budget=1000/q.fps;
  if(cost>budget*.82||(cost>budget*.40&&actualFps<q.fps*.94)){q.slow++;q.fast=0}
  else if(cost<budget*.44&&actualFps>=q.fps*.98){q.fast++;q.slow=0}
  else{q.slow=0;q.fast=0}
- if(q.slow>=2){q.scale=Math.max(q.software?.60:.64,q.scale-.06);q.detail=Math.max(q.software?.42:.52,q.detail-.04);q.slow=0}
- if(q.fast>=6){q.scale=Math.min(q.software?.90:q.mode==='eco'?.78:1,q.scale+.04);q.detail=Math.min(q.software?.62:q.mode==='eco'?.65:q.mobile?.82:1,q.detail+.03);q.fast=0}return q;
+ if(q.slow>=2){q.scale=Math.max(q.mode==='eco'?.80:.90,q.scale-.025);q.detail=Math.max(q.software?.52:.60,q.detail-.03);q.slow=0}
+ if(q.fast>=6){q.scale=Math.min(q.mode==='eco'?.86:1,q.scale+.025);q.detail=Math.min(q.software?(q.mode==='eco'?.58:.75):q.mode==='eco'?.72:1,q.detail+.03);q.fast=0}return q;
 }
 // Maintain a deadline instead of rounding every frame to a display refresh.
 // Missed deadlines are skipped; the renderer never attempts a burst of frames.

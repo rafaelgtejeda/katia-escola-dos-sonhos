@@ -2,7 +2,7 @@
 
 **Um jogo 3D original de gerenciamento escolar e evolução de uma comunidade, ambientado na cidade fictícia de DobraCity.**
 
-**Versão 8.2.3 — Áudio e integração Android** · Português brasileiro · JavaScript ES Modules · WebGL · PWA · Node.js para desenvolvimento
+**Versão 8.2.4 — Nitidez em movimento** · Português brasileiro · JavaScript ES Modules · WebGL · PWA · Node.js para desenvolvimento
 
 ## Sobre o jogo
 
@@ -76,7 +76,7 @@ A edição web estática usa os arquivos gerados por `npm run build:pages`. A br
 
 Jogue online: https://rafaelgtejeda.github.io/katia-escola-dos-sonhos/
 
-Acesso direto à versão 8.2.3: https://rafaelgtejeda.github.io/katia-escola-dos-sonhos/v8.2.3.html
+Acesso direto à versão 8.2.4: https://rafaelgtejeda.github.io/katia-escola-dos-sonhos/v8.2.4.html
 
 GitHub Pages não executa o Worker nem a API de nuvem. A edição estática mantém o progresso no navegador e permite exportar/importar JSON. Para transferir o progresso de outro domínio, exporte o backup na origem e importe no destino. Não há sincronização automática.
 
@@ -110,3 +110,11 @@ Nova identidade visual com o retrato da Kátia, livro e escola. O manifesto usa 
 ### Áudio do jogo (8.2.3)
 
 Música e ambiente usam o mixer Web Audio por padrão, sem elementos de mídia contínua que acionem o player do navegador. Os sons pausam quando o documento fica oculto ou sai de página, retomando a posição ao voltar. Se a API ou a decodificação falhar, o player de compatibilidade usa Media Session com a capa PWA atual e controles de reprodução. A exibição final de controles nativos depende do navegador e do Android/iOS.
+
+### Nitidez em movimento (8.2.4)
+
+O renderer CPU usa resolução interna maior, mantém a cena estática em cache e desloca os buffers de cor e profundidade juntos a cada movimento ortográfico da câmera. Somente faixas recém-expostas são recalculadas. A rotação, zoom, iluminação, mudança de cenário e redimensionamento invalidam corretamente o cache. O WebGL usa maior densidade de pixels e ambos os renderers protegem a nitidez durante o movimento; sprites CPU passam por filtragem bilinear com alfa. O monitor mostra dimensões reais do buffer.
+
+### Política de regressão
+
+Antes de publicar, executar `npm run validate:release`. Toda correção deve incluir teste automatizado que reproduza o defeito, sempre que tecnicamente possível. Os testes existentes cobrem economia, saves, NPCs, cenários, caminhos e interações, áudio, PWA, FPS e renderização. A suíte de renderização compara pixel a pixel (cor e profundidade) o cache deslocado com uma renderização integral. A validação estática também verifica os arquivos reais que serão publicados. A automação em `.github/workflows/regression.yml` executa as verificações em pushes e pull requests para main. Uma aprovação nos testes não substitui a verificação de fluidez no aparelho físico.
