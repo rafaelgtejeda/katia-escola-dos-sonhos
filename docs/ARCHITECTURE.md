@@ -34,3 +34,7 @@ O build de Pages copia os módulos compartilhados e gera apenas a configuração
 ## Testes
 
 `npm test` inclui simulação, rotas, migração, NPCs, gestão, iluminação, áudio, desempenho, APIs e testes isolados do Repository com armazenamento e transporte simulados. A verificação física de FPS varia por dispositivo e não integra a suíte.
+
+## Desempenho (v8.2)
+
+`FramePacer` mantém deadlines de renderização; `FixedStepper` desacopla o movimento da taxa de quadros e limita a recuperação de atraso. `PoseCache` reutiliza geometria dos NPCs e a translação preserva a posição interpolada; o modo CPU integra decoração estática à camada de profundidade. O perfil de qualidade ajusta a escala com histerese, e o FPS observado é separado da meta configurada.

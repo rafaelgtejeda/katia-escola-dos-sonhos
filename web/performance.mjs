@@ -5,12 +5,53 @@ export function spatialCollision(blocks,bounds,cellSize=2){
  return (x,z,r=.28)=>{if(x<.35+r||z<.35+r||x>bounds.w-.35-r||z>bounds.d-.35-r)return true;
  for(let a=Math.floor((x-r)/cellSize);a<=Math.floor((x+r)/cellSize);a++)for(let c=Math.floor((z-r)/cellSize);c<=Math.floor((z+r)/cellSize);c++){let list=cells.get(key(a,c));if(list)for(let b of list)if(Math.abs(x-b.x)<b.w/2+r&&Math.abs(z-b.z)<b.d/2+r)return true}return false}
 }
-export const deviceTarget=(mobile,software,mode)=>software?(mobile?12:18):mode==='eco'?30:mode==='high'?60:mobile?30:60;
-export function makeQuality(mobile,software,mode='auto'){let fps=deviceTarget(mobile,software,mode);return {mode,mobile,software,fps,scale:software?1:mode==='eco'?.72:mode==='high'?1:mobile?.9:1,detail:software?.55:mode==='eco'?.58:mode==='high'?1:mobile?.72:1,slow:0,fast:0}}
-export function adaptQuality(q,cost,actualFps){if(q.mode==='high')return q;let budget=1000/q.fps;
- if(cost>budget*.74||actualFps<q.fps*.74){q.slow++;q.fast=0}else if(cost<budget*.4&&actualFps>=q.fps*.90){q.fast++;q.slow=0}else{q.slow=0;q.fast=0}
- if(q.slow>=2){q.scale=Math.max(q.software?.65:.55,q.scale-.10);q.detail=Math.max(.46,q.detail-.08);q.slow=0}
- if(q.fast>=5){q.scale=Math.min(q.mode==='eco'?.78:1,q.scale+.05);q.detail=Math.min(q.software?.65:q.mode==='eco'?.65:q.mobile?.8:1,q.detail+.04);q.fast=0}return q
+// Frame-rate policy and pacing are independent of browser rendering.
+export const RATE_OPTIONS=[0,30,60,120];
+export const deviceTarget=(mobile,software,mode,requested=0)=>{
+ const target=RATE_OPTIONS.includes(requested)&&requested?requested:software||mode==='eco'||mobile&&mode!=='high'?30:60;
+ return software?Math.min(30,target):target;
+};
+export function makeQuality(mobile,software,mode='auto',requested=0){
+ if(!['auto','eco','high'].includes(mode))mode='auto';
+ const fps=deviceTarget(mobile,software,mode,requested);
+ return {mode,mobile,software,fps,requested,scale:software?.78:mode==='eco'?.72:mode==='high'?1:mobile?.82:1,detail:software?.50:mode==='eco'?.58:mode==='high'?1:mobile?.72:1,slow:0,fast:0};
+}
+export function adaptQuality(q,cost,actualFps){
+ if(q.mode==='high'&&!q.software)return q;
+ const budget=1000/q.fps;
+ if(cost>budget*.82||actualFps<q.fps*.94){q.slow++;q.fast=0}
+ else if(cost<budget*.44&&actualFps>=q.fps*.98){q.fast++;q.slow=0}
+ else{q.slow=0;q.fast=0}
+ if(q.slow>=2){q.scale=Math.max(q.software?.43:.45,q.scale-.09);q.detail=Math.max(q.software?.38:.46,q.detail-.06);q.slow=0}
+ if(q.fast>=6){q.scale=Math.min(q.software?.90:q.mode==='eco'?.78:1,q.scale+.04);q.detail=Math.min(q.software?.62:q.mode==='eco'?.65:q.mobile?.82:1,q.detail+.03);q.fast=0}return q;
+}
+// Maintain a deadline instead of rounding every frame to a display refresh.
+// Missed deadlines are skipped; the renderer never attempts a burst of frames.
+export class FramePacer{
+ constructor(){this.reset()}
+ reset(){this.next=null;this.rate=0}
+ ready(now,rate,force=false){
+  const interval=1000/rate;
+  if(force||this.next===null||this.rate!==rate){this.rate=rate;this.next=now+interval;return true}
+  if(now+1.2<this.next)return false;
+  this.next+=Math.max(1,Math.floor((now+1.2-this.next)/interval)+1)*interval;
+  return true;
+ }
+}
+// Fixed simulation steps, with bounded catch-up after a long interruption.
+export class FixedStepper{
+ constructor(step=1/60,maxSteps=12){this.step=step;this.maxSteps=maxSteps;this.reset()}
+ reset(){this.carry=0}
+ advance(seconds,callback){this.carry+=Math.max(0,Math.min(seconds,this.step*this.maxSteps));let n=0;
+  while(this.carry+1e-9>=this.step&&n<this.maxSteps){this.carry-=this.step;callback(this.step);n++}
+  this.carry=Math.max(0,this.carry);return n;
+ }
+}
+// Keep a single mesh per actor, regenerated only when its quantized pose changes.
+export class PoseCache{
+ constructor(){this.entries=new Map()}
+ clear(){this.entries.clear()}
+ get(id,key,build){const old=this.entries.get(id);if(old?.key===key)return old.mesh;const mesh=build();this.entries.set(id,{key,mesh});return mesh}
 }
 export function chunkMesh(data,cell=7){
  const chunks=new Map();

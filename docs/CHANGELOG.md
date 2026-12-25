@@ -81,3 +81,11 @@ Não há dependências externas de execução. O build gera `pages-dist/` com re
 Arquivos: `scripts/build-pages.mjs` adapta a edição estática; `worker/api.mjs` é exclusivo do ambiente original. Os dados dos jogadores ficam no navegador ou, na edição original, no armazenamento privado da plataforma; não fazem parte deste repositório.
 
 A exportação pública contém os atlas WebP usados pelo jogo; os três PNGs antigos de desenvolvimento, redundantes e não referenciados, não são distribuídos. O identificador privado do Site original não é incluído. Para publicar o Worker em outro ambiente, configure a identidade e o armazenamento nesse ambiente.
+
+## v8.2 — Performance Update
+- Meta automática de 30 FPS no celular e no fallback CPU; limites ajustáveis de 30, 60 e 120 no WebGL, limitados pela taxa real da tela e pela capacidade do aparelho.
+- Deadline de renderização sem deriva e simulação a passo fixo de 60 Hz, com IA a 20 Hz e limite de recuperação após pausas.
+- Cache de poses dos NPCs com translação de vértices, malhas dinâmicas reutilizadas, decoração em frequência menor e cache estático de copas/flags no CPU.
+- Menos atualizações do DOM, resolução dinâmica mais sensível a perdas de FPS, antialiasing WebGL desativado para reduzir carga, câmera CPU quantizada e opção de tentar WebGL novamente.
+- Monitor opcional com FPS observados, meta, renderizador, escala e duração média do quadro no thread principal. O monitor não é uma medição do tempo de GPU.
+- A meta de FPS não é garantia de desempenho em hardware real. O modo CPU sacrifica animações decorativas e resolução para preservar a jogabilidade.

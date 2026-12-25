@@ -2,7 +2,7 @@
 
 **Um jogo 3D original de gerenciamento escolar e evolução de uma comunidade, ambientado na cidade fictícia de DobraCity.**
 
-Português brasileiro · JavaScript ES Modules · WebGL · PWA · Node.js para desenvolvimento
+**Versão 8.2.0 — Performance Update** · Português brasileiro · JavaScript ES Modules · WebGL · PWA · Node.js para desenvolvimento
 
 ## Sobre o jogo
 
@@ -13,6 +13,7 @@ Kátia começa com uma escola simples e transforma o campus coletando recursos, 
 - Economia fictícia, missões, melhorias, recursos e gestão escolar.
 - Joystick flutuante por toque, controles de teclado e suporte a diferentes telas.
 - Trilha original, efeitos sonoros, volumes independentes e ajustes de desempenho.
+- Meta de 30 FPS no celular, limites WebGL de 30/60/120 FPS e monitor de desempenho em Configurações. O modo CPU tem meta máxima de 30 FPS e resolução adaptativa; o resultado real depende do hardware.
 - Salvamento automático local, backup JSON e instalação PWA quando suportada.
 
 ## Executar localmente
@@ -73,7 +74,7 @@ dist/              Build Worker (gerado, não versionado)
 
 A edição web estática usa os arquivos gerados por `npm run build:pages`. A branch `gh-pages` contém somente o build publicado. No GitHub, configure Settings → Pages → Deploy from a branch → gh-pages → / (root).
 
-Endereço esperado: https://rafaelgtejeda.github.io/katia-escola-dos-sonhos/
+Jogue online: https://rafaelgtejeda.github.io/katia-escola-dos-sonhos/
 
 GitHub Pages não executa o Worker nem a API de nuvem. A edição estática mantém o progresso no navegador e permite exportar/importar JSON. Para transferir o progresso de outro domínio, exporte o backup na origem e importe no destino. Não há sincronização automática.
 
