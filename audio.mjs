@@ -12,23 +12,40 @@ export function audioSettings(s){
 export class GameAudio{
  constructor(state,context,{Media=globalThis.Audio,Context=globalThis.AudioContext||globalThis.webkitAudioContext,fetcher=globalThis.fetch?.bind(globalThis),session=globalThis.navigator?.mediaSession,Metadata=globalThis.MediaMetadata,baseURL=globalThis.document?.baseURI}={}){
   this.state=state;this.context=context;this.Media=Media;this.Context=Context;this.fetcher=fetcher;this.session=session;this.Metadata=Metadata;this.baseURL=baseURL;
-  this.unlocked=false;this.ctx=null;this.buffers=new Map();this.loading=new Set();this.lastCue=new Map();this.activeEffects=new Set();this.resumePending=false;this.fallbackRegistered=false;this.systemPaused=false;this.pageInactive=false;
+  this.unlocked=false;this.ctx=null;this.buffers=new Map();this.loading=new Set();this.lastCue=new Map();this.activeEffects=new Set();this.resumePending=false;this.resumeEpoch=0;this.resumeStarted=0;this.lastResumeAttempt=0;this.fallbackRegistered=false;this.systemPaused=false;this.pageInactive=false;
   this.channels=Object.fromEntries(Object.entries(TRACKS).map(([id,url])=>[id,{id,url,buffer:null,source:null,gain:null,offset:0,startedAt:0,loading:false,failed:false,media:null,pending:false,wanted:false,volume:0}]));
   this.status='Aguardando toque';
  }
+ // A mobile OS may interrupt or close the audio context after focus changes.
+ createContext(){
+  if(!this.Context)return;
+  if(this.ctx&&this.ctx.state!=='closed')return;
+  if(this.ctx){for(const ch of Object.values(this.channels))this.stopLoop(ch);this.activeEffects.clear()}
+  this.resumeEpoch++;this.resumePending=false;this.lastResumeAttempt=0;
+  try{
+   const ctx=this.ctx=new this.Context();
+   ctx.onstatechange=()=>{if(this.ctx!==ctx)return;if(ctx.state==='running'&&this.active)this.sync();else this.statusText()};
+  }catch{this.ctx=null}
+ }
  unlock(){
   if(this.context().hidden||this.pageInactive)return;
-  this.unlocked=true;
-  if(!this.ctx&&this.Context){try{this.ctx=new this.Context()}catch{this.Context=null}}
+  this.unlocked=true;this.createContext();
+  // A real gesture can recover a browser resume which is stuck after an interruption.
+  this.resume(true);
+  for(const ch of Object.values(this.channels))if(ch.failed&&!ch.loading&&(!ch.media||ch.media.paused)&&Date.now()-(ch.failedAt||0)>1500){ch.failed=false;ch.pending=false}
   this.sync();
   if(this.ctx)for(const cue of AUDIO_CUES)this.load(cue)
  }
- setPageActive(active){this.pageInactive=!active;this.sync()}
+ setPageActive(active){this.pageInactive=!active;if(active){this.resumePending=false;this.resumeEpoch++;this.lastResumeAttempt=0}this.sync()}
  get active(){return this.unlocked&&!this.context().hidden&&!this.pageInactive}
- resume(){
-  if(!this.ctx||!this.active||this.resumePending||!['suspended','interrupted'].includes(this.ctx.state))return;
-  this.resumePending=true;
-  try{Promise.resolve(this.ctx.resume()).then(()=>{this.resumePending=false;if(this.ctx.state==='running')this.sync();else this.status='Toque no jogo para ativar'}).catch(()=>{this.resumePending=false;this.status='Toque no jogo para ativar'})}catch{this.resumePending=false}
+ resume(gesture=false){
+  if(!this.ctx||!this.active||this.systemPaused||!['suspended','interrupted'].includes(this.ctx.state))return;
+  const now=Date.now();
+  if(this.resumePending&&(!gesture||now-this.resumeStarted<250))return;
+  if(!gesture&&now-this.lastResumeAttempt<1000)return;
+  const epoch=++this.resumeEpoch,ctx=this.ctx;this.resumePending=true;this.resumeStarted=now;this.lastResumeAttempt=now;
+  const finish=()=>{if(epoch!==this.resumeEpoch||ctx!==this.ctx)return;this.resumePending=false;if(ctx.state==='running')this.sync();else this.statusText()};
+  try{Promise.resolve(ctx.resume()).then(finish,finish)}catch{finish()}
  }
  async load(cue){
   if(this.buffers.has(cue)||this.loading.has(cue)||!this.ctx)return;
@@ -38,7 +55,7 @@ export class GameAudio{
   if(ch.loading||ch.buffer||ch.failed||!this.ctx)return;
   ch.loading=true;
   try{const res=await this.fetcher(ch.url);if(!res.ok)throw Error('audio');const buffer=await this.ctx.decodeAudioData(await res.arrayBuffer());if(!buffer?.duration)throw Error('invalid audio');ch.buffer=buffer}
-  catch{ch.failed=true}
+  catch{ch.failed=true;ch.failedAt=Date.now()}
   finally{ch.loading=false;this.sync()}
  }
  stopLoop(ch){
@@ -54,11 +71,12 @@ export class GameAudio{
   if(!this.ctx||ch.failed){this.playMedia(ch,volume);return}
   if(!ch.buffer){this.loadLoop(ch);return}
   if(this.ctx.state!=='running')return;
+  this.pauseMedia(ch);
   if(ch.source){ch.gain.gain.value=volume;return}
   try{
    const source=this.ctx.createBufferSource(),gain=this.ctx.createGain();source.buffer=ch.buffer;source.loop=true;gain.gain.value=volume;source.connect(gain);gain.connect(this.ctx.destination);
-   source.start(0,ch.offset);ch.source=source;ch.gain=gain;ch.startedAt=this.ctx.currentTime;
-  }catch{ch.failed=true;this.playMedia(ch,volume)}
+   source.start(0,ch.offset);ch.source=source;ch.gain=gain;ch.startedAt=this.ctx.currentTime;source.onended=()=>{if(ch.source!==source)return;ch.source=null;ch.gain=null;try{source.disconnect();gain.disconnect()}catch{}if(this.active&&ch.wanted)this.sync()};
+  }catch{ch.failed=true;ch.failedAt=Date.now();this.playMedia(ch,volume)}
  }
  // Only older browsers/failed decoding use HTML audio. Give their native media
  // player proper metadata, a current PWA cover and working pause/play actions.
@@ -85,7 +103,7 @@ export class GameAudio{
   try{this.session.playbackState=playing&&this.active&&!this.systemPaused?'playing':this.active?'paused':'none'}catch{}
   // Remove the cover and action handlers when the game is no longer audible
   // or visible rather than leaving stale playback information on Android.
-  if(!this.active||!Object.values(this.channels).some(ch=>ch.media&&(ch.wanted||(this.systemPaused&&audioSettings(this.state())[ch.id==='music'?'music':'ambience'])))){
+  if(!this.active||!Object.values(this.channels).some(ch=>ch.media&&(!this.ctx||ch.failed)&&(ch.wanted||(this.systemPaused&&audioSettings(this.state())[ch.id==='music'?'music':'ambience'])))){
    try{this.session.metadata=null;this.session.playbackState='none'}catch{}
    for(const a of ['play','pause','stop']){try{this.session.setActionHandler(a,null)}catch{}}
    this.fallbackRegistered=false;
@@ -96,20 +114,20 @@ export class GameAudio{
   if(!this.active){this.status='Áudio pausado fora do jogo';return}
   const channels=Object.values(this.channels);
   if(channels.some(ch=>ch.media&&!ch.media.paused)){this.status='Áudio de compatibilidade ativo';return}
-  if(channels.some(ch=>ch.source)){this.status='Áudio do jogo ativo';return}
+  if(this.ctx?.state==='running'&&channels.some(ch=>ch.source)){this.status='Áudio do jogo ativo';return}
   if(channels.some(ch=>ch.loading)){this.status='Carregando áudio';return}
-  this.status=this.systemPaused?'Áudio pausado pelo sistema':this.ctx?.state==='running'?'Efeitos disponíveis':'Toque no jogo para ativar'
+  this.status=this.systemPaused?'Áudio pausado pelo sistema':this.ctx?.state==='interrupted'?'Áudio interrompido: toque para reativar':this.ctx?.state==='running'?'Efeitos disponíveis':'Toque no jogo para ativar'
  }
  sync(){
   const s=audioSettings(this.state()),c=this.context(),active=this.active&&!this.systemPaused;
   if(active)this.resume();
   this.mixLoop(this.channels.music,active&&s.music&&s.musicVolume>0,s.musicVolume);
   this.mixLoop(this.channels.ambient,active&&s.ambience&&s.ambienceVolume>0&&c.outdoor&&!c.night,s.ambienceVolume);
-  if(!this.active){for(const node of this.activeEffects){try{node.stop();node.disconnect()}catch{}}this.activeEffects.clear();if(this.ctx?.state==='running'&&this.ctx.suspend)try{Promise.resolve(this.ctx.suspend()).then(()=>{if(this.active)this.sync()}).catch(()=>{})}catch{}}
-  if(this.active&&!this.systemPaused&&Object.values(this.channels).some(ch=>ch.media&&ch.wanted))this.installFallbackSession();
+  if(!this.active){this.resumePending=false;this.resumeEpoch++;this.lastResumeAttempt=0;for(const node of this.activeEffects){try{node.stop();node.disconnect()}catch{}}this.activeEffects.clear();if(this.ctx?.state==='running'&&this.ctx.suspend)try{Promise.resolve(this.ctx.suspend()).then(()=>{if(this.active)this.sync()}).catch(()=>{})}catch{}}
+  if(this.active&&!this.systemPaused&&Object.values(this.channels).some(ch=>ch.media&&ch.wanted&&(!this.ctx||ch.failed)))this.installFallbackSession();
   this.updateSession();this.statusText();
  }
- resumeFromGame(){this.systemPaused=false;this.unlock()}
+ resumeFromGame(){this.systemPaused=false;this.resumePending=false;this.resumeEpoch++;this.lastResumeAttempt=0;for(const ch of Object.values(this.channels)){if(ch.failed&&(!ch.media||ch.media.paused)){ch.failed=false;ch.failedAt=0;ch.pending=false}}this.unlock()}
  effect(cue='collect'){
   const s=audioSettings(this.state());if(!this.active||!s.sound||!this.ctx||this.ctx.state!=='running'||s.effectsVolume<=0)return false;
   const now=this.ctx.currentTime,prev=this.lastCue.get(cue)??-10,min=cue==='step'?.33:cue==='click'?.09:.13;if(now-prev<min)return false;this.lastCue.set(cue,now);

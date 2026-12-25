@@ -1,3 +1,4 @@
+import {supplyNetwork,produceStaffOutput,recordSchoolActivity} from './school-stock.mjs';
 export const UPGRADES=[
 {id:'library',name:'Biblioteca',icon:'📚',cost:85,desc:'Organize livros e receba verba por atendimentos.',x:3.55,z:4.65,w:3.5,d:3.35,color:'#e3aa68'},
 {id:'garden',name:'Horta escolar',icon:'🌱',cost:140,desc:'Cultive legumes e produza ingredientes.',x:15.9,z:4.7,w:3.6,d:3.5,color:'#9bc67c'},
@@ -59,7 +60,7 @@ for(let id of s.unlockedCampuses){let b=s.campusData[id]?.built;s.campusData[id]
 s.campusData[s.campus]={built:[...s.built]};
 s.minutes=Math.min(1439,s.minutes);s.offline=old.version>=3?gardenIncome(s,now-(old.lastSaved??now)):0;
 s.staff=Array.isArray(s.staff)?[...new Set(s.staff.filter(i=>STAFF.some(v=>v.id===i)))]:[];
-if(s.helpers&&!s.staff.includes('recycling'))s.staff.push('recycling');s.helpers=+s.staff.includes('recycling');s.graphics=['light','cpu'].includes(s.graphics)?s.graphics:'auto';s.frameRate=[0,30,60,120].includes(s.frameRate)?s.frameRate:0;s.showFps=s.showFps===true;s.staffStats=s.staffStats&&typeof s.staffStats==='object'?s.staffStats:{};for(let id of s.staff){let st=s.staffStats[id];s.staffStats[id]={tasks:nonnegative(st?.tasks),earned:nonnegative(st?.earned),morale:clamp(st?.morale??100,0,100),energy:clamp(st?.energy??100,0,100)}}s.version=5}}catch{}return s}
+if(s.helpers&&!s.staff.includes('recycling'))s.staff.push('recycling');s.helpers=+s.staff.includes('recycling');s.graphics=['light','cpu'].includes(s.graphics)?s.graphics:'auto';s.frameRate=[0,30,60,120].includes(s.frameRate)?s.frameRate:0;s.showFps=s.showFps===true;s.staffStats=s.staffStats&&typeof s.staffStats==='object'?s.staffStats:{};for(let id of s.staff){let st=s.staffStats[id];s.staffStats[id]={tasks:nonnegative(st?.tasks),earned:nonnegative(st?.earned),morale:clamp(st?.morale??100,0,100),energy:clamp(st?.energy??100,0,100)}}s.version=5}}catch{}supplyNetwork(s);return s}
 export function saveGame(s,storage=globalThis.localStorage){try{s.campusData[s.campus]={built:[...s.built]};let snapshot={...s,lastSaved:Date.now(),version:5};delete snapshot.offline;if(!validSave(snapshot))return false;let before=storage.getItem('katia-school-v3');if(before){try{if(validSave(JSON.parse(before)))storage.setItem('katia-school-backup',before)}catch{}}storage.setItem('katia-school-v3',JSON.stringify(snapshot));return true}catch{return false}}
 export const total=s=>Object.keys(ITEMS).reduce((n,k)=>n+s[k],0);
 export const money=n=>Math.floor(n).toLocaleString('pt-BR');
@@ -67,20 +68,20 @@ export const recyclingValue=s=>s.paper*5+s.plastic*8+s.wood*14+s.metal*20;
 export function addItem(s,k,n=1){if(!ITEMS[k]||total(s)>=s.capacity)return 0;n=Math.min(s.capacity-total(s),Math.max(0,Math.floor(n)));s[k]+=n;s.collected+=n;s.xp+=n*2;return n}
 export function recycle(s){let n=s.paper+s.plastic+s.wood+s.metal,amount=recyclingValue(s);s.cash+=amount;s.sold+=n;s.xp+=n;s.paper=0;s.plastic=0;s.wood=0;s.metal=0;return amount}
 export function cook(s){if(s.food<2)return 0;s.food-=2;s.meal++;s.xp+=3;return 1}
-export function serve(s){if(!s.meal)return 0;s.meal--;s.served++;let n=s.built.includes('canteen')?18:12;s.cash+=n;s.xp+=4;return n}
-export function organize(s){if(!s.book)return 0;s.book--;s.organized++;s.cash+=10;s.xp+=4;return 10}
+export function serve(s){if(!s.meal)return 0;s.meal--;s.served++;recordSchoolActivity(s,'meals');let n=s.built.includes('canteen')?18:12;s.cash+=n;s.xp+=4;return n}
+export function organize(s){if(!s.book)return 0;s.book--;s.organized++;recordSchoolActivity(s,'books');s.cash+=10;s.xp+=4;return 10}
 export function buy(s,id){let u=UPGRADES.find(u=>u.id===id);if(!u||s.built.includes(id)||s.cash<u.cost)return false;s.cash-=u.cost;s.built.push(id);s.xp+=25;return true}
 export const QUESTS=[
 {title:'Primeira coleta',desc:'Recolha 5 materiais.',goal:5,reward:25,value:s=>s.collected},
 {title:'Reciclagem solidária',desc:'Recicle 8 materiais na cooperativa.',goal:8,reward:35,value:s=>s.sold},
-{title:'Um espaço de leitura',desc:'Construa a biblioteca.',goal:1,reward:50,value:s=>+s.built.includes('library')},
-{title:'Escola mais verde',desc:'Construa a horta escolar.',goal:1,reward:60,value:s=>+s.built.includes('garden')},
+{title:'Um espaço de leitura',desc:'Construa a biblioteca.',goal:1,reward:50,value:s=>+s.unlockedCampuses.some(id=>(id===s.campus?s.built:s.campusData[id]?.built||[]).includes('library'))},
+{title:'Escola mais verde',desc:'Construa a horta escolar.',goal:1,reward:60,value:s=>+hasGarden(s)},
 {title:'Alimentação escolar',desc:'Prepare e sirva 3 refeições.',goal:3,reward:60,value:s=>s.served},
 {title:'Biblioteca viva',desc:'Organize 5 livros na biblioteca.',goal:5,reward:75,value:s=>s.organized},
-{title:'Mais oportunidades',desc:'Desbloqueie todos os espaços.',goal:5,reward:100,value:s=>s.built.length},
+{title:'Mais oportunidades',desc:'Desbloqueie todos os espaços.',goal:5,reward:100,value:s=>Math.max(0,...s.unlockedCampuses.map(id=>(id===s.campus?s.built:s.campusData[id]?.built||[]).length))},
 {title:'Escola em movimento',desc:'Conclua 5 atividades nas salas.',goal:5,reward:100,value:s=>s.lessons}];
 export function progress(s){let rewards=[];while(QUESTS[s.quest]&&QUESTS[s.quest].value(s)>=QUESTS[s.quest].goal){let q=QUESTS[s.quest++];s.cash+=q.reward;s.xp+=20;rewards.push(q)}s.level=1+Math.floor(s.xp/45);return rewards}
-export const BADGES=[{id:'first',name:'Primeiros passos',icon:'🌟',desc:'Colete 10 recursos',done:s=>s.collected>=10},{id:'green',name:'Escola sustentável',icon:'🌿',desc:'Recicle 50 materiais',done:s=>s.sold>=50},{id:'cook',name:'Merenda com carinho',icon:'🍲',desc:'Sirva 10 refeições',done:s=>s.served>=10},{id:'read',name:'Amor pelos livros',icon:'📚',desc:'Organize 10 livros',done:s=>s.organized>=10},{id:'builder',name:'Arquiteta dos sonhos',icon:'🏫',desc:'Construa 5 espaços',done:s=>s.built.length===5},{id:'eventmaster',name:'Comunidade unida',icon:'🎊',desc:'Conclua 3 eventos escolares',done:s=>(s.life?.eventCount||0)>=3},{id:'caring',name:'Gestão com carinho',icon:'💚',desc:'Crie um vínculo de 60% com alguém',done:s=>Object.values(s.life?.profiles||{}).some(p=>p.bond>=60)},{id:'interior',name:'Um lugar acolhedor',icon:'🪴',desc:'Instale 5 decorações',done:s=>Object.values(s.life?.decor||{}).filter(Array.isArray).flat().filter(Boolean).length>=5}];
+export const BADGES=[{id:'first',name:'Primeiros passos',icon:'🌟',desc:'Colete 10 recursos',done:s=>s.collected>=10},{id:'green',name:'Escola sustentável',icon:'🌿',desc:'Recicle 50 materiais',done:s=>s.sold>=50},{id:'cook',name:'Merenda com carinho',icon:'🍲',desc:'Sirva 10 refeições',done:s=>s.served>=10},{id:'read',name:'Amor pelos livros',icon:'📚',desc:'Organize 10 livros',done:s=>s.organized>=10},{id:'builder',name:'Arquiteta dos sonhos',icon:'🏫',desc:'Construa 5 espaços',done:s=>s.unlockedCampuses.some(id=>(id===s.campus?s.built:s.campusData[id]?.built||[]).length===5)},{id:'eventmaster',name:'Comunidade unida',icon:'🎊',desc:'Conclua 3 eventos escolares',done:s=>(s.life?.eventCount||0)>=3},{id:'caring',name:'Gestão com carinho',icon:'💚',desc:'Crie um vínculo de 60% com alguém',done:s=>Object.values(s.life?.profiles||{}).some(p=>p.bond>=60)},{id:'interior',name:'Um lugar acolhedor',icon:'🪴',desc:'Instale 5 decorações',done:s=>Object.values(s.life?.decor||{}).filter(Array.isArray).flat().filter(Boolean).length>=5}];
 
 export function campusBuildings(s){let n=0;for(let id of s.unlockedCampuses||['municipal'])n+=(id===s.campus?s.built:s.campusData[id]?.built||[]).length;return n}
 export function reputation(s){return Math.floor(s.sold/8)+s.served*2+s.organized+s.lessons*2+campusBuildings(s)*12}
@@ -91,9 +92,9 @@ export function staffWork(s,id){if(!s.staff.includes(id))return 0;if(id==='recyc
 
 export function completeStaffTask(s,id,resource='paper'){
  if(!s.staff.includes(id))return 0;
- const rewards={recycling:ITEMS[resource]?.price||5,cleaning:6,kitchen:12,intern:9,teaching:12,secretary:15,inspector:12,coordinator:18,deputy:22};
+ const rewards={recycling:ITEMS[resource]?.price||5,cleaning:6,kitchen:6,intern:9,teaching:12,secretary:15,inspector:12,coordinator:18,deputy:22};
  const amount=rewards[id]||0;if(!amount)return 0;
- if(id==='kitchen')s.served++;if(id==='teaching'||id==='coordinator')s.lessons++;if(id==='intern')s.organized++;
+ if(!produceStaffOutput(s,id))return 0;
  if(id==='recycling'){s.collected++;s.sold++;}
  s.cash+=amount;s.xp+=id==='teaching'?5:3;s.staffStats[id]??={tasks:0,earned:0,morale:100,energy:100};s.staffStats[id].tasks++;s.staffStats[id].earned+=amount;s.staffStats[id].morale=Math.max(0,s.staffStats[id].morale-8);s.staffStats[id].energy=Math.max(0,s.staffStats[id].energy-17);return amount;
 }

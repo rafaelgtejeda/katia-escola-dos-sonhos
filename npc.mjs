@@ -1,3 +1,4 @@
+import {staffBlockReason,serveSchoolMeal} from './school-stock.mjs';
 import {profile,isOnDuty,isAbsent,needsTick,socialActivity} from './life.mjs';
 import {periodAt,personnel,recordAction} from './school.mjs';
 import {route} from './engine.mjs';
@@ -37,14 +38,14 @@ function plan(n,s,w){
  switch(n.id){
  case 'recycling':{let candidates=w.nodes.filter(a=>a.kind==='collect'&&['paper','plastic','wood','metal'].includes(a.item)&&resourceAvailable(s,a.item));let src=(priority==='support'?candidates.find(a=>a.item==='paper'):priority==='care'?candidates.find(a=>a.item==='plastic'):null)||candidates[(npcStats(s,n.id).tasks)%Math.max(1,candidates.length)]||supply;return src&&recycle?[{...at(src,'Recolhendo '+(src.label||'materiais'),1.8),cargo:src.item},at(recycle,'Entregando à cooperativa',2)]:[]}
  case 'cleaning':return [at(priority==='support'?classNode:p('paper','exit')||home,'Limpando o ambiente',3),at(rest,'Organizando área comum',3)];
- case 'kitchen':return [at(food||kitchen,'Buscando ingredientes',2),at(kitchen,priority==='support'?'Preparando merenda para as turmas':'Preparando merenda',priority==='care'?3:4),at(p('serve','servebig','kitchen')||kitchen,'Servindo refeições',2)];
- case 'intern':return [at(p('books','bookstock','paper','classroom'),'Buscando materiais',2),at(library,'Organizando e entregando materiais',3)];
+ case 'kitchen':return [at(food||kitchen,'Buscando ingredientes',2),at(kitchen,priority==='support'?'Preparando merenda para as turmas':'Preparando merenda',priority==='care'?3:4),at(p('serve','servebig','kitchen')||kitchen,'Abastecendo a merenda',2)];
+ case 'intern':return [at(p('books','bookstock','paper','classroom'),'Buscando materiais',2),at(s.built.includes('library')?library:classNode,s.built.includes('library')?'Organizando e entregando livros':'Apoiando materiais da sala',3)];
  case 'teaching':return [at(classNode,'Preparando a aula',2),at(classNode,'Ensinando os alunos',6)];
  case 'secretary':return [at(admin,priority==='care'?'Atendendo famílias':'Conferindo matrículas',3),at(admin,'Organizando documentos',3)];
  case 'inspector':return [at(classNode,priority==='support'?'Apoiando entrada nas salas':'Acompanhando os alunos',2),at(rest,'Supervisionando o recreio',4)];
  case 'coordinator':return [at(classNode,'Acompanhando a aula',4),at(admin,'Planejando atividades',3)];
  case 'deputy':return [at(admin,'Organizando a escola',3),at(kitchen||classNode,'Supervisionando os setores',4)];
- default:if(n.student)return npcStats(s,n.id).tasks%2===0?[at(classNode,trait==='Curioso'?'Fazendo perguntas':'Estudando',trait==='Organizado'?4:5),at(library,trait==='Criativo'?'Criando um projeto':'Fazendo atividade',3)]:[at(rest,'Brincando no recreio',4),at(classNode,'Voltando à aula',2)];return [];
+ default:if(n.student)return npcStats(s,n.id).tasks%2===0?[at(classNode,trait==='Curioso'?'Fazendo perguntas':'Estudando',trait==='Organizado'?4:5),at(s.built.includes('library')?library:classNode,trait==='Criativo'?'Criando um projeto':'Fazendo atividade',3)]:[at(classNode,'Resolvendo exercícios',4),at(s.built.includes('library')?library:classNode,'Revisando a atividade',2)];return [];
  }
 }
 function startStep(n,step,w,solid){let goal=step.node;let a=n.offset*2.399,offset=n.offset?Math.min(1.25,.45+Math.sqrt(n.offset)*.24):0,alt={x:goal.x+Math.cos(a)*offset,z:goal.z+Math.sin(a)*offset};if(!solid(alt.x,alt.z,.2))goal=alt;n.status='Indo: '+step.label.toLowerCase();n.step=step;n.phase='walk';n.path=route(n,goal,(x,z)=>solid(x,z,.17),w.bounds,.45);if(!n.path.length&&dist(n,goal)>.85){n.wait=2;n.phase='choose';n.steps=[];n.status='Procurando outro caminho';return}n.walking=false}
@@ -53,10 +54,10 @@ export function tickNPC(n,s,w,dt,solid,onComplete=()=>{},neighbors=[]){
  if(n.phase==='choose'){
   if(periodAt(s.minutes).id==='closed'){n.steps=[];n.status='Descansando fora do expediente';n.walking=false;st.energy=Math.min(100,st.energy+4);n.wait=.5;return}
   if(st.morale<35){n.status='Precisa de incentivo';n.walking=false;n.phase='demotivated';return}
-  if(traits.hunger>(traits.personality==='Tranquilo'?85:75)){n.steps=[];n.resting=true;n.need='meal';startStep(n,task(pick(w,'serve','servebig','kitchen','rest','exit')||n.home,'Pausa para alimentação',4),w,solid);return}
+  if(traits.hunger>(traits.personality==='Tranquilo'?85:75)&&!(n.id==='kitchen'&&!staffBlockReason(s,n.id))){n.steps=[];n.resting=true;n.need='meal';startStep(n,task(pick(w,'serve','servebig','kitchen','rest','exit')||n.home,'Pausa para alimentação',4),w,solid);return}
   if(traits.social<(traits.personality==='Comunicativo'?35:traits.personality==='Reservado'?12:22)){n.steps=[];n.resting=true;n.need='social';startStep(n,task(pick(w,'rest','court','sports','exit')||n.home,'Conversando com colegas',4),w,solid);return}
   if(st.energy<30){n.steps=[];n.resting=true;startStep(n,task(pick(w,'rest','exit')||n.home,'Descansando',6),w,solid);return}
-  if(!n.steps.length)n.steps=plan(n,s,w);if(!n.steps.length){n.status='Aguardando tarefa';n.wait=3;return}
+  if(!n.student&&!n.steps.length){const reason=staffBlockReason(s,n.id);if(reason){n.status=reason;n.wait=3;n.walking=false;return}}if(!n.steps.length)n.steps=plan(n,s,w);if(!n.steps.length){n.status='Aguardando tarefa';n.wait=3;return}
   startStep(n,n.steps.shift(),w,solid);return
  }
  if(n.phase==='demotivated'){if(st.morale>=35){n.phase='choose';n.status='Motivado!'}return}
@@ -71,8 +72,8 @@ export function tickNPC(n,s,w,dt,solid,onComplete=()=>{},neighbors=[]){
  }
  if(n.phase==='work'){
   if(n.step.cargo)n.cargo=n.step.cargo;
-  if(n.resting){if(n.need==='meal')traits.hunger=Math.max(0,traits.hunger-60);if(n.need==='social')socialActivity(s,n.id,neighbors.find(o=>o.id&&o.id!==n.id&&dist(n,o)<3)?.id);n.need=null;st.energy=Math.min(100,st.energy+60);n.resting=false;n.status='Descansado';n.phase='choose';n.wait=.5;return}
-  if(!n.steps.length){if(n.student){st.tasks++;let relaxed=['break','lunch'].includes(periodAt(s.minutes).id);st.morale=Math.max(0,st.morale-9);st.energy=Math.max(0,st.energy-18);if(relaxed)socialActivity(s,n.id,neighbors.find(o=>o.id&&o.id!==n.id&&dist(n,o)<3)?.id);if(!relaxed)st.learning=Math.min(100,st.learning+4);recordAction(s,relaxed?'studentRest':'student')}else{let value=completeStaffTask(s,n.id,n.cargo);st.energy=Math.min(100,st.energy+personnel(s,n.id).training*3);recordAction(s,n.id);onComplete(n,value)}n.cargo=null;n.wait=1.5;n.status='Tarefa concluída'}
+  if(n.resting){if(n.need==='meal'&&!serveSchoolMeal(s,traits,st,n.student)){n.need=null;n.resting=false;n.phase='choose';n.wait=5;n.status='Aguardando merenda';return}if(n.need==='meal'&&n.student)onComplete(n,12);if(n.need==='social')socialActivity(s,n.id,neighbors.find(o=>o.id&&o.id!==n.id&&dist(n,o)<3)?.id);n.need=null;st.energy=Math.min(100,st.energy+60);n.resting=false;n.status='Descansado';n.phase='choose';n.wait=.5;return}
+  if(!n.steps.length){if(n.student){st.tasks++;let period=periodAt(s.minutes).id,relaxed=period!=='class';if(period==='lunch'&&serveSchoolMeal(s,traits,st,true))onComplete(n,12);st.morale=Math.max(0,st.morale-9);st.energy=Math.max(0,st.energy-18);if(relaxed)socialActivity(s,n.id,neighbors.find(o=>o.id&&o.id!==n.id&&dist(n,o)<3)?.id);if(!relaxed)st.learning=Math.min(100,st.learning+4);recordAction(s,relaxed?'studentRest':'student')}else{let value=completeStaffTask(s,n.id,n.cargo);st.energy=Math.min(100,st.energy+personnel(s,n.id).training*3);if(value)recordAction(s,n.id);onComplete(n,value)}n.cargo=null;n.wait=1.5;n.status=(!n.student&&staffBlockReason(s,n.id))||'Tarefa concluída'}
   n.phase='choose';n.walking=false;
  }
 }

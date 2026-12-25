@@ -91,3 +91,12 @@
 .dock button span svg{width:23px;height:23px;display:block;margin:auto}
 @media(max-width:700px){.cam{grid-template-columns:repeat(2,42px);gap:5px}.cam button{height:42px;border-radius:12px}.dock button span svg{width:20px;height:20px}}
 @media(max-height:500px) and (orientation:landscape){.cam{grid-template-columns:repeat(2,34px)}.cam button{height:34px}}
+
+/* School stock and campus-specific projects: compact, accessible cards for touchscreens. */
+.stock-card{padding:14px;background:#f5f7e9;border:1px solid #c3d8be;border-radius:13px;margin:8px 0;display:grid;gap:8px}
+.stock-head{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#244f3d}
+.stock-head b{font-variant-numeric:tabular-nums;white-space:nowrap;color:#47785c}
+.stock-meter{height:7px;background:#dbe4d0;overflow:hidden;border-radius:8px}
+.stock-meter i{display:block;height:100%;background:#559b77;border-radius:8px}
+.stock-card small{color:#4f6b58;font-size:12px}.stock-card .staff-tools{display:flex;gap:6px;flex-wrap:wrap}
+.stock-card .btn{min-height:40px;flex:1 1 auto}
