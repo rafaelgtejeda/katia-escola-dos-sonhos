@@ -128,5 +128,5 @@ Antes de publicar, executar `npm run validate:release`. Toda correção deve inc
 - A localização da Kátia é restaurada quando válida, com recuperação de colisões durante a construção do cenário.
 - A rede escolar recebe 5 moedas a cada 20 segundos enquanto possuir pelo menos uma horta, inclusive offline (limite de duas horas), independentemente do campus ativo. Frações de período são preservadas.
 - O PWA pré-armazena o áudio e a edição legada; atualizações aguardam o fechamento do jogo ou aprovação em Configurações. Mantém um cache anterior para versões abertas.
-- A suíte verifica 64 configurações externas e 928 destinos com percurso de ida e volta. O teste Chromium móvel verifica controles, persistência e offline. Para executá-lo localmente, instale Playwright 1.51.1, rode `npx playwright install chromium` e `npm run build:pages && npm run test:browser`.
+- A suíte verifica 64 configurações externas e 928 destinos com percurso de ida e volta. O teste Chromium móvel verifica controles, persistência e offline. Para executá-lo localmente, instale Playwright 1.62.1, rode `npx playwright install chromium` e `npm run build:pages && npm run test:browser`.
 - A taxa de FPS deve ser medida em um smartphone físico: Chromium automatizado não reproduz a GPU, temperatura ou condições reais de cada aparelho.
