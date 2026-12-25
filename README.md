@@ -1,2 +1,93 @@
-# katia-escola-dos-sonhos
-Jogo isométrico de gerenciamento escolar brasileiro, protagonizado por Kátia.
+# Kátia: Escola dos Sonhos
+
+**Um jogo 3D original de gerenciamento escolar e evolução de uma comunidade, ambientado na cidade fictícia de DobraCity.**
+
+Português brasileiro · JavaScript ES Modules · WebGL · PWA · Node.js para desenvolvimento
+
+## Sobre o jogo
+
+Kátia começa com uma escola simples e transforma o campus coletando recursos, organizando atividades, construindo espaços e incentivando alunos e funcionários. O jogador gerencia a escola, acompanha o calendário e as necessidades dos personagens e desbloqueia novos campi conforme evolui.
+
+- Mundo 3D navegável, câmera adaptativa, ciclo de dia e noite e iluminação.
+- NPCs com tarefas, energia, motivação, rotinas, pausas e progressão.
+- Economia fictícia, missões, melhorias, recursos e gestão escolar.
+- Joystick flutuante por toque, controles de teclado e suporte a diferentes telas.
+- Trilha original, efeitos sonoros, volumes independentes e ajustes de desempenho.
+- Salvamento automático local, backup JSON e instalação PWA quando suportada.
+
+## Executar localmente
+
+Requisitos: Node.js 20+ (recomendado 22 ou superior), npm e navegador moderno com WebGL. Não é necessário instalar bibliotecas para executar a versão atual.
+
+```bash
+git clone https://github.com/rafaelgtejeda/katia-escola-dos-sonhos.git
+cd katia-escola-dos-sonhos
+npm run dev
+```
+
+Abra http://localhost:4173. Use WASD ou setas no computador; no celular, toque para definir um destino ou arraste para conduzir Kátia.
+
+## Comandos
+
+| Comando | Resultado |
+|---|---|
+| `npm run dev` | Servidor local de desenvolvimento |
+| `npm test` | Compila o Worker e executa os testes de regressão e arquitetura |
+| `npm run build:pages` | Gera a edição estática em `pages-dist/` |
+| `npm run build` | Gera o Worker para o ambiente original |
+
+## Arquitetura e padrões de projeto
+
+A aplicação adota **arquitetura modular em camadas**, inspirada em separação de responsabilidades. Não é uma implementação integral de Clean Architecture: módulos históricos ainda misturam algumas responsabilidades.
+
+| Camada | Módulos principais | Responsabilidade |
+|---|---|---|
+| Domínio | `model.mjs`, `school.mjs`, `life.mjs` | Regras da escola, progressão, inventário, rotinas e economia |
+| Aplicação | `main3.mjs`, `npc.mjs` | Orquestração do jogo, ações, IA e loop de simulação |
+| Apresentação | `world.mjs`, `engine.mjs`, `animation.mjs`, `joystick.mjs`, HTML/CSS | Cenário, renderização, animação e interface |
+| Infraestrutura | `save-repository.mjs`, `save-tools.mjs`, `audio.mjs`, `deployment.mjs` | Persistência, áudio, configuração e adaptadores |
+| Servidor (opcional) | `worker/api.mjs` | Backup remoto isolado por usuário no ambiente original |
+
+**Padrões implementados:** Repository para acesso a progresso, Strategy para selecionar backup remoto ou somente local, Adapter para HTTP e armazenamento do navegador, injeção de dependências no repositório, máquinas de estados nos NPCs e duas estratégias de renderização (WebGL e software).
+
+Leia [a arquitetura detalhada](docs/ARCHITECTURE.md) e o [histórico de versões](docs/CHANGELOG.md).
+
+## Organização do repositório
+
+```text
+web/               Jogo, módulos ES, interface e assets
+  assets/          Arte otimizada, trilha e efeitos
+  model.mjs        Estado e regras de domínio
+  main3.mjs        Controlador e composição
+  save-repository.mjs   Porta de acesso ao progresso
+  deployment.mjs        Configuração do ambiente
+worker/            API opcional de backup na nuvem
+scripts/           Desenvolvimento e builds
+tests/             Testes automatizados
+docs/              Arquitetura e histórico
+pages-dist/         Build estático (gerado, não versionado em main)
+dist/              Build Worker (gerado, não versionado)
+```
+
+## Publicação GitHub Pages
+
+A edição web estática usa os arquivos gerados por `npm run build:pages`. A branch `gh-pages` contém somente o build publicado. No GitHub, configure Settings → Pages → Deploy from a branch → gh-pages → / (root).
+
+Endereço esperado: https://rafaelgtejeda.github.io/katia-escola-dos-sonhos/
+
+GitHub Pages não executa o Worker nem a API de nuvem. A edição estática mantém o progresso no navegador e permite exportar/importar JSON. Para transferir o progresso de outro domínio, exporte o backup na origem e importe no destino. Não há sincronização automática.
+
+## Desenvolvimento e qualidade
+
+- Mantenha regras de negócio no domínio e APIs externas nos adaptadores.
+- Use módulos com responsabilidade clara, nomes descritivos e dependências explícitas.
+- Preserve os identificadores de entidades e versões de saves ao alterar o jogo.
+- Cubra regras novas, migrações, regressões e estratégias de infraestrutura com testes.
+- Não publique segredos, dados reais de alunos, arquivos de progresso ou credenciais.
+- Atualize a documentação quando alterar contratos, comandos e comportamento.
+
+## Limitações
+
+O jogo não é um sistema de gestão escolar real. O campus é fictício, a economia é simulada e os dados não representam pessoas ou instituições reais. O modo de compatibilidade usa renderização por software. O desempenho depende do aparelho e do navegador. O código e os ativos são disponibilizados neste repositório sem uma licença de redistribuição definida; não presuma permissão para reutilização comercial.
+
+A exportação utiliza os atlas WebP em vez dos PNGs antigos e não inclui credenciais nem a identidade privada do Site original.
