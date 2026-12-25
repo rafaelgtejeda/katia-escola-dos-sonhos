@@ -35,3 +35,21 @@ c.hidden=true;fallback.sync();assert.equal(session.metadata,null);assert.equal(s
 let release;const delayed=new Promise(resolve=>{release=resolve});
 c.hidden=false;const racing=new GameAudio(()=>s,()=>c,{Media,Context:Ctx,fetcher:async()=>{await delayed;return fetcher()},session,Metadata});racing.unlock();c.hidden=true;racing.sync();release();await tick();assert(!racing.channels.music.source&&!racing.channels.ambient.source);
 console.log('PASS: Web Audio game-only loops, no HTML media/session by default, pause/resume position, volume, ambient area, page lifecycle, fallback metadata and controls, delayed decoding.');
+
+// Interruption, hung resume and closed context: a real user gesture must always recover.
+c.hidden=false;c.outdoor=true;
+let attempts=0,releaseResume;
+class Interruptible extends Ctx{
+ resume(){attempts++;if(attempts===2)return new Promise(resolve=>{releaseResume=resolve});return super.resume()}
+}
+const interrupted=new GameAudio(()=>s,()=>c,{Media,Context:Interruptible,fetcher,session,Metadata});
+interrupted.unlock();await tick();assert.equal(interrupted.ctx.state,'running');
+interrupted.ctx.state='interrupted';interrupted.lastResumeAttempt=0;interrupted.sync();assert(interrupted.resumePending);
+assert.match(interrupted.status,/interrompido/i);
+interrupted.resumeStarted=Date.now()-500;interrupted.unlock();await tick();
+assert.equal(interrupted.ctx.state,'running');assert(!interrupted.resumePending);assert(interrupted.channels.music.source);
+releaseResume();await tick();assert(!interrupted.resumePending);
+const oldContext=interrupted.ctx;oldContext.state='closed';interrupted.resumeFromGame();await tick();
+assert.notEqual(interrupted.ctx,oldContext);assert.equal(interrupted.ctx.state,'running');assert(interrupted.channels.music.source);
+assert.equal(mediaCreated,2,'recovering Web Audio must not create an Android media player');
+console.log('PASS: interrupted Android audio context, stalled resume, closed context recovery, user reactivation and no new media element.');

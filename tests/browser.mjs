@@ -38,6 +38,10 @@ try{
  assert.match(await page.locator('#panel-body').innerText(),/Merenda para todos/);
  assert.equal(await page.locator('[data-act^="project:"]').count(),4);
  await page.locator('#close').click();
+ await page.locator('#settings').click();
+ await page.locator('[data-act="resumeAudio"]').click();
+ await page.waitForFunction(()=>document.querySelector('#audio-status')?.textContent.includes('Áudio do jogo ativo'),null,{timeout:30000});
+ await page.locator('#close').click();
  // The quality control remains accessible and touchable on a narrow mobile viewport.
  const box=await control.boundingBox();assert(box.width>=40&&box.height>=40);
  await page.evaluate(async()=>{await navigator.serviceWorker.ready});

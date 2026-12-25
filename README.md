@@ -138,3 +138,5 @@ Antes de publicar, executar `npm run validate:release`. Toda correção deve inc
 - Quatro projetos semanais independentes por campus: merenda, aprendizagem, biblioteca e cuidado. Ações válidas da Kátia e da equipe acumulam progresso, com uma recompensa por projeto a cada semana.
 - NPCs preservam a posição em reformas na mesma área e recalculam suas rotas. Estudantes fazem atividades escolares durante as aulas e descansam no recreio.
 - Salvamentos antigos recebem o estoque inicial sem alterar sua verba, mochila ou construções. Os preços e quantidades são parâmetros de equilíbrio do jogo e podem ser ajustados após testes com jogadores.
+
+- Recuperação de áudio quando Android interrompe ou encerra o contexto Web Audio. Configurações → Reativar áudio permite recuperar manualmente sem redefinir o progresso ou alterar os volumes. O som continua pausado fora do jogo.

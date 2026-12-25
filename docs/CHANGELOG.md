@@ -129,3 +129,4 @@ A exportação pública contém os atlas WebP usados pelo jogo; os três PNGs an
 - Quatro projetos semanais por unidade, com recompensas únicas e indicadores.
 - NPCs permanecem no local durante reformas, recalculando as rotas.
 - Regressões de conservação do inventário, limites, tarefas bloqueadas, recompensas, migração, rotinas e interface Chromium.
+- Recuperação do contexto de áudio interrompido, fechado ou com retomada pendente; ação explícita de reativação e testes de regressão.
