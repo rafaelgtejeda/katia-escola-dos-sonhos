@@ -1,3 +1,4 @@
+import {finalizeWorld} from './navigation.mjs';
 import {decorFor,SLOTS} from './life.mjs';
 import {roomRank} from './school.mjs';
 import {Mesh,rgb} from './engine.mjs';
@@ -25,8 +26,9 @@ function lawn(m,w,d){
 }
 function paving(m,x,z,w,d,style='sand'){
  let y=.089+(m.pavingLayers=(m.pavingLayers||0)+1)*.0023;
+ (m.mapSurfaces??=[]).push({x,z,w,d,y:y+.002,type:style==='plaza'?'plaza':'path'});
  let base=style==='plaza'?'#c6bca0':'#b9b4a0',pal=style==='plaza'?['#e2c9ad','#e6d1b4','#d5bda1','#e0c7a9']:['#dfd6bd','#e4dbc4','#d8ceb2','#dbd2b8'];
- m.box(x,.037,z,w,.098,d,base);
+ m.box(x,y-.052,z,w,.098,d,base);
  let nx=Math.ceil(w/.8),nz=Math.ceil(d/.43),dx=w/nx,dz=d/nz;
  for(let j=0;j<nz;j++)for(let i=-1;i<=nx;i++){
   let l=Math.max(-w/2,-w/2+(i+(j%2)*.5)*dx),r=Math.min(w/2,-w/2+(i+1+(j%2)*.5)*dx);
@@ -65,7 +67,7 @@ function noticeboard(m,world,x,z){
  m.roof(x,1.65,z,1.74,.42,.20,'#bb7354');world.blocks.push(R(x,z,1.55,.27))
 }
 function window(m,x,y,z,w=.9,h=.65){m.box(x,y,z,w+.13,h+.14,.10,'#fff8db');m.box(x,y,z+.07,w,h,.055,'#649aac');m.box(x-.11,y+.12,z+.105,w*.55,h*.53,.012,'#a3d8dd');m.box(x,y,z+.12,.045,h+.06,.06,'#e8f0d9');m.box(x,y-h/2-.09,z+.075,w+.24,.1,.24,'#c7d3ba')}
-function building(m,x,z,w,d,h=2.55,accent='#529b9a',roofColor='#c96b48',door=true){shadow(m,x,z,w*.61,d*.62);m.box(x,.1,z,w+.3,.2,d+.3,'#cecfb1');m.box(x,h/2+.16,z,w,h,d,'#f4ecd2');m.box(x,.55,z,w+.04,.75,d+.04,accent);m.box(x,h+.13,z,w+.16,.2,d+.16,'#b9d9bf');let front=z+d/2;for(let i=-w/2+.68;i<w/2-.4;i+=1.14){if(door&&Math.abs(i)<.85)continue;window(m,x+i,1.72,front+.015,.75,.72)}if(door){m.box(x,.96,front+.07,.88,1.66,.16,'#386c73');m.box(x-.03,1.09,front+.17,.065,1.48,.04,'#e9f0d8');m.box(x,.13,front+.35,1.26,.17,.64,'#d8d8bd');m.box(x,2.22,front+.38,1.55,.16,.85,accent);for(let a of [-.65,.65])m.box(x+a,1.17,front+.66,.09,2.05,.09,'#b0d4c3')}
+function building(m,x,z,w,d,h=2.55,accent='#529b9a',roofColor='#c96b48',door=true){(m.mapBuildings??=[]).push(R(x,z,w,d));shadow(m,x,z,w*.61,d*.62);m.box(x,.1,z,w+.3,.2,d+.3,'#cecfb1');m.box(x,h/2+.16,z,w,h,d,'#f4ecd2');m.box(x,.55,z,w+.04,.75,d+.04,accent);m.box(x,h+.13,z,w+.16,.2,d+.16,'#b9d9bf');let front=z+d/2;for(let i=-w/2+.68;i<w/2-.4;i+=1.14){if(door&&Math.abs(i)<.85)continue;window(m,x+i,1.72,front+.015,.75,.72)}if(door){m.box(x,.96,front+.07,.88,1.66,.16,'#386c73');m.box(x-.03,1.09,front+.17,.065,1.48,.04,'#e9f0d8');m.box(x,.13,front+.35,1.26,.17,.64,'#d8d8bd');m.box(x,2.22,front+.38,1.55,.16,.85,accent);for(let a of [-.65,.65])m.box(x+a,1.17,front+.66,.09,2.05,.09,'#b0d4c3')}
 for(let j=-d/2+.55;j<d/2-.3;j+=.87){m.box(x+w/2+.025,1.65,z+j,.07,.78,.73,'#fff7d9');m.box(x+w/2+.07,1.65,z+j,.045,.62,.58,'#7facb4');m.box(x+w/2+.11,1.65,z+j,.04,.66,.04,'#e5eddb')}
 const rh=.82;let roofY=h+.25;m.roof(x,roofY,z,w+.34,d+.4,rh,roofColor);for(let i=-w/2;i<=w/2;i+=.38){for(let side of [-1,1]){m.limb([x+i,roofY+rh+.025,z],[x+i,roofY+.02,z+side*(d+.35)/2],.024,'#ab5e43',5)}}m.limb([x-w/2-.18,roofY+rh+.03,z],[x+w/2+.18,roofY+rh+.03,z],.055,'#ef9b68',8);for(let j=1;j<5;j++){let a=j/5;for(let side of [-1,1])m.limb([x-w/2-.17,roofY+rh*(1-a)+.018,z+side*a*(d+.35)/2],[x+w/2+.17,roofY+rh*(1-a)+.018,z+side*a*(d+.35)/2],.018,'#e18b65',5)}}
 // Original stylized exterior inspired by the two street-view references supplied by Rafael.
@@ -127,7 +129,7 @@ function dobradaSchool(m,world){
  m.box(ex,2.34,ez,ew+.18,.16,ed+.14,green);hipRoof(m,ex,2.44,ez,ew+.32,ed+.3,.48);
  // Dark interior of the entry, with a step and paved open approach.
  m.box(ex,.96,ez+.55,1.35,1.74,.08,'#485c4c');m.box(ex,.16,ez+ed/2+.19,1.4,.19,.48,'#c4cfbb');
- world.blocks.push(R(x,z,w+.14,d+.1),R(ex,ez,ew,ed));
+ world.blocks.push(R(x,z,w+.14,d+.1),R(ex,ez,ew,ed));(m.mapBuildings??=[]).push(R(x,z,w+.14,d+.1),R(ex,ez,ew,ed));
  // The low decorated front boundary includes two circulation gaps.
  let gateX=7.08,gz=5.63;paintedWall(m,6.12,gz,1.10,'book');paintedWall(m,11.24,gz,5.92,'tree');
  world.blocks.push(R(6.12,gz,1.1,.27),R(11.24,gz,5.92,.27));
@@ -135,7 +137,7 @@ function dobradaSchool(m,world){
  // Open gate leaves are folded parallel to the approach: usable path, visible green ironwork.
  for(let px of [6.83,7.85]){m.box(px,.58,gz-.30,.065,.99,.58,'#397653');m.box(px,1.12,gz-.30,.075,.07,.63,'#4d956b');for(let j=0;j<4;j++)m.box(px,.62,gz-.56+j*.17,.08,.93,.025,'#5d8e69')}
  paving(m,7.34,5.05,1.12,1.42);
- world.nodes.push(N('classroom',7.0,4.79,'Sala de aula','✏️','enter',{area:'classroom',height:2.15,labelX:6.55,labelZ:3.0}),N('kitchen',12.4,4.82,'Cozinha','🍳','enter',{area:'kitchen',height:2.17,labelX:12.7,labelZ:3.63}));
+ world.nodes.push(N('classroom',7.33,4.78,'Sala de aula','✏️','enter',{area:'classroom',height:2.15,labelX:6.55,labelZ:3.0}),N('kitchen',12.4,4.84,'Cozinha','🍳','enter',{area:'kitchen',height:2.17,labelX:12.7,labelZ:3.63}));
  // The old photo's large roadside tree is represented at the entrance, without blocking the paths.
  tree(m,5.9,7.3,1.29);world.blocks.push(R(5.9,7.3,.6,.6));
 }
@@ -157,7 +159,7 @@ function fountain(m,x,z){
 export function wavingFlag(m,x,z,t){let wave=u=>Math.sin(t*2.2-u*7)*.085*u,pt=(u,v)=>[x+.03+u*1.12,3.42-v*.65,z+wave(u)];for(let i=0;i<8;i++){let u=i/8,v=(i+1)/8;for(let j=0;j<5;j++){let a=j/5,b=(j+1)/5,mid=(u+v)/2,h=(a+b)/2,diamond=Math.abs(mid-.5)/.345+Math.abs(h-.5)/.36;let c=diamond<1?(Math.hypot((mid-.5)*1.7,h-.5)<.20?'#456ca9':'#f2d160'):'#3f9b5e';let points=[pt(u,a),pt(v,a),pt(v,b),pt(u,b)];m.surface(...points,c);m.surface(...points.slice().reverse(),c)}}}
 function flag(m,x,z){m.cylinder(x,.14,z,.22,.3,.28,'#ddd9b8');m.cylinder(x,1.8,z,.035,.04,3.5,'#e4ecd9');m.sphere(x,3.58,z,.08,.08,.08,'#f6d66b',8,6);(m.flags??=[]).push({x,z})}
 function fence(m,x,z,w,d){for(let a=-w/2;a<=w/2+.01;a+=.7){for(let b of [-d/2,d/2]){if(b>0&&Math.abs(a)<1.5)continue;m.box(x+a,.31,z+b,.09,.62,.09,'#e9efd5');if(a<w/2-.65&&!(b>0&&Math.abs(a+.7)<1.5))m.box(x+a+.35,.43,z+b,.70,.07,.06,'#dbe8c8')}}for(let b=-d/2;b<=d/2;b+=.7)for(let a of [-w/2,w/2]){m.box(x+a,.31,z+b,.09,.62,.09,'#e9efd5');if(b<d/2-.65)m.box(x+a,.43,z+b+.35,.06,.07,.70,'#dbe8c8')}}
-function plot(m,u,built){let {x,z,w,d}=u;if(!built){m.box(x,.03,z,w,.08,d,'#b8d78e');for(let a=-w/2;a<w/2;a+=.42){m.box(x+a+.1,.09,z-d/2,.22,.025,.055,'#e9f2cc');m.box(x+a+.1,.09,z+d/2,.22,.025,.055,'#e9f2cc')}for(let a=-d/2;a<d/2;a+=.42){m.box(x-w/2,.09,z+a+.1,.055,.025,.22,'#e9f2cc');m.box(x+w/2,.09,z+a+.1,.055,.025,.22,'#e9f2cc')}m.box(x,.12,z,.65,.19,.65,'#dce5b6');return}
+function plot(m,u,built){let {x,z,w,d}=u;(m.mapSites??=[]).push({...R(x,z,w,d),id:u.id,label:u.name,type:!built?'plot':u.id==='court'?'court':u.id==='garden'?'garden':'building'});if(built&&u.id==='court')(m.mapSurfaces??=[]).push({x,z,w,d,y:.264,type:'court'});if(!built){m.box(x,.03,z,w,.08,d,'#b8d78e');for(let a=-w/2;a<w/2;a+=.42){m.box(x+a+.1,.09,z-d/2,.22,.025,.055,'#e9f2cc');m.box(x+a+.1,.09,z+d/2,.22,.025,.055,'#e9f2cc')}for(let a=-d/2;a<d/2;a+=.42){m.box(x-w/2,.09,z+a+.1,.055,.025,.22,'#e9f2cc');m.box(x+w/2,.09,z+a+.1,.055,.025,.22,'#e9f2cc')}m.box(x,.12,z,.65,.19,.65,'#dce5b6');return}
  if(u.id==='garden'){m.box(x,.06,z,w,.12,d,'#e4d6a1');for(let i=0;i<3;i++){let px=x-1.1+i*1.1;m.box(px,.18,z,.78,.31,d-.45,'#956b47');m.box(px,.35,z,.63,.09,d-.58,'#6e543d');for(let j=0;j<5;j++){let q=z-1.15+j*.55;m.sphere(px-.12,.52,q,.17,.18,.17,'#70ba59',8,6);m.sphere(px+.12,.53,q+.07,.17,.19,.17,'#91c866',8,6);m.sphere(px,.53,q,.13,.13,.14,'#ef9c4d',8,5)}}}
  else if(u.id==='court'){m.box(x,.10,z,w,.20,d,'#4f9f88');m.box(x,.215,z,w-.35,.02,d-.35,'#82c3a8');m.box(x,.24,z,.045,.02,d-.5,'#f5f1d5');m.ellipse(x,.255,z,.59,.59,'#ead099');m.ellipse(x,.26,z,.51,.51,'#82c3a8');for(let side of [-1,1]){
  let px=x+side*(w/2-.33);m.plane(px,.247,z,.045,d-.54,'#f5f1d5');
@@ -168,6 +170,7 @@ function plot(m,u,built){let {x,z,w,d}=u;if(!built){m.box(x,.03,z,w,.08,d,'#b8d7
 // Public school playground: rubber floor, climbing slide, swing frame and sandbox.
 // Equipment is placed around a clear central activity space with solid footings.
 function playground(m,world,x,z){
+ (m.mapSurfaces??=[]).push({x,z,w:5.35,d:4.1,y:.197,type:'playground'});
  m.box(x,.065,z,5.35,.13,4.1,'#c1aa8d');
  m.box(x,.155,z,5.1,.075,3.85,'#d9c3a0');
  for(let i=0;i<6;i++)for(let j=0;j<4;j++)m.plane(x-2.1+i*.84,.196,z-1.36+j*.90,.82,.88,['#d6a479','#e3b98b','#98bb9a','#a6c6ab'][(i+Math.floor(j/2))%4]);
@@ -204,8 +207,8 @@ function kitchenCounter(m,x,z,w=2.5){m.box(x,.44,z,w,.86,.74,'#6aa6a7');m.box(x,
 function table(m,x,z,w=1.8,d=.85){for(let a of [-w*.36,w*.36])for(let b of [-d*.34,d*.34])m.box(x+a,.38,z+b,.09,.74,.09,'#69887d');m.box(x,.80,z,w,.13,d,'#ead1a0')}
 function stove(m,x,z){m.box(x,.47,z,.93,.92,.76,'#6f8b8b');m.box(x,.98,z,1,.12,.82,'#c3cfbf');for(let a of [-.23,.23])for(let b of [-.20,.20])m.cylinder(x+a,1.06,z+b,.14,.14,.035,'#344a4e',12);m.cylinder(x-.22,1.19,z-.17,.20,.18,.22,'#bdc3ac');m.cylinder(x-.22,1.32,z-.17,.22,.22,.04,'#dfddc0');m.sphere(x-.22,1.37,z-.17,.04,.035,.04,'#48685f')}
 function classroom(m,room){for(let i=0;i<3;i++)for(let j=0;j<3;j++){let x=2.8+i*2.08,z=2.8+j*1.4;classroomDesk(m,x,z);room.blocks.push(R(x,z+.30,.79,1.2))}m.box(5,1.55,.28,4.5,1.75,.12,'#387c61');m.box(5,2.48,.38,4.65,.10,.18,'#d3a973');table(m,5,1.6,2,.78);room.blocks.push(R(5,1.6,2,.78));shelf(m,1.5,1.01,1.1);room.blocks.push(R(1.5,1.15,1.1,.74));room.nodes.push(N('lesson',7.9,2.1,'Organizar aula','✏️','lesson',{height:1.45}),N('books',1.9,1.9,'Recolher livros','📚','collect',{item:'book',height:1.4}))}
-function kitchen(m,room){kitchenCounter(m,3.2,1.05,3.8);room.blocks.push(R(3.2,1.05,3.8,.9));stove(m,6,1.07);room.blocks.push(R(6,1.07,1,.9));m.box(8.3,1.03,1.1,1.03,2.03,.95,'#d1e2ce');m.box(8.3,1.03,1.62,.88,1.86,.06,'#eef0d7');m.box(8.64,1.18,1.68,.05,.43,.05,'#8ba9a0');room.blocks.push(R(8.3,1.1,1.1,1.1));kitchenCounter(m,2.2,4.3,1.8);room.blocks.push(R(2.2,4.3,1.8,.9));table(m,7.3,5.4,2.4,1.1);room.blocks.push(R(7.3,5.4,2.4,1.1));for(let i=0;i<3;i++){m.sphere(6.65+i*.65,.90,5.4,.24,.09,.24,'#f7f3cd',10,5);m.sphere(6.65+i*.65,.99,5.4,.13,.09,.14,'#e0a45f',8,5)}for(let i=0;i<3;i++)crate(m,2+i*.5,2.1,.24,'#d5b782');room.blocks.push(R(2.5,2.1,1.5,.5));room.nodes.push(N('pantry',3.0,2.6,'Despensa','🥕','collect',{item:'food'}),N('cook',5.9,2.05,'Preparar merenda','🍳','cook'),N('serve',7.4,4.5,'Servir refeições','🍲','serve'))}
-function library(m,room){for(let i=0;i<4;i++){shelf(m,1.55+i*2.25,.78,1.7);room.blocks.push(R(1.55+i*2.25,.78,1.7,.67))}for(let i=0;i<2;i++){let x=3.0+i*4;table(m,x,4.1,2.1,1.05);room.blocks.push(R(x,4.1,2.1,1.05));bookPile(m,x-.4,.89,4.1);bookPile(m,x+.4,.89,4.06);bench(m,x,5.0);room.blocks.push(R(x,5,1.5,.62))}m.box(4.9,.08,6,3.6,.03,1.4,'#abcfab');room.nodes.push(N('bookstock',2,2.0,'Livros recebidos','📚','collect',{item:'book'}),N('organize',4.9,4.8,'Organizar livros','📖','organize'))}
+function kitchen(m,room){kitchenCounter(m,3.2,1.05,3.8);room.blocks.push(R(3.2,1.05,3.8,.9));stove(m,6,1.07);room.blocks.push(R(6,1.07,1,.9));m.box(8.3,1.03,1.1,1.03,2.03,.95,'#d1e2ce');m.box(8.3,1.03,1.62,.88,1.86,.06,'#eef0d7');m.box(8.64,1.18,1.68,.05,.43,.05,'#8ba9a0');room.blocks.push(R(8.3,1.1,1.1,1.1));kitchenCounter(m,2.2,4.3,1.8);room.blocks.push(R(2.2,4.3,1.8,.9));table(m,7.3,5.4,2.4,1.1);room.blocks.push(R(7.3,5.4,2.4,1.1));for(let i=0;i<3;i++){m.sphere(6.65+i*.65,.90,5.4,.24,.09,.24,'#f7f3cd',10,5);m.sphere(6.65+i*.65,.99,5.4,.13,.09,.14,'#e0a45f',8,5)}for(let i=0;i<3;i++)crate(m,2+i*.5,2.1,.24,'#d5b782');room.blocks.push(R(2.5,2.1,1.5,.5));room.nodes.push(N('pantry',3.0,2.96,'Despensa','🥕','collect',{item:'food'}),N('cook',5.9,2.05,'Preparar merenda','🍳','cook'),N('serve',7.4,4.33,'Servir refeições','🍲','serve'))}
+function library(m,room){for(let i=0;i<4;i++){shelf(m,1.55+i*2.25,.78,1.7);room.blocks.push(R(1.55+i*2.25,.78,1.7,.67))}for(let i=0;i<2;i++){let x=3.0+i*4;table(m,x,4.1,2.1,1.05);room.blocks.push(R(x,4.1,2.1,1.05));bookPile(m,x-.4,.89,4.1);bookPile(m,x+.4,.89,4.06);bench(m,x,5.0);room.blocks.push(R(x,5,1.5,.62))}m.box(4.9,.08,6,3.6,.03,1.4,'#abcfab');(m.mapSurfaces??=[]).push({x:4.9,z:6,w:3.6,d:1.4,y:.095,type:'rug'});room.nodes.push(N('bookstock',2,1.85,'Livros recebidos','📚','collect',{item:'book'}),N('organize',5,3.15,'Organizar livros','📖','organize'))}
 function lab(m,room){for(let i=0;i<3;i++){let x=2.1+i*2.7;table(m,x,2.4,2.2,1.0);room.blocks.push(R(x,2.4,2.2,1));for(let j=0;j<2;j++){let px=x-.5+j; m.box(px,1.14,2.3,.68,.47,.12,'#3e5966');m.box(px,1.14,2.38,.57,.37,.035,'#83cad1');m.box(px,.89,2.65,.58,.035,.23,'#a3aeae');m.box(px,.37,3.1,.46,.08,.42,'#75a8b0')}}m.box(5,1.5,.24,4.0,1.6,.10,'#dce8d0');room.nodes.push(N('labwork',5,3.8,'Oficina digital','💻','lesson',{bonus:15}))}
 function canteen(m,room){for(let i=0;i<2;i++)for(let j=0;j<2;j++){let x=2.8+i*4.4,z=3+j*2.5;table(m,x,z,2.65,.82);room.blocks.push(R(x,z,2.65,.82));for(let a=0;a<3;a++){let px=x-.86+a*.86;m.sphere(px,.9,z,.22,.06,.22,'#fff2d4',9,5)}bench(m,x,z+1);bench(m,x,z-1);room.blocks.push(R(x,z+1,1.5,.64),R(x,z-1,1.5,.64))}kitchenCounter(m,5,1,6);room.blocks.push(R(5,1,6,.8));room.nodes.push(N('servebig',5,2.04,'Distribuir refeições','🍲','serve'))}
 function admin(m,room){
@@ -241,8 +244,8 @@ function makeJardim(s){
  fountain(m,8.8,14.2);world.blocks.push(R(8.8,14.2,1.85,1.85));
  cooperative(m,15.8,8.5);world.blocks.push(R(15.8,8.5,1.85,1.5));world.nodes.push(N('recycle',15.8,9.87,'Cooperativa','♻️','recycle',{height:1.9,labelX:15.8,labelZ:8.7}));
  papers(m,10.3,14.0);plastics(m,17,12.8);for(let i=0;i<4;i++)crate(m,10.1+i*.52,7.4,.24,'#c9ab72');
- world.nodes.push(N('paper',10.3,14,'Papel','📦','collect',{item:'paper',height:1.25}),N('plastic',17,12.8,'Plástico','♻️','collect',{item:'plastic',height:1.25}),N('supplies',11,7.4,'Ingredientes','🥕','collect',{item:'food',height:1.1}));
- for(let u0 of UPGRADES){let u={...u0,...JARDIM_LAYOUT[u0.id]},built=s.built.includes(u.id);plot(m,u,built);if(!built)world.nodes.push(N(u.id,u.x,u.z,u.name,'🔒','build',{cost:u.cost,height:.65}));else if(u.id==='garden'){world.blocks.push(R(u.x,u.z,2.98,u.d-.45));world.nodes.push(N(u.id,u.x,u.z+u.d/2+.4,'Colher horta','🌱','collect',{item:'food',height:1.05,labelX:u.x,labelZ:u.z}))}else if(u.id==='court')world.nodes.push(N(u.id,u.x,u.z,'Atividade esportiva','🏀','lesson',{height:.4,bonus:14}));else{world.blocks.push(R(u.x,u.z,u.w-.06,u.d-.06));world.nodes.push(N(u.id,u.x,u.z+u.d/2+.45,u.name,u.icon,'enter',{area:u.id,height:2.65,labelX:u.x,labelZ:u.z}))}}
+ world.nodes.push(N('paper',10.3,15.02,'Papel','📦','collect',{item:'paper',height:1.25,labelZ:14}),N('plastic',17,13.7,'Plástico','♻️','collect',{item:'plastic',height:1.25,labelZ:12.8}),N('supplies',11,8.17,'Ingredientes','🥕','collect',{item:'food',height:1.1,labelZ:7.4}));
+ for(let u0 of UPGRADES){let u={...u0,...JARDIM_LAYOUT[u0.id]},built=s.built.includes(u.id);plot(m,u,built);if(u.id==='library'){paving(m,u.x,u.z+u.d/2+.75,1.55,1.5);paving(m,(u.x+9.0)/2,u.z+u.d/2+1.55,9.0-u.x+1.1,1.3)}if(!built)world.nodes.push(N(u.id,u.x,u.z+u.d/2+.65,u.name,'🔒','build',{cost:u.cost,height:.65,labelX:u.x,labelZ:u.z}));else if(u.id==='garden'){world.blocks.push(R(u.x,u.z,2.98,u.d-.45));world.nodes.push(N(u.id,u.x,u.z+u.d/2+.4,'Colher horta','🌱','collect',{item:'food',height:1.05,labelX:u.x,labelZ:u.z}))}else if(u.id==='court')world.nodes.push(N(u.id,u.x,u.z,'Atividade esportiva','🏀','lesson',{height:.4,bonus:14}));else{world.blocks.push(R(u.x,u.z,u.w-.06,u.d-.06));world.nodes.push(N(u.id,u.x,u.z+u.d/2+1.03,u.name,u.icon,'enter',{area:u.id,height:2.65,labelX:u.x,labelZ:u.z}))}}
  for(let [x,z,k] of [[1.2,1.4,1.1],[23.7,1.4,1.2],[1.3,10.2,.95],[23.6,10.5,1],[1.4,23,1.15],[23.6,22.7,1.2],[7.7,22.5,1],[17.8,22.6,.88],[2.2,15,.8],[21.8,15.4,.8]]){tree(m,x,z,k);world.blocks.push(R(x,z,.5*k,.5*k))}
  bench(m,6.3,10.0);world.blocks.push(R(6.3,10,1.5,.55));bench(m,18.1,14.6);world.blocks.push(R(18.1,14.6,1.5,.55));
  for(let i=0;i<10;i++){flowers(m,1.7+i*.60,9.1,i);flowers(m,16.7+i*.60,15.0,i+2)}for(let i=0;i<4;i++){bush(m,4.6+i*.8,21.1,1.2);flowers(m,3.8+i*.8,21.8,i)}
@@ -253,13 +256,13 @@ function makeJardim(s){
  if(s.helpers)world.npcs.push({x:10,z:15,role:'Equipe',color:'#5ab893',way:[[10,15],[10.1,14],[11.1,14.8],[11.2,16]]});world.blocks.push(R(10.3,14,.95,.75),R(17,12.8,1.1,.8),R(11,7.4,2,.52));return world
 }
 export function makeWorld(s,area='campus'){
- if(area==='campus'&&s.campus==='jardim')return makeJardim(s);
+ if(area==='campus'&&s.campus==='jardim')return finalizeWorld(makeJardim(s));
  let m=new Mesh(typeof innerWidth!=='undefined'&&innerWidth<700?.71:1),world={mesh:m,blocks:[],nodes:[],npcs:[],bounds:{w:36,d:32},area,title:'Escola de DobraCity · SP'};
  if(area!=='campus'){
  world.bounds={w:10,d:8};world.title=buildNames[area]||'Escola';let rank=roomRank(s,area),floor=rank>0?['#dfebe0','#eaf0e5']:area==='kitchen'||area==='canteen'?['#dce7d9','#e8eddf']:area==='lab'?['#d9e3e8','#e7edf0']:['#e9dfc4','#f1e5cc'];m.box(5,-.21,4,10.6,.38,8.6,'#9ba994');m.box(5,.005,4,10,.06,8,'#eadfc2');for(let i=0;i<10;i++)for(let j=0;j<8;j++)m.plane(i+.5,.045,j+.5,.97,.97,floor[(i+j)%2]);
- m.box(5,1.19,.04,10,.2+2.3,.16,'#f3edd2');m.box(5,.48,.14,10,.78,.13,'#72a9a4');m.box(.02,.85,4,.17,1.7,8,'#e4ead1');m.box(.12,.33,4,.12,.63,8,'#76a99f');m.box(9.98,.42,4,.16,.84,8,'#d6e1c8');for(let x of [1.3,3.8,6.25,8.75])window(m,x,1.65,.17,1.2,.7);m.box(5,.08,7.64,1.3,.12,.52,'#9abb93');world.nodes.push(N('exit',5,7.15,'Voltar ao pátio','🚪','exit',{height:.4}));({classroom,kitchen,library,lab,canteen,admin}[area]||classroom)(m,world);interiorDetails(m,world,area,rank);
- world.decorSlots=SLOTS.map((slot,i)=>({...slot,i,free:!world.blocks.some(b=>Math.abs(slot.x-b.x)<b.w/2+.65&&Math.abs(slot.z-b.z)<b.d/2+.65)&&Math.hypot(slot.x-5,slot.z-7.15)>1.5}));
- for(let slot of world.decorSlots){if(!slot.free)continue;let item=decorFor(s,area)[slot.i],{x,z}=slot;if(item==='plant'){m.box(x,.19,z,.48,.38,.48,'#b98160');m.sphere(x,.66,z,.33,.46,.33,'#64a971',7,4);world.blocks.push(R(x,z,.5,.5))}else if(item==='shelf'){m.box(x,.58,z,.60,1.15,.58,'#bc9067');for(let j=0;j<3;j++)m.box(x,.25+j*.34,z+.30,.49,.045,.06,'#ead6b3');world.blocks.push(R(x,z,.62,.62))}else if(item==='rug'){m.plane(x,.082,z,.85,.85,'#d6a26b');m.plane(x,.089,z,.61,.61,'#74b1a1')}}world.lights=[];for(let x of [2.2,5,7.8])for(let z of [2.1,5.8])world.lights.push({x,y:2.45,z,r:5.0});world.npcs=[{x:8.5,z:6.25,role:area==='kitchen'?'Merendeira':'Aluno',color:'#5caaa6',way:[[8.5,6.25],[8.5,2.8],[6.5,6.8]]}];if(area==='kitchen'&&s.staff?.includes('kitchen'))world.npcs.push({x:5.2,z:2.5,role:'Merendeira',color:'#de9c7c',way:[[5.2,2.5],[4.3,3.4],[6.0,3.5]]});if(area==='classroom'&&s.staff?.includes('teaching'))world.npcs.push({x:7.7,z:1.7,role:'Professora',color:'#ae91ca',way:[[7.7,1.7],[8.4,4.5],[7.1,6.4]]});return world
+ m.box(5,1.19,.04,10,.2+2.3,.16,'#f3edd2');m.box(5,.48,.14,10,.78,.13,'#72a9a4');m.box(.02,.85,4,.17,1.7,8,'#e4ead1');m.box(.12,.33,4,.12,.63,8,'#76a99f');m.box(9.98,.42,4,.16,.84,8,'#d6e1c8');for(let x of [1.3,3.8,6.25,8.75])window(m,x,1.65,.17,1.2,.7);m.box(5,.08,7.64,1.3,.12,.52,'#9abb93');(m.mapSurfaces??=[]).push({x:5,z:7.64,w:1.3,d:.52,y:.14,type:'rug'});world.nodes.push(N('exit',5,7.15,'Voltar ao pátio','🚪','exit',{height:.4}));({classroom,kitchen,library,lab,canteen,admin}[area]||classroom)(m,world);interiorDetails(m,world,area,rank);
+ world.decorSlots=SLOTS.map((slot,i)=>({...slot,i,free:!world.blocks.some(b=>Math.abs(slot.x-b.x)<b.w/2+.65&&Math.abs(slot.z-b.z)<b.d/2+.65)&&world.nodes.every(n=>Math.hypot(slot.x-n.x,slot.z-n.z)>1.3)}));
+ for(let slot of world.decorSlots){if(!slot.free)continue;let item=decorFor(s,area)[slot.i],{x,z}=slot;if(item==='plant'){m.box(x,.19,z,.48,.38,.48,'#b98160');m.sphere(x,.66,z,.33,.46,.33,'#64a971',7,4);world.blocks.push(R(x,z,.5,.5))}else if(item==='shelf'){m.box(x,.58,z,.60,1.15,.58,'#bc9067');for(let j=0;j<3;j++)m.box(x,.25+j*.34,z+.30,.49,.045,.06,'#ead6b3');world.blocks.push(R(x,z,.62,.62))}else if(item==='rug'){m.plane(x,.082,z,.85,.85,'#d6a26b');m.plane(x,.089,z,.61,.61,'#74b1a1');(m.mapSurfaces??=[]).push({x,z,w:.85,d:.85,y:.09,type:'rug'})}}world.lights=[];for(let x of [2.2,5,7.8])for(let z of [2.1,5.8])world.lights.push({x,y:2.45,z,r:5.0});world.npcs=[{x:8.5,z:6.25,role:area==='kitchen'?'Merendeira':'Aluno',color:'#5caaa6',way:[[8.5,6.25],[8.5,2.8],[6.5,6.8]]}];if(area==='kitchen'&&s.staff?.includes('kitchen'))world.npcs.push({x:5.2,z:2.5,role:'Merendeira',color:'#de9c7c',way:[[5.2,2.5],[4.3,3.4],[6.0,3.5]]});if(area==='classroom'&&s.staff?.includes('teaching'))world.npcs.push({x:7.7,z:1.7,role:'Professora',color:'#ae91ca',way:[[7.7,1.7],[8.4,4.5],[7.1,6.4]]});return finalizeWorld(world)
  }
  m.box(18,-.37,16,37,.70,33,'#759c6c');m.box(18,-.03,16,36.92,.13,32.92,'#aacc83');lawn(m,36,32);
  paving(m,10,10,4.1,20.1);paving(m,10,10,20,3.2);paving(m,10,8.7,6,6.7,'plaza');fence(m,18,16,36.2,32.2);
@@ -267,12 +270,12 @@ export function makeWorld(s,area='campus'){
  // Landscaped entrance garden and morning meeting space, adjacent to (not over) the gate.
  paving(m,10.5,6.05,8.8,.77);
  m.ellipse(10,.108,9.1,1.68,1.50,'#d2bc9f',32);
- m.ellipse(10,.110,9.1,1.42,1.27,'#ead9b9',32);
+ m.ellipse(10,.110,9.1,1.42,1.27,'#ead9b9',32);(m.mapSurfaces??=[]).push({x:10,z:9.1,w:3.36,d:3,y:.11,type:'plaza'});
  flag(m,14.2,5.4);world.blocks.push(R(14.2,5.4,.48,.48));fountain(m,10,9.1);world.blocks.push(R(10,9.1,1.85,1.85));bench(m,5.8,8.0);bench(m,14.6,11.85);world.blocks.push(R(5.8,8.0,1.5,.55),R(14.6,11.85,1.5,.55));cooperative(m,12.8,7.0);world.blocks.push(R(12.8,7,1.85,1.5));world.nodes.push(N('recycle',12.8,8.37,'Cooperativa','♻️','recycle',{labelX:12.8,labelZ:7.2,height:1.9}));
- papers(m,8.0,12.2);plastics(m,13.1,10.6);for(let i=0;i<3;i++)crate(m,8.1+i*.52,6.7,.24,'#c9ab72');world.nodes.push(N('paper',8.0,12.2,'Papel','📦','collect',{item:'paper',height:1.25}),N('plastic',13.1,10.6,'Plástico','♻️','collect',{item:'plastic',height:1.25}),N('supplies',8.6,6.7,'Ingredientes','🥕','collect',{item:'food',height:1.1}));
- for(let u of UPGRADES){let built=s.built.includes(u.id);plot(m,u,built);if(!built){world.nodes.push(N(u.id,u.x,u.z,u.name,'🔒','build',{cost:u.cost,height:.65}))}else if(u.id==='garden'){world.blocks.push(R(u.x,u.z,2.98,u.d-.45));world.nodes.push(N(u.id,u.x,u.z+u.d/2+.4,'Colher horta','🌱','collect',{item:'food',height:1.05,labelX:u.x,labelZ:u.z}))}
+ papers(m,8.0,12.2);plastics(m,13.1,10.6);for(let i=0;i<3;i++)crate(m,8.1+i*.52,6.7,.24,'#c9ab72');world.nodes.push(N('paper',8.0,13.12,'Papel','📦','collect',{item:'paper',height:1.25,labelZ:12.2}),N('plastic',13.1,11.48,'Plástico','♻️','collect',{item:'plastic',height:1.25,labelZ:10.6}),N('supplies',8.6,7.48,'Ingredientes','🥕','collect',{item:'food',height:1.1,labelZ:6.7}));
+ for(let u of UPGRADES){let built=s.built.includes(u.id);plot(m,u,built);if(u.id==='library'){paving(m,u.x,u.z+u.d/2+.75,1.55,1.5);paving(m,(u.x+9.0)/2,u.z+u.d/2+1.55,9.0-u.x+1.1,1.3)}if(!built){world.nodes.push(N(u.id,u.x,u.z+u.d/2+.65,u.name,'🔒','build',{cost:u.cost,height:.65,labelX:u.x,labelZ:u.z}))}else if(u.id==='garden'){world.blocks.push(R(u.x,u.z,2.98,u.d-.45));world.nodes.push(N(u.id,u.x,u.z+u.d/2+.4,'Colher horta','🌱','collect',{item:'food',height:1.05,labelX:u.x,labelZ:u.z}))}
  else if(u.id==='court'){world.nodes.push(N(u.id,u.x,u.z,'Atividade esportiva','🏀','lesson',{height:.4,bonus:10}))}
- else{world.blocks.push(R(u.x,u.z,u.w-.06,u.d-.06));world.nodes.push(N(u.id,u.x,u.z+u.d/2+.45,u.name,u.icon,'enter',{area:u.id,height:2.65,labelX:u.x,labelZ:u.z}))}}
+ else{world.blocks.push(R(u.x,u.z,u.w-.06,u.d-.06));world.nodes.push(N(u.id,u.x,u.z+u.d/2+1.03,u.name,u.icon,'enter',{area:u.id,height:2.65,labelX:u.x,labelZ:u.z}))}}
  const trees=[[1.1,1.1,1.1],[18.8,1.25,1.12],[1.1,8.1,.9],[19,10,1],[1.2,19,1.15],[18.7,19.0,1.12],[7.1,19.0,.82],[12.8,19.1,.78],[2,12,.8]];for(let [x,z,k] of trees){tree(m,x,z,k);world.blocks.push(R(x,z,.5*k,.5*k))}
  // Defined planting beds replace free-floating decorative bushes.
  raisedBed(m,world,1.95,8.65,1.35,.65,1);
@@ -292,7 +295,7 @@ export function makeWorld(s,area='campus'){
  for(let i=0;i<5;i++){m.box(31.2+i*.36,.35,13.9,.27,.58,.62,'#91a4a3');m.box(31.2+i*.36,.65,13.9,.31,.1,.67,'#c5d2c5')}
  world.nodes.push(N('metalstock',32.1,14.7,'Metal reutilizável','🔩','collect',{item:'metal',height:1.1}));
  paving(m,18,27.7,8,5.2,'plaza');pergola(m,world,21,27.4,2.7,2.15);fountain(m,18,27.8);world.blocks.push(R(18,27.8,1.85,1.85));bench(m,15.2,27.5);bench(m,21,27.5);world.blocks.push(R(15.2,27.5,1.5,.55),R(21,27.5,1.5,.55));world.nodes.push(N('rest',18,25.9,'Praça de convivência','🌳','lesson',{height:.5,bonus:8,minLevel:3}));
- playground(m,world,32.5,27.9);paving(m,32.5,25.8,1.3,.66);world.nodes.push(N('sports',32.4,27.9,'Parquinho infantil','🛝','lesson',{height:.6,bonus:14,minLevel:5}));
+ playground(m,world,32.5,27.9);paving(m,32.5,25.8,1.3,.66);world.nodes.push(N('sports',32.5,25.65,'Parquinho infantil','🛝','lesson',{height:.6,bonus:14,minLevel:5}));
  building(m,5,27,5.8,3.8,2.3,'#d499a7');world.blocks.push(R(5,27,5.9,3.9));world.nodes.push(N('community',5,29.5,'Centro de atividades','🎨','lesson',{height:2.3,labelX:5,labelZ:28,bonus:22,minLevel:8}));
  for(let [x,z] of [[21,1.5],[34.7,1.5],[34.5,17],[21.6,19],[2,22],[2,30.3],[10,30.5],[13,21.1],[23.5,29.9],[34.2,30.5]]){tree(m,x,z,.85);world.blocks.push(R(x,z,.6,.6))}
  for(let i=0;i<5;i++){flowers(m,14+i*.7,22,i);flowers(m,29+i*.7,18.5,i+1)}
@@ -301,7 +304,7 @@ export function makeWorld(s,area='campus'){
  noticeboard(m,world,23.1,7.6);
  bench(m,25,18);world.blocks.push(R(25,18,1.5,.55));flag(m,24,8.3);
  if(roomRank(s,'campus')>0){raisedBed(m,world,29.8,1.55,2.1,.7,2);pathLamp(m,world,20.1,25.9)}
- world.blocks.push(R(8,12.2,.95,.75),R(13.1,10.6,1.10,.8),R(8.62,6.7,1.52,.52),R(23.2,14.0,2.1,.5),R(31.9,13.9,1.72,.68));return world
+ world.blocks.push(R(8,12.2,.95,.75),R(13.1,10.6,1.10,.8),R(8.62,6.7,1.52,.52),R(23.2,14.0,2.1,.5),R(31.9,13.9,1.72,.68));return finalizeWorld(world)
 }
 export function character(m,x,z,angle,t,walking,opts={}){let main=opts.main??false,scale=opts.scale||1,shirt=opts.color||'#edb550',skin=opts.skin||'#ddad86',hair=opts.hair||'#634331';let bob=walking?Math.abs(Math.sin(t*7))*0.055:Math.sin(t*2)*.01,stride=walking?Math.sin(t*7)*.20:0;const p=(a,b,c)=>[x+(a*Math.cos(angle)+c*Math.sin(angle))*scale,(b+bob)*scale,z+(-a*Math.sin(angle)+c*Math.cos(angle))*scale];let B=(a,b,c,w,h,d,col)=>m.box(...p(a,b,c),w*scale,h*scale,d*scale,col,angle);let S=(a,b,c,rx,ry,rz,col)=>m.sphere(...p(a,b,c),rx*scale,ry*scale,rz*scale,col,9,6);let L=(a,b,r,col)=>m.limb(p(...a),p(...b),r*scale,col,8);
  m.ellipse(x,.07,z,.36*scale,.26*scale,'#789d67');for(let side of [-1,1]){L([side*.125,.66,0],[side*.15,.18,side*stride],.10,'#365e73');S(side*.15,.13,side*stride+.085,.13,.09,.18,'#253e44')}

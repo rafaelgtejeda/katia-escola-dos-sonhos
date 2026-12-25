@@ -40,3 +40,7 @@ O build de Pages copia os módulos compartilhados e gera apenas a configuração
 `FramePacer` mantém deadlines de renderização; `FixedStepper` desacopla o movimento da taxa de quadros e limita a recuperação de atraso. `PoseCache` reutiliza geometria dos NPCs e a translação preserva a posição interpolada; o modo CPU integra decoração estática à camada de profundidade. O perfil de qualidade ajusta a escala com histerese, e o FPS observado é separado da meta configurada.
 
 O build Pages publica os módulos numa pasta com o número de versão e gera uma página de acesso direto, evitando carregar módulos de versões diferentes a partir do cache HTTP ou do service worker.
+
+### Navegação e cartografia (8.2.1)
+
+`navigation.mjs` normaliza pontos de parada após a montagem do mundo e valida segmentos e altura dos indicadores. O ponto de interação (x/z) é independente da âncora de rótulo (labelX/labelZ). `local-map.mjs` apresenta a mesma geometria (superfícies, edifícios, lotes e obstáculos), sem duplicar o layout. O controlador da cena e os NPCs compartilham os pontos normalizados; o controlador valida a proximidade antes de executar a ação.

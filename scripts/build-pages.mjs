@@ -19,7 +19,7 @@ const html=readFileSync(join(out,'index.html'),'utf8')
 writeFileSync(join(out,'index.html'),html);
 writeFileSync(join(out,releasePage),html);
 const swPath=join(out,'sw.js');
-let worker=readFileSync(swPath,'utf8').replace("katia-school-portable-v8-2-", "katia-school-portable-pages-"+version+"-");
+let worker=readFileSync(swPath,'utf8').replace("katia-school-portable-v8-2-1-", "katia-school-portable-pages-"+version+"-");
 const additions=['/'+releasePage,'/'+style,...modules.map(name=>'/'+release+'/'+name)];
 worker=worker.replace("const ASSETS=['/',","const ASSETS=["+additions.map(p=>JSON.stringify(p)).join(',')+",'/',");
 writeFileSync(swPath,worker);

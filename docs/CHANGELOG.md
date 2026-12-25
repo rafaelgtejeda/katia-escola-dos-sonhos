@@ -89,3 +89,11 @@ A exportação pública contém os atlas WebP usados pelo jogo; os três PNGs an
 - Menos atualizações do DOM, resolução dinâmica mais sensível a perdas de FPS, antialiasing WebGL desativado para reduzir carga, câmera CPU quantizada e opção de tentar WebGL novamente.
 - Monitor opcional com FPS observados, meta, renderizador, escala e duração média do quadro no thread principal. O monitor não é uma medição do tempo de GPU.
 - A meta de FPS não é garantia de desempenho em hardware real. O modo CPU sacrifica animações decorativas e resolução para preservar a jogabilidade.
+
+## v8.2.1 — Cenários e navegação
+
+- Biblioteca de DobraCity reorganizada com acesso pavimentado e ponto de entrada externo.
+- Contrato único de pontos de interação, com separação entre objeto visual e parada navegável, altura do piso, distância de interação e validação de percurso.
+- Novo mapa local gerado pelo cenário, com caminhos, construções, mobiliário, lotes e posição da personagem.
+- Testes de regressão de alcance e colisão em ambos os campi e nas salas.
+- Câmera com amortecimento contínuo e zona de tolerância, sem arredondamento em blocos. Resolução e detalhe não mudam durante a caminhada; quedas artificiais de cadência não reduzem resolução quando a renderização está barata. Antisserrilhamento WebGL e separação de profundidade dos cruzamentos de pavimento.

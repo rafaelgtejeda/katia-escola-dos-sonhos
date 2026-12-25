@@ -2,7 +2,7 @@
 
 **Um jogo 3D original de gerenciamento escolar e evolução de uma comunidade, ambientado na cidade fictícia de DobraCity.**
 
-**Versão 8.2.0 — Performance Update** · Português brasileiro · JavaScript ES Modules · WebGL · PWA · Node.js para desenvolvimento
+**Versão 8.2.1 — Cenários e navegação** · Português brasileiro · JavaScript ES Modules · WebGL · PWA · Node.js para desenvolvimento
 
 ## Sobre o jogo
 
@@ -76,7 +76,7 @@ A edição web estática usa os arquivos gerados por `npm run build:pages`. A br
 
 Jogue online: https://rafaelgtejeda.github.io/katia-escola-dos-sonhos/
 
-Acesso direto à versão 8.2.0: https://rafaelgtejeda.github.io/katia-escola-dos-sonhos/v8.2.0.html
+Acesso direto à versão 8.2.1: https://rafaelgtejeda.github.io/katia-escola-dos-sonhos/v8.2.1.html
 
 GitHub Pages não executa o Worker nem a API de nuvem. A edição estática mantém o progresso no navegador e permite exportar/importar JSON. Para transferir o progresso de outro domínio, exporte o backup na origem e importe no destino. Não há sincronização automática.
 
@@ -94,3 +94,11 @@ GitHub Pages não executa o Worker nem a API de nuvem. A edição estática mant
 O jogo não é um sistema de gestão escolar real. O campus é fictício, a economia é simulada e os dados não representam pessoas ou instituições reais. O modo de compatibilidade usa renderização por software. O desempenho depende do aparelho e do navegador. O código e os ativos são disponibilizados neste repositório sem uma licença de redistribuição definida; não presuma permissão para reutilização comercial.
 
 A exportação utiliza os atlas WebP em vez dos PNGs antigos e não inclui credenciais nem a identidade privada do Site original.
+
+### Correções 8.2.1
+
+- Biblioteca municipal reposicionada, com acesso pavimentado; rotas e pontos de parada usam as mesmas coordenadas.
+- Marcadores com altura calculada a partir do piso real e distância de segurança dos obstáculos.
+- Mapa local com caminhos, lotes, prédios, móveis, posição da Kátia e destinos interativos.
+- Testes automatizados cobrem os dois campi e seis ambientes internos, antes e depois das construções.
+- Câmera suavizada sem saltos de coordenadas, qualidade estável durante o movimento, antisserrilhamento WebGL e camadas de pavimento sem sobreposição de profundidade.
