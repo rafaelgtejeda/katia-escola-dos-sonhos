@@ -2,7 +2,7 @@
 
 **Um jogo 3D original de gerenciamento escolar e evolução de uma comunidade, ambientado na cidade fictícia de DobraCity.**
 
-**Versão 8.2.5 — Estabilidade, salvamentos e controles** · Português brasileiro · JavaScript ES Modules · WebGL · PWA · Node.js para desenvolvimento
+**Versão 8.3.0 — Escola viva e gestão de recursos** · Português brasileiro · JavaScript ES Modules · WebGL · PWA · Node.js para desenvolvimento
 
 ## Sobre o jogo
 
@@ -76,7 +76,7 @@ A edição web estática usa os arquivos gerados por `npm run build:pages`. A br
 
 Jogue online: https://rafaelgtejeda.github.io/katia-escola-dos-sonhos/
 
-Acesso direto à versão 8.2.5: https://rafaelgtejeda.github.io/katia-escola-dos-sonhos/v8.2.5.html
+Acesso direto à versão 8.3.0: https://rafaelgtejeda.github.io/katia-escola-dos-sonhos/v8.3.0.html
 
 GitHub Pages não executa o Worker nem a API de nuvem. A edição estática mantém o progresso no navegador e permite exportar/importar JSON. Para transferir o progresso de outro domínio, exporte o backup na origem e importe no destino. Não há sincronização automática.
 
@@ -130,3 +130,11 @@ Antes de publicar, executar `npm run validate:release`. Toda correção deve inc
 - O PWA pré-armazena o áudio e a edição legada; atualizações aguardam o fechamento do jogo ou aprovação em Configurações. Mantém um cache anterior para versões abertas.
 - A suíte verifica 64 configurações externas e 928 destinos com percurso de ida e volta. O teste Chromium móvel verifica controles, persistência e offline. Para executá-lo localmente, instale Playwright 1.62.1, rode `npx playwright install chromium` e `npm run build:pages && npm run test:browser`.
 - A taxa de FPS deve ser medida em um smartphone físico: Chromium automatizado não reproduz a GPU, temperatura ou condições reais de cada aparelho.
+
+### Escola viva e gestão de recursos (8.3.0)
+
+- **Escola → Estoque escolar:** despensa independente da mochila, por campus. Guarde e retire ingredientes, refeições, livros e papel, ou encomende lotes com a verba disponível. Cada unidade começa com estoque e recebe reposição diária limitada pela capacidade.
+- A merendeira prepara refeições com ingredientes do estoque; alunos e funcionários consomem refeições disponíveis. Professores usam papel e o estagiário utiliza livros quando há biblioteca ou papel para apoiar a sala. Tarefas bloqueadas por falta de material não rendem dinheiro, XP ou indicadores de trabalho.
+- Quatro projetos semanais independentes por campus: merenda, aprendizagem, biblioteca e cuidado. Ações válidas da Kátia e da equipe acumulam progresso, com uma recompensa por projeto a cada semana.
+- NPCs preservam a posição em reformas na mesma área e recalculam suas rotas. Estudantes fazem atividades escolares durante as aulas e descansam no recreio.
+- Salvamentos antigos recebem o estoque inicial sem alterar sua verba, mochila ou construções. Os preços e quantidades são parâmetros de equilíbrio do jogo e podem ser ajustados após testes com jogadores.

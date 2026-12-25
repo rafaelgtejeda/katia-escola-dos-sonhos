@@ -122,3 +122,10 @@ A exportação pública contém os atlas WebP usados pelo jogo; os três PNGs an
 - Seletor gráfico sem recarregamento, ícones de controle e menu e melhor área de toque.
 - Cache offline de áudio, edição legada e atualização explícita do PWA.
 - Cobertura de 928 pontos em 64 configurações e teste de Chromium móvel.
+
+## v8.3.0 — Escola viva e gestão de recursos
+- Estoque real por campus, compras, transferência de mochila e reposição diária.
+- Funcionários usam insumos para produzir resultados, alunos consomem refeições reais.
+- Quatro projetos semanais por unidade, com recompensas únicas e indicadores.
+- NPCs permanecem no local durante reformas, recalculando as rotas.
+- Regressões de conservação do inventário, limites, tarefas bloqueadas, recompensas, migração, rotinas e interface Chromium.

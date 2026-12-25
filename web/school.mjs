@@ -1,3 +1,4 @@
+import {recordSchoolActivity} from './school-stock.mjs';
 // School operations are stored separately from presentation, preserving old saves.
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const num=(v,f)=>Number.isFinite(v)?v:f;
@@ -29,7 +30,7 @@ export function operations(s){
 export function personnel(s,id){let o=operations(s),p=o.people[id];if(!p||typeof p!=='object')p=o.people[id]={};p.training=clamp(Math.floor(num(p.training,0)),0,3);p.priority=PRIORITIES.includes(p.priority)?p.priority:'auto';return p}
 export function setPriority(s,id){if(!s.staff.includes(id))return false;let p=personnel(s,id);p.priority=PRIORITIES[(PRIORITIES.indexOf(p.priority)+1)%PRIORITIES.length];return true}
 export function train(s,id){if(!s.staff.includes(id))return false;let p=personnel(s,id),cost=60+40*p.training;if(p.training>=3||s.cash<cost)return false;s.cash-=cost;operations(s).spent+=cost;p.training++;return true}
-export function maintain(s){let o=operations(s);if(s.cash<40||(o.condition>=98&&o.cleanliness>=98))return false;s.cash-=40;o.spent+=40;o.condition=Math.min(100,o.condition+25);o.cleanliness=Math.min(100,o.cleanliness+18);return true}
+export function maintain(s){let o=operations(s);if(s.cash<40||(o.condition>=98&&o.cleanliness>=98))return false;s.cash-=40;o.spent+=40;o.condition=Math.min(100,o.condition+25);o.cleanliness=Math.min(100,o.cleanliness+18);recordSchoolActivity(s,'care');return true}
 export function roomRank(s,area){return clamp(Math.floor(num(operations(s).rooms[s.campus+':'+area],0)),0,3)}
 export function upgradeRoom(s,area){if(!Object.hasOwn(ROOM_NAMES,area)||(!['classroom','kitchen','campus'].includes(area)&&!(area==='admin'&&s.campus==='municipal'&&s.level>=4)&&!s.built.includes(area)))return false;let o=operations(s),level=roomRank(s,area),cost=90+60*level;if(level>=3||s.cash<cost)return false;s.cash-=cost;o.spent+=cost;o.rooms[s.campus+':'+area]=level+1;o.condition=Math.min(100,o.condition+8);o.satisfaction=Math.min(100,o.satisfaction+5);return true}
 export function recordAction(s,id){let o=operations(s);if(id==='cleaning')o.cleanliness=Math.min(100,o.cleanliness+5);if(['teaching','coordinator','lesson','student'].includes(id))o.learning=Math.min(100,o.learning+(id==='student'?1:3));if(['kitchen','serve','studentRest','inspector'].includes(id))o.satisfaction=Math.min(100,o.satisfaction+2);if(id==='deputy')o.condition=Math.min(100,o.condition+2)}

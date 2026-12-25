@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+import {DEFAULT,loadGame,saveGame,completeStaffTask,serve,organize,changeCampus} from '../web/model.mjs';
+import {SUPPLIES,schoolStock,supplyNetwork,depositSupply,withdrawSupply,orderSupply,recordSchoolActivity,schoolProjects,claimProject,staffBlockReason,serveSchoolMeal} from '../web/school-stock.mjs';
+import {maintain} from '../web/school.mjs';
+const s=DEFAULT();s.cash=500;s.staff=['kitchen','teaching','intern'];s.built=['library'];
+const stock=schoolStock(s);assert.equal(stock.items.food,SUPPLIES.food.initial);assert.equal(stock.items.meal,0);
+// Real bag transfers conserve inventory and cannot generate XP or items.
+s.food=5;let before=stock.items.food+s.food,xp=s.xp;
+assert.equal(depositSupply(s,'food',3),3);assert.equal(stock.items.food+s.food,before);
+assert.equal(withdrawSupply(s,'food',2),2);assert.equal(stock.items.food+s.food,before);assert.equal(s.xp,xp);
+assert.equal(depositSupply(s,'plastic',1),0);assert.equal(withdrawSupply(s,'food',100),s.capacity-4);assert.equal(s.food,s.capacity);
+s.food=0;stock.items.food=59;s.food=3;assert.equal(depositSupply(s,'food',4),1);assert.equal(s.food,2);assert.equal(orderSupply(s,'food'),false);
+stock.items.food=0;let cash=s.cash;assert.equal(completeStaffTask(s,'kitchen'),0);assert.equal(s.cash,cash);assert.equal(staffBlockReason(s,'kitchen'),'Sem ingredientes');
+assert(orderSupply(s,'food'));assert.equal(s.cash,cash-18);assert.equal(stock.items.food,6);
+assert.equal(completeStaffTask(s,'kitchen'),6);assert.equal(stock.items.food,2);assert.equal(stock.items.meal,2);assert.equal(s.served,0);
+const pupil={hunger:75},stats={energy:30};assert(serveSchoolMeal(s,pupil,stats,true));assert.equal(pupil.hunger,10);assert.equal(stock.items.meal,1);assert.equal(s.served,1);assert.equal(schoolProjects(s).find(p=>p.id==='meals').progress,1);assert(!serveSchoolMeal(s,pupil,stats,true));
+assert.equal(completeStaffTask(s,'kitchen'),6);assert.equal(stock.items.food,0);assert.equal(stock.items.meal,2);assert.equal(completeStaffTask(s,'kitchen'),0);
+stock.items.book=1;assert.equal(completeStaffTask(s,'intern'),9);assert.equal(stock.items.book,0);assert.equal(s.organized,1);assert.equal(completeStaffTask(s,'intern'),0);
+stock.items.paper=1;assert.equal(completeStaffTask(s,'teaching'),12);assert.equal(stock.items.paper,0);assert.equal(s.lessons,1);assert.equal(completeStaffTask(s,'teaching'),0);
+s.meal=1;assert.equal(serve(s),12);s.book=1;assert.equal(organize(s),10);
+assert.equal(schoolProjects(s).find(p=>p.id==='meals').progress,2);assert.equal(schoolProjects(s).find(p=>p.id==='books').progress,2);
+assert(maintain(s));assert.equal(schoolProjects(s).find(p=>p.id==='care').progress,1);
+recordSchoolActivity(s,'meals',6);const after=s.cash;assert(claimProject(s,'meals'));assert.equal(s.cash,after+75);assert(!claimProject(s,'meals'));
+// Per-campus supplies, project state, allocation and save round-trip.
+s.unlockedCampuses.push('jardim');s.campusData.jardim={built:[]};supplyNetwork(s);
+assert(changeCampus(s,'jardim'));assert.equal(schoolStock(s).items.food,12);assert.equal(schoolProjects(s)[0].progress,0);assert(!schoolProjects(s)[0].claimed);
+s.day++;supplyNetwork(s);assert.equal(schoolStock(s).items.food,20);supplyNetwork(s);assert.equal(schoolStock(s).items.food,20);
+assert(changeCampus(s,'municipal'));assert.equal(schoolStock(s).items.food,8);assert(schoolProjects(s)[0].claimed);
+const data=new Map(),store={getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)};assert(saveGame(s,store));const restored=loadGame(store);assert.deepEqual(restored.schoolStock,s.schoolStock);
+s.day=8;supplyNetwork(s);assert(!schoolProjects(s)[0].claimed);assert.equal(schoolProjects(s)[0].progress,0);assert(schoolStock(s).items.food<=SUPPLIES.food.capacity);
+const legacy=DEFAULT();delete legacy.schoolStock;data.set('katia-school-v3',JSON.stringify(legacy));const migrated=loadGame(store);assert.equal(schoolStock(migrated).items.food,12);assert.equal(migrated.cash,legacy.cash);
+console.log('PASS: real stock, bag conservation, purchase boundaries, supplied staff output, meal consumption, project rewards, multi-campus isolation, daily allotments, migration and weekly reset.');

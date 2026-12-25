@@ -51,3 +51,6 @@ O build Pages publica os módulos numa pasta com o número de versão e gera uma
 
 ### Integridade e qualidade (8.2.5)
 O modelo valida os campos essenciais antes de migrar a cópia local. O repositório prioriza a primeira cópia válida e o salvamento não sobrescreve um backup íntegro com uma cópia inválida. O domínio calcula a renda de horta da rede, mantendo o restante do período. A localização é validada por campus, sala e limites antes de ser ajustada pelo sistema de colisão. A seleção de qualidade é independente do backend de renderização. O service worker aguarda ativação segura e mantém um cache anterior.
+
+### Estoque e projetos por campus (8.3.0)
+`school-stock.mjs` concentra regras de inventário escolar, capacidade, encomendas, alocação diária e projetos semanais. Os estados são armazenados por identificador de campus em `schoolStock`. As transferências conservam quantidade e não premiam XP; tarefas visíveis e remotas usam `completeStaffTask` com a mesma validação de material. O registro de atividades é compartilhado entre ações manuais e automáticas, sem contabilizar tarefas bloqueadas. O modelo inicializa a estrutura em saves antigos; o controlador somente apresenta ações e resultados.

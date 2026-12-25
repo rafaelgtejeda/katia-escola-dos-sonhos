@@ -15,7 +15,7 @@ try{
  const ctx=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2.75,isMobile:true,hasTouch:true});
  const page=await ctx.newPage(),url='http://127.0.0.1:'+server.address().port+'/';
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.addInitScript((state)=>{if(!localStorage.getItem('katia-school-v3'))localStorage.setItem('katia-school-v3',JSON.stringify(state))},{...DEFAULT(),cash:321,graphics:'cpu',location:{campus:'municipal',area:'classroom',x:5,z:6}});
+ await page.addInitScript((state)=>{if(!localStorage.getItem('katia-school-v3'))localStorage.setItem('katia-school-v3',JSON.stringify(state))},{...DEFAULT(),cash:321,food:2,graphics:'cpu',location:{campus:'municipal',area:'classroom',x:5,z:6}});
  await page.goto(url,{waitUntil:'domcontentloaded'});await page.waitForSelector('#loading',{state:'hidden',timeout:60000});
  assert.match(await page.locator('#world-title').innerText(),/SALA DE AULA/i);
  const control=page.locator('#light-mode');
@@ -24,6 +24,20 @@ try{
  for(const mode of ['eco','high','auto']){await control.click();assert.equal(await control.getAttribute('data-quality'),mode);assert.equal(await control.getAttribute('aria-pressed'),String(mode==='eco'));}
  assert.equal(page.url(),startUrl);assert.equal(await page.evaluate(()=>performance.timeOrigin),documentId);
  assert.equal(await page.locator('#cash').innerText(),'321');
+ await page.locator('[data-panel="school"]').click();
+ await page.locator('[data-act="stock"]').click();
+ assert.match(await page.locator('#panel-title').innerText(),/Estoque escolar/);
+ await page.locator('[data-act="deposit:food"]').click();
+ let snapshot=await page.evaluate(()=>JSON.parse(localStorage.getItem('katia-school-v3')));
+ assert.equal(snapshot.food,1);assert.equal(snapshot.schoolStock.municipal.items.food,13);
+ await page.locator('[data-act="withdraw:food"]').click();
+ snapshot=await page.evaluate(()=>JSON.parse(localStorage.getItem('katia-school-v3')));
+ assert.equal(snapshot.food,2);assert.equal(snapshot.schoolStock.municipal.items.food,12);
+ await page.locator('[data-act="school"]').click();
+ await page.locator('[data-act="projects"]').click();
+ assert.match(await page.locator('#panel-body').innerText(),/Merenda para todos/);
+ assert.equal(await page.locator('[data-act^="project:"]').count(),4);
+ await page.locator('#close').click();
  // The quality control remains accessible and touchable on a narrow mobile viewport.
  const box=await control.boundingBox();assert(box.width>=40&&box.height>=40);
  await page.evaluate(async()=>{await navigator.serviceWorker.ready});
@@ -33,7 +47,7 @@ try{
  await page.reload({waitUntil:'domcontentloaded'});await page.waitForSelector('#loading',{state:'hidden',timeout:60000});
  assert.match(await page.locator('#world-title').innerText(),/SALA DE AULA/i);assert.equal(await page.locator('#cash').innerText(),'321');
  assert.deepEqual(errors,[]);
- console.log('PASS: Chromium mobile, CPU quality modes without reload, touch sizing, position/cash persistence, offline reload and audio cache.');
+ console.log('PASS: Chromium mobile, CPU quality modes without reload, touch sizing, position/cash persistence, offline reload, audio cache, school stock transfers and four projects.');
  if(process.env.KATIA_SCREENSHOT)await page.screenshot({path:process.env.KATIA_SCREENSHOT});
  await ctx.close();
 }finally{await browser?.close();server.close()}
