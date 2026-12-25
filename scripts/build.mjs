@@ -1,6 +1,6 @@
 import {readFileSync,writeFileSync,mkdirSync,readdirSync} from 'node:fs';
 import {join,extname} from 'node:path';
-const types={'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.webp':'image/webp','.png':'image/png','.mp3':'audio/mpeg','.webmanifest':'application/manifest+json'};
+const types={'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.webp':'image/webp','.png':'image/png','.ico':'image/x-icon','.mp3':'audio/mpeg','.webmanifest':'application/manifest+json'};
 const files={};function traverse(dir,prefix=''){for(const e of readdirSync(dir,{withFileTypes:true})){const path=join(dir,e.name),url=prefix+'/'+e.name;if(e.isDirectory())traverse(path,url);else if(types[extname(e.name)]&&!['katia.png','katia-walk-v6.png','katia-idle-v6.png'].includes(e.name)){files[url]=[types[extname(e.name)],readFileSync(path).toString('base64')]}}}
 traverse('web');
 const api=readFileSync('worker/api.mjs','utf8').replace('export async function handleSave','async function handleSave');

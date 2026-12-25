@@ -97,3 +97,8 @@ A exportação pública contém os atlas WebP usados pelo jogo; os três PNGs an
 - Novo mapa local gerado pelo cenário, com caminhos, construções, mobiliário, lotes e posição da personagem.
 - Testes de regressão de alcance e colisão em ambos os campi e nas salas.
 - Câmera com amortecimento contínuo e zona de tolerância, sem arredondamento em blocos. Resolução e detalhe não mudam durante a caminhada; quedas artificiais de cadência não reduzem resolução quando a renderização está barata. Antisserrilhamento WebGL e separação de profundidade dos cruzamentos de pavimento.
+
+## v8.2.2 — Identidade visual PWA
+
+- Nova arte original de instalação em 192/512 px, variantes maskable separadas com área segura, favicons PNG/ICO e Apple Touch Icons 152/167/180 px.
+- Metadados, cache offline, URLs versionadas e testes de dimensões e entrega de arquivos. O identificador do PWA e as chaves de progresso permanecem inalterados.
