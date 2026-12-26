@@ -65,7 +65,7 @@ try{
  assert.match(await page.locator('#panel-body').innerText(),/pessoas em atividade/);
  await page.locator('#close').click();
  await page.locator('#settings').click();
- assert.match(await page.locator('#panel-title').innerText(),/8\.8\.0/);
+ assert.match(await page.locator('#panel-title').innerText(),/8\.9\.0/);
  assert.equal(await page.locator('[data-act="checkUpdate"]').count(),1);
  await page.locator('[data-act="compactHUD"]').click();assert(await page.locator('#game').evaluate(el=>el.classList.contains('compact-hud')));
  await page.locator('[data-act="compactHUD"]').click();assert(!(await page.locator('#game').evaluate(el=>el.classList.contains('compact-hud'))));
@@ -152,6 +152,7 @@ try{
  assert.match(await lovePage.locator('#action-title').innerText(),/Sentar com Rafael/);
  await lovePage.locator('#turn-right').click();await lovePage.waitForTimeout(500);await lovePage.locator('#turn-left').click();await lovePage.waitForTimeout(500);
  await lovePage.locator('#action').click();await lovePage.waitForFunction(()=>!document.querySelector('#love-hearts').hidden,null,{timeout:15000});
+ assert.match(await lovePage.locator('#action-title').innerText(),/Nosso primeiro momento/);
  if(process.env.KATIA_ROMANCE_SCREENSHOT)await lovePage.screenshot({path:process.env.KATIA_ROMANCE_SCREENSHOT});
  await lovePage.waitForSelector('#love-boost',{state:'visible',timeout:60000});
  const deadlines=await lovePage.evaluate(()=>JSON.parse(localStorage.getItem('katia-school-v3')).love);
@@ -160,6 +161,12 @@ try{
  await lovePage.reload({waitUntil:'domcontentloaded'});await lovePage.waitForSelector('#loading',{state:'hidden',timeout:60000});
  await lovePage.waitForSelector('#love-boost',{state:'visible',timeout:15000});
  assert.deepEqual(await lovePage.evaluate(()=>JSON.parse(localStorage.getItem('katia-school-v3')).love),deadlines);
+ const bond=await lovePage.evaluate(()=>JSON.parse(localStorage.getItem('katia-school-v3')).relationship);
+ assert.equal(bond.meetings,1);assert.deepEqual(bond.seen,['first']);
+ await lovePage.locator('[data-panel="staff"]').click();await lovePage.locator('[data-act="couple"]').click();
+ assert.match(await lovePage.locator('#panel-title').innerText(),/Diário de Kátia e Rafael/);
+ assert.match(await lovePage.locator('#panel-body').innerText(),/Nosso primeiro momento/);
+ assert.match(await lovePage.locator('#panel-body').innerText(),/Companheirismo/);
  assert.deepEqual(loveErrors,[]);await loveContext.close();
  console.log('PASS: seated encounter, animated hearts, temporary boost, locked cooldown, persisted deadlines and no browser errors.');
  const foodContext=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});

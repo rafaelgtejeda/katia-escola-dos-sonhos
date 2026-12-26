@@ -111,3 +111,8 @@ O terreno existente é mantido. O laboratório usa o lote leste (23.3, 18.3), co
 - `expansion.mjs` implementa limites de terreno, requisitos, construções e objetivos independentes por campus. Os cinco IDs de construção da campanha permanecem intactos; o estado adicional é sanitizado na migração.
 - `world.mjs` estende a geometria apenas após a compra, mantendo coordenadas do campus original; as novas salas têm nós de entrada e atividade próprios. `resumeLocation` valida limites reais e autorização de acesso.
 - O controlador reutiliza a navegação guiada, melhorias, decoração, economia e relatório de gestão. Atividades pessoais da Kátia alimentam o projeto sem recompensa duplicada.
+
+## Romance e lembranças (8.9)
+- `romance.mjs` define encontros, seleção contextual e quatro marcos. A conclusão registra uma lembrança apenas quando a ativação do boost é aceita.
+- O histórico tem no máximo 12 registros; os IDs de lembranças são únicos e sanitizados durante a migração. A progressão é independente da economia e vinculada ao save local.
+- O controlador reutiliza o banco, a ação, os corações e o roteamento existente; nenhum sprite é substituído.

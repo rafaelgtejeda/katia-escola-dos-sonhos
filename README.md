@@ -2,7 +2,7 @@
 
 **Um jogo 3D original de gerenciamento escolar e evolução de uma comunidade, ambientado na cidade fictícia de DobraCity.**
 
-**Versão 8.8.0 — Expansão cultural da escola** · Português brasileiro · JavaScript ES Modules · WebGL · PWA · Node.js para desenvolvimento
+**Versão 8.9.0 — O amor que inspira** · Português brasileiro · JavaScript ES Modules · WebGL · PWA · Node.js para desenvolvimento
 
 ## Sobre o jogo
 
@@ -218,3 +218,8 @@ O campus municipal tem um acesso mais amplo à biblioteca, sem pérgola ou mobil
 - Sala de artes e sala de música com interiores próprios, atividades pedagógicas, melhorias e decoração.
 - Projeto Cultura na escola: complete três atividades em cada nova sala, ganhe uma recompensa única de 180 de verba.
 - Os cinco espaços originais, oito missões e conquistas da campanha continuam independentes. O terreno e as novas salas são opcionais; a localização e o progresso são preservados ao salvar.
+
+### O amor que inspira (8.9.0)
+- Pessoas → Kátia e Rafael: diário do casal com histórico, lembranças, dias juntos e quatro marcos de vínculo.
+- Dez encontros com frases próprias; o clima e horário escolhem momentos diferentes.
+- O turbo continua sendo +50% por um minuto, com três minutos entre ativações. Encontros completos são registrados a partir desta versão; os salvamentos e boosts anteriores continuam compatíveis.

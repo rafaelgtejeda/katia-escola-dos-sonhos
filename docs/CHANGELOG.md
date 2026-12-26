@@ -226,3 +226,8 @@ A exportação pública contém os atlas WebP usados pelo jogo; os três PNGs an
 - Sala de artes e sala de música com atividades, melhorias e projeto de expansão.
 - Mapa e salvamento reconhecem terrenos e interiores novos.
 - Regressão dos lotes, desbloqueios, caminhos, saldo, recompensa e persistência.
+
+## v8.9.0 — O amor que inspira
+- Diário do casal, dez momentos, quatro marcos, histórico dos últimos 12 encontros e rota até o banco em DobraCity.
+- Diálogos durante o encontro e memórias persistidas após a conclusão. Mantidos os sprites e a duração e frequência do turbo.
+- Regressão de progressão, contexto, cooldown, migração, backup e interface do diário.
