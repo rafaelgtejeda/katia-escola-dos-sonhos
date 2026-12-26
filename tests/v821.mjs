@@ -45,3 +45,17 @@ assert.equal(quality.scale,scale,'external RAF throttling is not a reason to blu
 for(let i=0;i<2;i++)adaptQuality(quality,60,12,false);
 assert(quality.scale<scale);
 console.log('PASS: continuous camera, stationary cache, quality locked during motion, no degradation from cheap rate-limited frames.');
+
+
+// Library forecourt: retain an unobstructed broad pedestrian route in every build state.
+for(const built of [[],['library'],UPGRADES.map(u=>u.id)]){
+ const w=makeWorld({...DEFAULT(),built}),solid=spatialCollision(w.blocks,w.bounds),library=w.nodes.find(n=>n.id==='library');
+ assert(segmentFree(library,{x:3.55,z:10},solid,.46),'library doorway to the crosswalk');
+ assert(segmentFree({x:3.55,z:10},{x:7.5,z:10},solid,.46),'wide passage to main avenue');
+ for(let x=2.9;x<=6.5;x+=.2)for(let z=8.7;z<=11.2;z+=.2)assert(!solid(x,z,.28),'open library forecourt');
+ assert(!w.blocks.some(b=>Math.abs(b.x-5.2)<.01&&Math.abs(b.z-11.76)<.01),'noticeboard moved off the intersection');
+ assert(!w.blocks.some(b=>Math.abs(b.x-5.9)<.01&&Math.abs(b.z-7.3)<.01),'tree no longer covers the library access');
+ const paper=w.nodes.find(n=>n.id==='paper');assert.equal(paper.item,'paper');assert(paper.z>14);assert(!solid(paper.x,paper.z,.46));
+ assert(w.nodes.some(n=>n.id==='rafael'));assert(w.romanceBench);
+}
+console.log('PASS: open library forecourt, unobstructed broad access, relocated paper collection and preserved romance plaza.');

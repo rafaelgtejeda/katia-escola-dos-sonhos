@@ -9,7 +9,7 @@ const R=(x,z,w,d)=>({x,z,w,d}),N=(id,x,z,label,icon,kind,opts={})=>({id,x,z,labe
 const random=(i)=>{let n=Math.sin(i*127.1+311.7)*43758.5453;return n-Math.floor(n)};
 function shadow(m,x,z,w,d){m.ellipse(x+.16,.046,z+.23,w,d,'#7ca46c')}
 export function crown(m,x,z,scale=1,sway=0){let dx=sway*scale; m.sphere(x-.37*scale+dx,1.68*scale,z+.14*scale,.58*scale,.69*scale,.63*scale,'#72b779',9,6);m.sphere(x+.35*scale+dx,1.75*scale,z-.06*scale,.63*scale,.69*scale,.6*scale,'#66a96a',9,6);m.sphere(x+dx,2.28*scale,z,.72*scale,.76*scale,.64*scale,'#8fc96d',9,6);m.sphere(x-.23*scale+dx,2.58*scale,z+.14*scale,.4*scale,.4*scale,.39*scale,'#a8d780',8,5)}
-function tree(m,x,z,scale=1){shadow(m,x,z,.8*scale,.58*scale);m.cylinder(x,.66*scale,z,.16*scale,.23*scale,1.32*scale,'#936b47',10);m.limb([x,.75*scale,z],[x-.36*scale,1.6*scale,z+.13*scale],.095*scale,'#976a4b');if((x===5.9&&z===7.3)||(x===19&&z===10)||(x===12.8&&z===19.1)||(x===23.6&&z===10.5)){(m.animatedTrees??=[]).push({x,z,scale})}else crown(m,x,z,scale)}
+function tree(m,x,z,scale=1){shadow(m,x,z,.8*scale,.58*scale);m.cylinder(x,.66*scale,z,.16*scale,.23*scale,1.32*scale,'#936b47',10);m.limb([x,.75*scale,z],[x-.36*scale,1.6*scale,z+.13*scale],.095*scale,'#976a4b');if((x===1.2&&z===14.1)||(x===19&&z===10)||(x===12.8&&z===19.1)||(x===23.6&&z===10.5)){(m.animatedTrees??=[]).push({x,z,scale})}else crown(m,x,z,scale)}
 function bush(m,x,z,k=1){m.ellipse(x,.05,z,.33*k,.24*k,'#83ac70');m.sphere(x-.1*k,.27*k,z,.24*k,.27*k,.25*k,'#6ba65c',8,6);m.sphere(x+.1*k,.34*k,z+.03*k,.28*k,.28*k,.26*k,'#a2cb70',8,6)}
 function flowers(m,x,z,i){bush(m,x,z,.9);for(let j=0;j<3;j++){let a=j*2.1+i;let px=x+Math.cos(a)*.18,pz=z+Math.sin(a)*.18;m.sphere(px,.48,pz,.09,.075,.09,['#ffcb61','#f09d91','#fff3d1'][i%3],7,5)}}
 // Ground surfaces use flat triangles rather than hundreds of tiny boxes.
@@ -139,8 +139,7 @@ function dobradaSchool(m,world){
  for(let px of [6.83,7.85]){m.box(px,.58,gz-.30,.065,.99,.58,'#397653');m.box(px,1.12,gz-.30,.075,.07,.63,'#4d956b');for(let j=0;j<4;j++)m.box(px,.62,gz-.56+j*.17,.08,.93,.025,'#5d8e69')}
  paving(m,7.34,5.05,1.12,1.42);
  world.nodes.push(N('classroom',7.33,4.78,'Sala de aula','✏️','enter',{area:'classroom',height:2.15,labelX:6.55,labelZ:3.0}),N('kitchen',12.4,4.84,'Cozinha','🍳','enter',{area:'kitchen',height:2.17,labelX:12.7,labelZ:3.63}));
- // The old photo's large roadside tree is represented at the entrance, without blocking the paths.
- tree(m,5.9,7.3,1.29);world.blocks.push(R(5.9,7.3,.6,.6));
+ // The entrance tree is now in the peripheral garden, keeping the library sightline open.
 }
 function bench(m,x,z,width=1.42){shadow(m,x,z,width*.56,.3);for(let a of [-width*.36,width*.36])m.box(x+a,.28,z,.10,.5,.35,'#49736c');m.box(x,.55,z,width,.15,.49,'#c28a54');m.box(x,.95,z-.22,width,.4,.12,'#d7a066')}
 function bin(m,x,z,c){m.box(x,.31,z,.38,.58,.37,c);m.box(x,.64,z,.43,.10,.42,c);m.box(x,.65,z+.22,.22,.04,.02,'#2f5c56')}
@@ -272,18 +271,19 @@ export function makeWorld(s,area='campus'){
  paving(m,10.5,6.05,8.8,.77);
  m.ellipse(10,.108,9.1,1.68,1.50,'#d2bc9f',32);
  m.ellipse(10,.110,9.1,1.42,1.27,'#ead9b9',32);(m.mapSurfaces??=[]).push({x:10,z:9.1,w:3.36,d:3,y:.11,type:'plaza'});
- flag(m,14.2,5.4);world.blocks.push(R(14.2,5.4,.48,.48));fountain(m,10,9.1);world.blocks.push(R(10,9.1,1.85,1.85));bench(m,5.8,8.0);bench(m,14.6,11.85);world.blocks.push(R(5.8,8.0,1.5,.55),R(14.6,11.85,1.5,.55));cooperative(m,12.8,7.0);world.blocks.push(R(12.8,7,1.85,1.5));world.nodes.push(N('recycle',12.8,8.37,'Cooperativa','♻️','recycle',{labelX:12.8,labelZ:7.2,height:1.9}));
- papers(m,8.0,12.2);plastics(m,13.1,10.6);if(ingredientSource(s)==='supplies')for(let i=0;i<3;i++)crate(m,8.1+i*.52,6.7,.24,'#c9ab72');world.nodes.push(N('paper',8.0,13.12,'Papel','📦','collect',{item:'paper',height:1.25,labelZ:12.2}),N('plastic',13.1,11.48,'Plástico','♻️','collect',{item:'plastic',height:1.25,labelZ:10.6}));if(ingredientSource(s)==='supplies')world.nodes.push(N('supplies',8.6,7.48,'Receber ingredientes','🥕','collect',{item:'food',height:1.1,labelZ:6.7}));
- for(let u of UPGRADES){let built=s.built.includes(u.id);plot(m,u,built);if(u.id==='library'){paving(m,u.x,u.z+u.d/2+.75,1.55,1.5);paving(m,(u.x+9.0)/2,u.z+u.d/2+1.55,9.0-u.x+1.1,1.3)}if(!built){world.nodes.push(N(u.id,u.x,u.z+u.d/2+.65,u.name,'🔒','build',{cost:u.cost,height:.65,labelX:u.x,labelZ:u.z}))}else if(u.id==='garden'){world.blocks.push(R(u.x,u.z,2.98,u.d-.45));world.nodes.push(N(u.id,u.x,u.z+u.d/2+.4,'Colher horta','🌱','collect',{item:'food',height:1.05,labelX:u.x,labelZ:u.z}))}
+ flag(m,14.2,5.4);world.blocks.push(R(14.2,5.4,.48,.48));fountain(m,10,9.1);world.blocks.push(R(10,9.1,1.85,1.85));bench(m,14.6,11.85);world.blocks.push(R(14.6,11.85,1.5,.55));cooperative(m,12.8,7.0);world.blocks.push(R(12.8,7,1.85,1.5));world.nodes.push(N('recycle',12.8,8.37,'Cooperativa','♻️','recycle',{labelX:12.8,labelZ:7.2,height:1.9}));
+ papers(m,8.0,14.5);plastics(m,13.1,10.6);if(ingredientSource(s)==='supplies')for(let i=0;i<3;i++)crate(m,8.1+i*.52,6.7,.24,'#c9ab72');world.nodes.push(N('paper',8.0,15.42,'Papel','📦','collect',{item:'paper',height:1.25,labelZ:14.5}),N('plastic',13.1,11.48,'Plástico','♻️','collect',{item:'plastic',height:1.25,labelZ:10.6}));if(ingredientSource(s)==='supplies')world.nodes.push(N('supplies',8.6,7.48,'Receber ingredientes','🥕','collect',{item:'food',height:1.1,labelZ:6.7}));
+ for(let u of UPGRADES){let built=s.built.includes(u.id);plot(m,u,built);if(u.id==='library'){paving(m,u.x,u.z+u.d/2+1.08,2.25,2.25)}if(!built){world.nodes.push(N(u.id,u.x,u.z+u.d/2+.65,u.name,'🔒','build',{cost:u.cost,height:.65,labelX:u.x,labelZ:u.z}))}else if(u.id==='garden'){world.blocks.push(R(u.x,u.z,2.98,u.d-.45));world.nodes.push(N(u.id,u.x,u.z+u.d/2+.4,'Colher horta','🌱','collect',{item:'food',height:1.05,labelX:u.x,labelZ:u.z}))}
  else if(u.id==='court'){world.nodes.push(N(u.id,u.x,u.z,'Atividade esportiva','🏀','lesson',{height:.4,bonus:10}))}
  else{world.blocks.push(R(u.x,u.z,u.w-.06,u.d-.06));world.nodes.push(N(u.id,u.x,u.z+u.d/2+1.03,u.name,u.icon,'enter',{area:u.id,height:2.65,labelX:u.x,labelZ:u.z}))}}
- const trees=[[1.1,1.1,1.1],[18.8,1.25,1.12],[1.1,8.1,.9],[19,10,1],[1.2,19,1.15],[18.7,19.0,1.12],[7.1,19.0,.82],[12.8,19.1,.78],[2,12,.8]];for(let [x,z,k] of trees){tree(m,x,z,k);world.blocks.push(R(x,z,.5*k,.5*k))}
- // Defined planting beds replace free-floating decorative bushes.
- raisedBed(m,world,1.95,8.65,1.35,.65,1);
+ const trees=[[1.1,1.1,1.1],[18.8,1.25,1.12],[1.2,14.1,1.07],[19,10,1],[1.2,19,1.15],[18.7,19.0,1.12],[7.1,19.0,.82],[12.8,19.1,.78]];for(let [x,z,k] of trees){tree(m,x,z,k);world.blocks.push(R(x,z,.5*k,.5*k))}
+ // Library forecourt: open sightline and a continuous route from the door to the avenue.
+ // Move seating and planting to the edge instead of stacking tall props on the crossing.
+ raisedBed(m,world,1.45,7.9,1.35,.65,1);
  raisedBed(m,world,16.4,12.4,5.1,.75,2);
- pergola(m,world,3.9,10.35,3.45,2.35);bench(m,3.9,10.35);world.blocks.push(R(3.9,10.35,1.5,.62));
- noticeboard(m,world,5.2,11.76);
- pathLamp(m,world,7.2,11.7);pathLamp(m,world,12.4,12.7);pathLamp(m,world,6.45,6.15);pathLamp(m,world,12.35,18.0);
+ paving(m,1.85,12.25,2.3,1.35,'plaza');bench(m,1.85,12.25);world.blocks.push(R(1.85,12.25,1.5,.55));
+ // A single sheltered seating area remains in the separate southern plaza; the public noticeboard is near administration.
+ pathLamp(m,world,6.9,12.5);pathLamp(m,world,12.4,12.7);pathLamp(m,world,6.6,7.0);pathLamp(m,world,12.35,18.0);
  raisedBed(m,world,1.55,3.0,1.55,.78);
  raisedBed(m,world,18.45,7.2,1.3,.75,2);
 
@@ -305,7 +305,7 @@ export function makeWorld(s,area='campus'){
  noticeboard(m,world,23.1,7.6);
  bench(m,25,18);world.blocks.push(R(25,18,1.5,.55));flag(m,24,8.3);
  if(roomRank(s,'campus')>0){raisedBed(m,world,29.8,1.55,2.1,.7,2);pathLamp(m,world,20.1,25.9)}
- if(ingredientSource(s)==='supplies')world.blocks.push(R(8.62,6.7,1.52,.52));world.blocks.push(R(8,12.2,.95,.75),R(13.1,10.6,1.10,.8),R(23.2,14.0,2.1,.5),R(31.9,13.9,1.72,.68));return finalizeWorld(world)
+ if(ingredientSource(s)==='supplies')world.blocks.push(R(8.62,6.7,1.52,.52));world.blocks.push(R(8,14.5,.95,.75),R(13.1,10.6,1.10,.8),R(23.2,14.0,2.1,.5),R(31.9,13.9,1.72,.68));return finalizeWorld(world)
 }
 export function character(m,x,z,angle,t,walking,opts={}){let main=opts.main??false,scale=opts.scale||1,shirt=opts.color||'#edb550',skin=opts.skin||'#ddad86',hair=opts.hair||'#634331';let bob=walking?Math.abs(Math.sin(t*7))*0.055:Math.sin(t*2)*.01,stride=walking?Math.sin(t*7)*.20:0;const p=(a,b,c)=>[x+(a*Math.cos(angle)+c*Math.sin(angle))*scale,(b+bob)*scale,z+(-a*Math.sin(angle)+c*Math.cos(angle))*scale];let B=(a,b,c,w,h,d,col)=>m.box(...p(a,b,c),w*scale,h*scale,d*scale,col,angle);let S=(a,b,c,rx,ry,rz,col)=>m.sphere(...p(a,b,c),rx*scale,ry*scale,rz*scale,col,9,6);let L=(a,b,r,col)=>m.limb(p(...a),p(...b),r*scale,col,8);
  m.ellipse(x,.07,z,.36*scale,.26*scale,'#789d67');for(let side of [-1,1]){L([side*.125,.66,0],[side*.15,.18,side*stride],.10,'#365e73');S(side*.15,.13,side*stride+.085,.13,.09,.18,'#253e44')}

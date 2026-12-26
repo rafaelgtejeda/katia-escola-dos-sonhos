@@ -171,3 +171,10 @@ A exportação pública contém os atlas WebP usados pelo jogo; os três PNGs an
 - Missão e relógio seguem a altura real do cabeçalho de recursos, respeitando as áreas seguras do dispositivo.
 - Entrada e saída de tela cheia sincronizam ícone, acessibilidade, renderização e joystick.
 - Testes de navegador para áreas seguras, transições e ausência de sobreposição, preservando o progresso.
+
+## v8.4.2 — Pátio da biblioteca
+
+- Entrada e circulação da biblioteca abertas e livres de obstáculos altos.
+- Banco, decoração e árvore redistribuídos; papel deslocado ao sul da avenida.
+- Praça romântica, fontes, missões e salvamento preservados.
+- Teste de regressão do corredor livre e dos pontos de interação em todos os estados de construção.
