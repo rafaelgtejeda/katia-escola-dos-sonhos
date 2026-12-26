@@ -2,7 +2,7 @@
 
 **Um jogo 3D original de gerenciamento escolar e evolução de uma comunidade, ambientado na cidade fictícia de DobraCity.**
 
-**Versão 8.6.0 — Missões e gestão escolar** · Português brasileiro · JavaScript ES Modules · WebGL · PWA · Node.js para desenvolvimento
+**Versão 8.7.0 — Rotinas escolares inteligentes** · Português brasileiro · JavaScript ES Modules · WebGL · PWA · Node.js para desenvolvimento
 
 ## Sobre o jogo
 
@@ -204,3 +204,10 @@ O campus municipal tem um acesso mais amplo à biblioteca, sem pérgola ou mobil
 - Próxima ação da campanha diretamente no cartão do HUD, com orientação para liberar espaço antes de buscar ingredientes.
 - Gestão → Relatório diário: receitas e despesas por categoria, saldo inicial e final e atividades na rede, com histórico de sete dias encerrados e dia atual. A contabilização começa na atualização; o primeiro dia pode ser parcial.
 - Configurações mostra a versão atual, verificação manual e indicador persistente quando há atualização pronta. O progresso é salvo antes de aplicar.
+
+ 
+### Rotinas escolares inteligentes (8.7.0)
+- Alunos alternam entre aulas, recreio, merenda e saída conforme o relógio; recuperam energia nas pausas e diversificam as atividades usando ambientes desbloqueados.
+- Atividades e necessidades têm controle de frequência persistente compartilhado entre pessoas visíveis e simuladas fora do ambiente, sem duplicar resultados ao trocar de sala.
+- Merenda consome estoque real; ausência de estoque não bloqueia indefinidamente todas as demais tarefas.
+- Menu Pessoas mostra o período, presença, necessidades de atenção e rotina prevista de cada personagem. A rotina é uma previsão, não rastreamento físico entre salas.

@@ -211,3 +211,11 @@ A exportação pública contém os atlas WebP usados pelo jogo; os três PNGs an
 - Relatório financeiro e operacional diário da rede, com histórico dos últimos sete dias encerrados.
 - Versão e atualização manual em Configurações, sinal persistente de atualização disponível.
 - Testes de regressão para contabilidade, virada do dia, migração, interface e fluxo de missão.
+
+ 
+## v8.7.0 — Rotinas escolares inteligentes
+- Agenda de alunos por período, atividades variadas, recuperação no recreio e merenda sem consumo duplicado.
+- Necessidades e atividades compartilhadas entre simulação visual e de outros ambientes, com persistência.
+- Recuperação gradual mesmo sem estoque de comida; fome permanece registrada.
+- Painel Pessoas com presença, rotina prevista e atenção necessária.
+- Testes de regressão de agenda, estoque, persistência e dia escolar nos dois campi.

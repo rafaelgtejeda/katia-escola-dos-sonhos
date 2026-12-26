@@ -1,3 +1,4 @@
+import {routineKey,pupilReady,actionableNeed,completeNeed,finishPupilActivity,pupilSubject} from './routines.mjs';
 import {workReady,scheduledWork,routineCare} from './work-cycle.mjs';
 import {staffBlockReason,serveSchoolMeal} from './school-stock.mjs';
 import {profile,isOnDuty,isAbsent,needsTick,socialActivity} from './life.mjs';
@@ -26,13 +27,14 @@ export function createNPCs(s,world,findFree){
  return [...ids,...pupils].map((a,i)=>{let angle=i*2.399,rad=.6+Math.sqrt(i)*.75,pos=findFree({x:origin.x+Math.cos(angle)*rad,z:origin.z+Math.sin(angle)*rad});npcStats(s,a.id);return {...a,...pos,home:{...pos},angle:.6,walking:false,t:i*.7,offset:i,status:'Escolhendo tarefa',steps:[],path:[],wait:i*.15,phase:'choose',cargo:null}});
 }
 const task=(n,label,duration=2)=>({node:n,label,duration});
-function pick(world,...ids){for(let id of ids){let n=world.nodes.find(n=>n.id===id);if(n)return n}return null}
+function pick(world,...ids){for(let id of ids){let n=world.nodes.find(n=>n.id===id);if(n&&n.kind!=='build')return n}return null}
 export function mealServiceNode(s,w){const area=mealServiceArea(s),id=w.area==='campus'?area:area==='canteen'?'servebig':'serve';return w.nodes.find(n=>n.id===id&&(n.kind==='enter'||n.kind==='serve'))||null}
 function plan(n,s,w){
  let trait=profile(s,n.id).personality,p=(...ids)=>pick(w,...ids),home=n.home,at=(node,label,duration)=>task(node||home,label,duration);
- let classNode=p('lesson','classroom','labwork','exit'),rest=p('rest','sports','court','exit')||home;let period=periodAt(s.minutes).id,priority=n.student?'auto':personnel(s,n.id).priority;
+ let classNode=p('lesson','classroom','labwork','organize','bookstock','servebig','exit'),rest=p('rest','sports','court','exit')||home;let period=periodAt(s.minutes).id,priority=n.student?'auto':personnel(s,n.id).priority;
  let supply=p('paper','woodstock','plastics','plastic','books','pantry'),food=p(ingredientSource(s),'cook'),kitchen=p('cook','kitchen','servebig','serve'),library=p('organize','library','books','bookstock','classroom'),admin=p('records','admin','classroom','lesson'),recycle=p('recycle'),service=mealServiceNode(s,w);
  // Assignments are a bias, not a replacement for the employee's occupation.
+ if(n.student&&period==='class'){let subject=pupilSubject(s,n.id),target=subject?.area==='library'?p('organize','bookstock','library'):subject?.area==='lab'?p('labwork','lab'):classNode;return [at(target||classNode,subject?.label||'Estudando',5),at(target||classNode,'Revisando a atividade',3)]}
  if(n.student&&period==='break')return [at(p('sports','court','rest','exit')||rest,'Brincando no recreio',4),at(rest,'Conversando com colegas',3)];
  if(n.student&&period==='lunch')return [at(service||rest,'Na fila da merenda',3),at(service||rest,'Almoçando',4)];
  if(period==='arrival'||period==='departure'){if(n.student)return [at(p('exit','classroom')||home,period==='arrival'?'Chegando à escola':'Organizando a saída',3),at(classNode,'Guardando materiais',2)]}
@@ -52,13 +54,14 @@ function plan(n,s,w){
 }
 function startStep(n,step,w,solid){let goal=step.node;let a=n.offset*2.399,offset=n.offset?Math.min(1.25,.45+Math.sqrt(n.offset)*.24):0,alt={x:goal.x+Math.cos(a)*offset,z:goal.z+Math.sin(a)*offset};if(!solid(alt.x,alt.z,.2))goal=alt;n.status='Indo: '+step.label.toLowerCase();n.step=step;n.phase='walk';n.path=route(n,goal,(x,z)=>solid(x,z,.17),w.bounds,.45);if(!n.path.length&&dist(n,goal)>.85){n.wait=2;n.phase='choose';n.steps=[];n.resting=false;n.need=null;n.cargo=null;n.status='Procurando outro caminho';return}n.walking=false}
 export function tickNPC(n,s,w,dt,solid,onComplete=()=>{},neighbors=[]){
- let st=npcStats(s,n.id),traits=profile(s,n.id);needsTick(s,n.id,st);if(!isOnDuty(s,n.id)){n.steps=[];n.path=[];n.phase='choose';n.walking=false;n.wait=0;n.resting=false;n.need=null;n.cargo=null;n.status=isAbsent(s,n.id)?'Ausente hoje':'Fora do expediente';return}if(n.wait>0){n.wait=Math.max(0,n.wait-dt);n.walking=false;return}
+ let st=npcStats(s,n.id);needsTick(s,n.id,st);if(!isOnDuty(s,n.id)){n.steps=[];n.path=[];n.phase='choose';n.walking=false;n.wait=0;n.resting=false;n.need=null;n.cargo=null;n.status=isAbsent(s,n.id)?'Ausente hoje':'Fora do expediente';return}if(n.student){const key=routineKey(s);if(n.routineKey!==key){n.routineKey=key;n.steps=[];n.path=[];n.phase='choose';n.wait=0;n.resting=false;n.need=null;n.cargo=null;n.walking=false}}
+ if(n.wait>0){n.wait=Math.max(0,n.wait-dt);n.walking=false;return}
  if(n.phase==='choose'){
   if(periodAt(s.minutes).id==='closed'){n.steps=[];n.status='Descansando fora do expediente';n.walking=false;st.energy=Math.min(100,st.energy+4);n.wait=.5;return}
   if(routineCare(s,n.id,st,n.student))onComplete(n,0);if(st.morale<35){n.status='Precisa de incentivo';n.walking=false;n.phase='demotivated';return}
-  if(traits.hunger>(traits.personality==='Tranquilo'?85:75)&&!(n.id==='kitchen'&&!staffBlockReason(s,n.id))){n.steps=[];n.resting=true;n.need='meal';startStep(n,task(mealServiceNode(s,w)||pick(w,'rest','exit')||n.home,'Pausa para alimentação',4),w,solid);return}
-  if(traits.social<(traits.personality==='Comunicativo'?35:traits.personality==='Reservado'?12:22)){n.steps=[];n.resting=true;n.need='social';startStep(n,task(pick(w,'rest','court','sports','exit')||n.home,'Conversando com colegas',4),w,solid);return}
-  if(st.energy<30){n.steps=[];n.resting=true;startStep(n,task(pick(w,'rest','exit')||n.home,'Descansando',6),w,solid);return}
+  const need=actionableNeed(s,n.id,st);
+  if(need){n.steps=[];n.resting=true;n.need=need;const target=need==='meal'?mealServiceNode(s,w):need==='social'?pick(w,'rest','court','sports','exit'):pick(w,'rest','exit');startStep(n,task(target||n.home,need==='meal'?'Pausa para alimentação':need==='social'?'Conversando com colegas':'Descansando',need==='rest'?6:4),w,solid);return}
+  if(n.student&&!n.steps.length&&!pupilReady(s,n.id)){n.status=periodAt(s.minutes).id==='class'?'Acompanhando a turma':'Aguardando próxima atividade';n.wait=1.5;n.walking=false;return}
   if(!n.student&&!n.steps.length){if(!workReady(s,n.id)){n.status='Organizando a próxima tarefa';n.wait=1.5;n.walking=false;return}const reason=staffBlockReason(s,n.id);if(reason){n.status=reason;n.wait=3;n.walking=false;return}}if(!n.steps.length)n.steps=plan(n,s,w);if(!n.steps.length){n.status='Aguardando tarefa';n.wait=3;return}
   startStep(n,n.steps.shift(),w,solid);return
  }
@@ -74,8 +77,9 @@ export function tickNPC(n,s,w,dt,solid,onComplete=()=>{},neighbors=[]){
  }
  if(n.phase==='work'){
   if(n.step.cargo)n.cargo=n.step.cargo;
-  if(n.resting){if(n.need==='meal'&&!serveSchoolMeal(s,traits,st,n.student)){n.need=null;n.resting=false;n.phase='choose';n.wait=5;n.status='Aguardando merenda';return}if(n.need==='meal'&&n.student)onComplete(n,12);if(n.need==='social')socialActivity(s,n.id,neighbors.find(o=>o.id&&o.id!==n.id&&dist(n,o)<3)?.id);n.need=null;st.energy=Math.min(100,st.energy+60);n.resting=false;n.status='Descansado';n.phase='choose';n.wait=.5;return}
-  if(!n.steps.length){if(n.student){st.tasks++;let period=periodAt(s.minutes).id,relaxed=period!=='class';if(period==='lunch'&&serveSchoolMeal(s,traits,st,true))onComplete(n,12);st.morale=Math.max(0,st.morale-9);st.energy=Math.max(0,st.energy-18);if(relaxed)socialActivity(s,n.id,neighbors.find(o=>o.id&&o.id!==n.id&&dist(n,o)<3)?.id);if(!relaxed)st.learning=Math.min(100,st.learning+4);recordAction(s,relaxed?'studentRest':'student')}else{let value=scheduledWork(s,n.id,n.cargo);st.energy=Math.min(100,st.energy+personnel(s,n.id).training*3);if(value)recordAction(s,n.id);onComplete(n,value)}n.cargo=null;n.wait=1.5;n.status=(!n.student&&staffBlockReason(s,n.id))||'Tarefa concluída'}
+  const peer=neighbors.find(o=>o.id&&o.id!==n.id&&dist(n,o)<3)?.id;
+  if(n.resting){const kind=n.need||'rest',result=completeNeed(s,n.id,st,kind,peer);if(result.done)onComplete(n,result.reward);n.need=null;n.resting=false;n.phase='choose';n.wait=result.done?.5:5;n.status=result.done?'Pausa concluída':kind==='meal'?'Aguardando merenda':'Aguardando próxima pausa';return}
+  if(!n.steps.length){if(n.student){const result=finishPupilActivity(s,n.id,st,peer);if(result.done)onComplete(n,result.reward)}else{let value=scheduledWork(s,n.id,n.cargo);st.energy=Math.min(100,st.energy+personnel(s,n.id).training*3);if(value)recordAction(s,n.id);onComplete(n,value)}n.cargo=null;n.wait=1.5;n.status=(!n.student&&staffBlockReason(s,n.id))||'Tarefa concluída'}
   n.phase='choose';n.walking=false;
  }
 }

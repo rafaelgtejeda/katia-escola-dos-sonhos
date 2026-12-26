@@ -61,8 +61,11 @@ try{
  assert.match(await page.locator('#panel-body').innerText(),/Cozinha em atividade/);
  assert.equal(await page.locator('[data-act^="project:"]').count(),4);
  await page.locator('#close').click();
+ await page.locator('[data-panel="staff"]').click();
+ assert.match(await page.locator('#panel-body').innerText(),/pessoas em atividade/);
+ await page.locator('#close').click();
  await page.locator('#settings').click();
- assert.match(await page.locator('#panel-title').innerText(),/8.6.0/);
+ assert.match(await page.locator('#panel-title').innerText(),/8\.7\.0/);
  assert.equal(await page.locator('[data-act="checkUpdate"]').count(),1);
  await page.locator('[data-act="compactHUD"]').click();assert(await page.locator('#game').evaluate(el=>el.classList.contains('compact-hud')));
  await page.locator('[data-act="compactHUD"]').click();assert(!(await page.locator('#game').evaluate(el=>el.classList.contains('compact-hud'))));

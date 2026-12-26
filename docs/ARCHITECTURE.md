@@ -99,3 +99,9 @@ O terreno existente é mantido. O laboratório usa o lote leste (23.3, 18.3), co
 - O fechamento ocorre após as recompensas de vencimento e antes da virada do dia; a folha entra no dia da cobrança. Ganhos de horta offline entram no dia carregado.
 - `missionGuide` permanece a fonte única de orientação do painel e do HUD; o controlador reutiliza o roteamento existente.
 - Novos campos de relatório são opcionais e sanitizados; a versão do esquema de save permanece compatível.
+
+ 
+## Rotinas escolares (8.7)
+- `routines.mjs`: regras de agenda, necessidades e conclusão de atividades dos alunos, compartilhadas pela simulação visível (`npc.mjs`) e de outros ambientes (`main3.mjs`).
+- Controle por período e intervalos de 45 minutos do relógio do jogo, armazenado no save existente. A refeição escolar de um aluno é limitada a uma por período de almoço; estoque real é obrigatório. A rotina de recuperação de motivação permanece limitada a intervalos de 75 minutos.
+- A mudança de período invalida trajetos antigos dos alunos sem teletransporte. O plano visual usa nós disponíveis; a troca física de ambiente ainda é gerenciada pelo jogador.
