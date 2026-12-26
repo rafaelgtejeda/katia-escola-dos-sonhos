@@ -1,3 +1,4 @@
+import {hasExpansionRoom} from './expansion.mjs';
 import {changeCash} from './management.mjs';
 import {recordSchoolActivity} from './school-stock.mjs';
 // School operations are stored separately from presentation, preserving old saves.
@@ -18,7 +19,7 @@ export function periodAt(minutes){let m=((minutes%1440)+1440)%1440;return PERIOD
 export function weatherAt(day){return day%5===0?{id:'rain',label:'Chuva leve',icon:'🌧️'}:day%3===0?{id:'cloud',label:'Nublado',icon:'☁️'}:{id:'sun',label:'Ensolarado',icon:'☀️'}}
 export const PRIORITIES=['auto','support','care'];
 export const PRIORITY_NAMES={auto:'Rotina normal',support:'Apoio pedagógico',care:'Apoio à convivência'};
-export const ROOM_NAMES={admin:'Secretaria',classroom:'Sala de aula',kitchen:'Cozinha',library:'Biblioteca',lab:'Laboratório',canteen:'Refeitório',campus:'Pátio'};
+export const ROOM_NAMES={admin:'Secretaria',classroom:'Sala de aula',kitchen:'Cozinha',library:'Biblioteca',lab:'Laboratório',canteen:'Refeitório',campus:'Pátio',arts:'Sala de artes',music:'Sala de música'};
 export function operations(s){
  let o=s.operations;if(!o||typeof o!=='object'||Array.isArray(o))o=s.operations={};
  o.cleanliness=clamp(num(o.cleanliness,90),0,100);o.learning=clamp(num(o.learning,55),0,100);o.condition=clamp(num(o.condition,90),0,100);
@@ -33,7 +34,7 @@ export function setPriority(s,id){if(!s.staff.includes(id))return false;let p=pe
 export function train(s,id){if(!s.staff.includes(id))return false;let p=personnel(s,id),cost=60+40*p.training;if(p.training>=3||s.cash<cost)return false;changeCash(s,-cost,"improvements");operations(s).spent+=cost;p.training++;return true}
 export function maintain(s){let o=operations(s);if(s.cash<40||(o.condition>=98&&o.cleanliness>=98))return false;changeCash(s,-40,"improvements");o.spent+=40;o.condition=Math.min(100,o.condition+25);o.cleanliness=Math.min(100,o.cleanliness+18);recordSchoolActivity(s,'care');return true}
 export function roomRank(s,area){return clamp(Math.floor(num(operations(s).rooms[s.campus+':'+area],0)),0,3)}
-export function upgradeRoom(s,area){if(!Object.hasOwn(ROOM_NAMES,area)||(!['classroom','kitchen','campus'].includes(area)&&!(area==='admin'&&s.campus==='municipal'&&s.level>=4)&&!s.built.includes(area)))return false;let o=operations(s),level=roomRank(s,area),cost=90+60*level;if(level>=3||s.cash<cost)return false;changeCash(s,-cost,"improvements");o.spent+=cost;o.rooms[s.campus+':'+area]=level+1;o.condition=Math.min(100,o.condition+8);o.satisfaction=Math.min(100,o.satisfaction+5);return true}
+export function upgradeRoom(s,area){if(!Object.hasOwn(ROOM_NAMES,area)||(!['classroom','kitchen','campus'].includes(area)&&!(area==='admin'&&s.campus==='municipal'&&s.level>=4)&&!s.built.includes(area)&&!hasExpansionRoom(s,area)))return false;let o=operations(s),level=roomRank(s,area),cost=90+60*level;if(level>=3||s.cash<cost)return false;changeCash(s,-cost,"improvements");o.spent+=cost;o.rooms[s.campus+':'+area]=level+1;o.condition=Math.min(100,o.condition+8);o.satisfaction=Math.min(100,o.satisfaction+5);return true}
 export function recordAction(s,id){let o=operations(s);if(id==='cleaning')o.cleanliness=Math.min(100,o.cleanliness+5);if(['teaching','coordinator','lesson','student'].includes(id))o.learning=Math.min(100,o.learning+(id==='student'?1:3));if(['kitchen','serve','studentRest','inspector'].includes(id))o.satisfaction=Math.min(100,o.satisfaction+2);if(id==='deputy')o.condition=Math.min(100,o.condition+2)}
 export function tickOperations(s){let o=operations(s),time=s.day*1440+s.minutes,slot=Math.floor(time/30);if(o.lastTick===slot)return false;o.lastTick=slot;if(periodAt(s.minutes).id!=='closed'){o.cleanliness=Math.max(0,o.cleanliness-.65);o.condition=Math.max(0,o.condition-.28);o.satisfaction=Math.max(0,o.satisfaction-(o.cleanliness<40?.9:.15))}return true}
 export function weekly(s){

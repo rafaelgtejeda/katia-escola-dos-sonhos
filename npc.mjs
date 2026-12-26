@@ -19,11 +19,11 @@ export const STUDENTS=students;
 const defaultStats=()=>({morale:100,energy:100,tasks:0,earned:0,learning:0});
 export function npcStats(s,id){if(!s.staffStats||typeof s.staffStats!=='object'||Array.isArray(s.staffStats))s.staffStats={};if(!s.studentStats||typeof s.studentStats!=='object'||Array.isArray(s.studentStats))s.studentStats={};let collection=id.startsWith('student')?s.studentStats:s.staffStats;let st=collection[id];if(!st||typeof st!=='object'||Array.isArray(st))st=collection[id]=defaultStats();for(let k of Object.keys(defaultStats()))if(!Number.isFinite(st[k]))st[k]=defaultStats()[k];st.morale=Math.max(0,Math.min(100,st.morale));st.energy=Math.max(0,Math.min(100,st.energy));st.learning=Math.max(0,Math.min(100,st.learning));return st}
 export function motivateNPC(s,id){if(!s.staff.includes(id)&&!students.some(st=>st.id===id&&st.level<=s.level))return false;let st=npcStats(s,id);if(st.morale>=95)return false;st.morale=Math.min(100,st.morale+45);s.xp+=2;return true}
-const roleAreas={secretary:['admin'],kitchen:['kitchen'],teaching:['classroom','lab'],intern:['library','classroom'],coordinator:['classroom','lab'],deputy:['classroom'],cleaning:['classroom','kitchen','library','lab','canteen'],inspector:['classroom','canteen']};
+const roleAreas={secretary:['admin'],kitchen:['kitchen'],teaching:['classroom','lab','arts','music'],intern:['library','classroom'],coordinator:['classroom','lab','arts','music'],deputy:['classroom'],cleaning:['classroom','kitchen','library','lab','canteen','arts','music'],inspector:['classroom','canteen']};
 export function createNPCs(s,world,findFree){
  let ids=STAFF.filter(a=>s.staff.includes(a.id)&&(world.area==='campus'||roleAreas[a.id]?.includes(world.area)));
- let pupils=students.filter(a=>s.level>=a.level&&(world.area==='campus'||['classroom','lab','library','canteen'].includes(world.area))).map(a=>({...a,role:'Aluno',student:true}));
- let origin=world.area==='campus'?(world.bounds.w===25?{x:12,z:13}:{x:9.5,z:12}):{x:5,z:6.4};
+ let pupils=students.filter(a=>s.level>=a.level&&(world.area==='campus'||['classroom','lab','library','canteen','arts','music'].includes(world.area))).map(a=>({...a,role:'Aluno',student:true}));
+ let origin=world.area==='campus'?(s.campus==='jardim'?{x:12,z:13}:{x:9.5,z:12}):{x:5,z:6.4};
  return [...ids,...pupils].map((a,i)=>{let angle=i*2.399,rad=.6+Math.sqrt(i)*.75,pos=findFree({x:origin.x+Math.cos(angle)*rad,z:origin.z+Math.sin(angle)*rad});npcStats(s,a.id);return {...a,...pos,home:{...pos},angle:.6,walking:false,t:i*.7,offset:i,status:'Escolhendo tarefa',steps:[],path:[],wait:i*.15,phase:'choose',cargo:null}});
 }
 const task=(n,label,duration=2)=>({node:n,label,duration});
@@ -31,10 +31,10 @@ function pick(world,...ids){for(let id of ids){let n=world.nodes.find(n=>n.id===
 export function mealServiceNode(s,w){const area=mealServiceArea(s),id=w.area==='campus'?area:area==='canteen'?'servebig':'serve';return w.nodes.find(n=>n.id===id&&(n.kind==='enter'||n.kind==='serve'))||null}
 function plan(n,s,w){
  let trait=profile(s,n.id).personality,p=(...ids)=>pick(w,...ids),home=n.home,at=(node,label,duration)=>task(node||home,label,duration);
- let classNode=p('lesson','classroom','labwork','organize','bookstock','servebig','exit'),rest=p('rest','sports','court','exit')||home;let period=periodAt(s.minutes).id,priority=n.student?'auto':personnel(s,n.id).priority;
+ let classNode=p('lesson','classroom','labwork','artwork','musicwork','organize','bookstock','servebig','exit'),rest=p('rest','sports','court','exit')||home;let period=periodAt(s.minutes).id,priority=n.student?'auto':personnel(s,n.id).priority;
  let supply=p('paper','woodstock','plastics','plastic','books','pantry'),food=p(ingredientSource(s),'cook'),kitchen=p('cook','kitchen','servebig','serve'),library=p('organize','library','books','bookstock','classroom'),admin=p('records','admin','classroom','lesson'),recycle=p('recycle'),service=mealServiceNode(s,w);
  // Assignments are a bias, not a replacement for the employee's occupation.
- if(n.student&&period==='class'){let subject=pupilSubject(s,n.id),target=subject?.area==='library'?p('organize','bookstock','library'):subject?.area==='lab'?p('labwork','lab'):classNode;return [at(target||classNode,subject?.label||'Estudando',5),at(target||classNode,'Revisando a atividade',3)]}
+ if(n.student&&period==='class'){let subject=pupilSubject(s,n.id),target=subject?.area==='library'?p('organize','bookstock','library'):subject?.area==='lab'?p('labwork','lab'):subject?.area==='arts'?p('artwork','arts'):subject?.area==='music'?p('musicwork','music'):classNode;return [at(target||classNode,subject?.label||'Estudando',5),at(target||classNode,'Revisando a atividade',3)]}
  if(n.student&&period==='break')return [at(p('sports','court','rest','exit')||rest,'Brincando no recreio',4),at(rest,'Conversando com colegas',3)];
  if(n.student&&period==='lunch')return [at(service||rest,'Na fila da merenda',3),at(service||rest,'Almoçando',4)];
  if(period==='arrival'||period==='departure'){if(n.student)return [at(p('exit','classroom')||home,period==='arrival'?'Chegando à escola':'Organizando a saída',3),at(classNode,'Guardando materiais',2)]}
