@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import {DEFAULT,addItem,recycle,buy,gardenIncome,saveGame,loadGame,upgradeBag} from '../web/model.mjs';
+import {startReport,currentReport,closeReport,changeCash} from '../web/management.mjs';
+import {missionGuide,settleExpiringRewards,dailyStatus} from '../web/missions.mjs';
+import {settleDay,life} from '../web/life.mjs';
+import {readFileSync} from 'node:fs';
+const s=DEFAULT();s.cash=500;s.day=7;startReport(s);dailyStatus(s);life(s);
+addItem(s,'paper',12);assert.equal(recycle(s),60);assert(buy(s,'garden'));assert(upgradeBag(s));assert.equal(gardenIncome(s,20000),5);
+let r=currentReport(s);assert.equal(r.income,65);assert.equal(r.expenses,230);assert.equal(r.activity.sold,12);assert.equal(r.closing,r.opening+r.income-r.expenses);
+s.collected=15;settleExpiringRewards(s);r=closeReport(s);assert.equal(r.closing,s.cash);
+s.day++;startReport(s);assert.equal(s.management.history.length,1);assert.equal(s.management.history[0].day,7);assert.equal(currentReport(s).opening,r.closing);
+s.staff=['recycling'];settleDay(s);assert.equal(currentReport(s).categories.payroll.out, r.closing-s.cash);
+const storage={d:{},getItem(k){return this.d[k]},setItem(k,v){this.d[k]=v}};
+assert(saveGame(s,storage));let loaded=loadGame(storage,s.lastSaved);assert.equal(loaded.management.history.length,1);assert.equal(currentReport(loaded).closing,loaded.cash);
+for(let i=0;i<10;i++){changeCash(s,5,'recycling');closeReport(s);s.day++;startReport(s)}
+assert.equal(s.management.history.length,7);assert.equal(s.management.history.at(-1).day,s.day-1);
+const old=DEFAULT();old.cash=2800;old.organized=24;startReport(old);assert.equal(currentReport(old).opening,2800);assert.equal(currentReport(old).activity.organized,0);assert.equal(currentReport(old).income,0);
+const full=DEFAULT();full.quest=4;full.book=11;assert.equal(missionGuide(full).action,'bag');full.book=10;assert.equal(missionGuide(full).action,'gotoIngredients');full.food=1;assert.equal(missionGuide(full).action,'gotoIngredients');full.book=11;assert.equal(missionGuide(full).action,'bag');
+const html=readFileSync('web/index.html','utf8'),main=readFileSync('web/main3.mjs','utf8'),sw=readFileSync('web/sw.js','utf8');
+assert(html.includes('id="mission-guide"'));assert(main.includes("act(missionGuide(s).action)"));assert(main.includes("data-act="));assert(main.includes('Relatório diário'));assert(sw.includes('/management.mjs'));assert(main.includes('update-ready'));
+console.log('PASS: mission capacity, accurate ledger, day rollover, payroll, legacy saves, seven-day history and release UI.');

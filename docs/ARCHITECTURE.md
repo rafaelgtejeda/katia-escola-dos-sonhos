@@ -92,3 +92,10 @@ O acesso do refeitório deixa de ter cobertura duplicada. O laboratório possui 
 
 ### Implantação e oclusão natural (8.5.3)
 O terreno existente é mantido. O laboratório usa o lote leste (23.3, 18.3), com entrada na praça (23.3, 23.1). A geometria, os obstáculos, o mapa e as rotas derivam dos novos pontos e as construções permanecem persistidas por ID. Removida a sobreposição semitransparente; CPU e WebGL aplicam o teste de profundidade normal.
+
+ 
+## Registro financeiro e missão guiada (8.6)
+- `management.mjs`: centraliza entradas e saídas através de `changeCash`, sem alterar os valores das regras de economia. A rede compartilha verba e relatórios; histórico limitado a sete dias encerrados. O saldo é inicializado a partir do salvamento real, sem inventar transações anteriores.
+- O fechamento ocorre após as recompensas de vencimento e antes da virada do dia; a folha entra no dia da cobrança. Ganhos de horta offline entram no dia carregado.
+- `missionGuide` permanece a fonte única de orientação do painel e do HUD; o controlador reutiliza o roteamento existente.
+- Novos campos de relatório são opcionais e sanitizados; a versão do esquema de save permanece compatível.

@@ -204,3 +204,10 @@ A exportação pública contém os atlas WebP usados pelo jogo; os três PNGs an
 - Mudança física do laboratório para um terreno independente, afastado do refeitório. Praça conectada às avenidas e paisagismo fora da passagem.
 - Removida a transparência sobre obstáculos; mantida a correção de inicialização WebGL.
 - Verificação de 45 pontos do corpo em oito rotações e do acesso direto à praça.
+
+ 
+## v8.6.0 — Missões e gestão
+- Acesso direto à próxima tarefa e recuperação de espaço insuficiente para ingredientes.
+- Relatório financeiro e operacional diário da rede, com histórico dos últimos sete dias encerrados.
+- Versão e atualização manual em Configurações, sinal persistente de atualização disponível.
+- Testes de regressão para contabilidade, virada do dia, migração, interface e fluxo de missão.

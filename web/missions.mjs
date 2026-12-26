@@ -1,3 +1,4 @@
+import {changeCash} from './management.mjs';
 // Mission orchestration: one source for progress, claim eligibility and next-step guidance.
 import {QUESTS,UPGRADES,total,recyclingValue,ingredientSource,mealServiceArea} from './model.mjs';
 import {weekly,claimWeekly,roomRank,recordAction} from './school.mjs';
@@ -12,7 +13,7 @@ export function dailyStatus(s){
  return {...s.daily,reward:DAILY_REWARD,progress:Math.min(s.daily.goal,Math.max(0,s.collected-s.daily.base))};
 }
 export function claimDaily(s){
- const d=dailyStatus(s);if(d.claimed||d.progress<d.goal)return false;s.daily.claimed=true;s.cash+=d.reward;return true;
+ const d=dailyStatus(s);if(d.claimed||d.progress<d.goal)return false;s.daily.claimed=true;changeCash(s,d.reward,"rewards");return true;
 }
 export const eventGoal=e=>({lessons:'Realize '+e.goal+' atividades escolares.',served:'Distribua '+e.goal+' refeições.',sold:'Recicle '+e.goal+' materiais.',organized:'Organize '+e.goal+' livros.',collected:'Colete '+e.goal+' materiais.'})[e.key]||'Conclua o objetivo do evento.';
 // At midnight, grant completed rewards which would otherwise be reset. Unfinished goals still expire.
@@ -29,7 +30,7 @@ export function recordLesson(s,area,node,now=Date.now()){
  s.lessonReadyAt=now+5000/loveStatus(s,now).multiplier;s.lessons++;
  recordSchoolActivity(s,'lessons');recordAction(s,'lesson');s.xp+=7;
  const reward=(node.bonus||10)+roomRank(s,area)*2+(calendar(s).name==='Feira de ciências'?5:0);
- s.cash+=reward;return reward;
+ changeCash(s,reward,"lessons");return reward;
 }
 const buildIn=(s,id)=>s.unlockedCampuses.find(c=>(c===s.campus?s.built:s.campusData[c]?.built||[]).includes(id));
 function buildGuide(s,id){
@@ -37,7 +38,7 @@ function buildGuide(s,id){
  if(s.cash<spec.cost)return total(s)>=s.capacity?fullGuide(s):recyclingValue(s)?route('Ir à cooperativa','gotoRecycle','Recicle os materiais da mochila para conseguir a verba.'):route('Coletar papel','gotoCollect','Você precisa de '+(spec.cost-s.cash)+' de verba. Colete e recicle materiais.');
  return route('Construir '+spec.name,'missionBuild:'+id,'Custa '+spec.cost+' de verba.');
 }
-const fullGuide=s=>recyclingValue(s)?route('Ir à cooperativa','gotoRecycle','A mochila está cheia. Recicle para liberar espaço.'):route('Abrir mochila','bag','Libere espaço guardando, usando ou descartando um item.');
+const fullGuide=(s,needed=1)=>recyclingValue(s)?route('Ir à cooperativa','gotoRecycle','Libere espaço para continuar: recicle os materiais da mochila.'):route('Abrir mochila','bag','Libere '+Math.max(1,needed-(s.capacity-total(s)))+' espaço(s) guardando, usando ou descartando itens.');
 export function missionGuide(s){
  if(!QUESTS[s.quest])return route('Metas de evolução','career','A campanha foi concluída. Continue desenvolvendo a rede.');
  if(s.quest===0||s.quest===1){
@@ -49,7 +50,7 @@ export function missionGuide(s){
  if(s.quest===4){
   if(s.meal>0)return route('Distribuir refeição','gotoServe','Leve as refeições prontas ao '+(mealServiceArea(s)==='canteen'?'refeitório.':'balcão da cozinha.'));
   if(s.food>=2)return route('Preparar merenda','gotoKitchen','Use dois ingredientes para preparar uma refeição.');
-  if(total(s)>=s.capacity)return fullGuide(s);
+  if(s.capacity-total(s)<2-s.food)return fullGuide(s,2-s.food);
   return route(ingredientSource(s)==='garden'?'Colher ingredientes':'Receber ingredientes','gotoIngredients','Pegue dois ingredientes; depois prepare a merenda na cozinha.');
  }
  if(s.quest===5){

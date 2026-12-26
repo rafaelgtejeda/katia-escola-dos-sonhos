@@ -1,12 +1,12 @@
 {
   "name": "katia-escola-dos-sonhos",
-  "version": "8.5.3",
+  "version": "8.6.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "build": "node scripts/build.mjs",
-    "test": "node tests/simulation.mjs && node tests/v8.mjs && node tests/v81.mjs && node tests/architecture.mjs && node tests/v82.mjs && node tests/v821.mjs && node tests/pwa-icons.mjs && node tests/audio-lifecycle.mjs && node tests/render-stability.mjs && node tests/v825.mjs && node tests/v83.mjs && node tests/hud-layout.mjs && node tests/romance.mjs && node tests/food-flow.mjs && node tests/campaign.mjs && node tests/v85.mjs && node tests/v851.mjs && node tests/v852.mjs && node tests/v853.mjs",
+    "test": "node tests/simulation.mjs && node tests/v8.mjs && node tests/v81.mjs && node tests/architecture.mjs && node tests/v82.mjs && node tests/v821.mjs && node tests/pwa-icons.mjs && node tests/audio-lifecycle.mjs && node tests/render-stability.mjs && node tests/v825.mjs && node tests/v83.mjs && node tests/hud-layout.mjs && node tests/romance.mjs && node tests/food-flow.mjs && node tests/campaign.mjs && node tests/v85.mjs && node tests/v851.mjs && node tests/v852.mjs && node tests/v853.mjs && node tests/v86.mjs",
     "build:pages": "node scripts/build-pages.mjs",
     "pretest": "node scripts/build.mjs",
     "validate:release": "npm test && npm run build:pages && node scripts/check-pages.mjs",

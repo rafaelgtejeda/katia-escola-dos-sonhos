@@ -39,7 +39,12 @@ try{
  for(const mode of ['eco','high','auto']){await control.click();assert.equal(await control.getAttribute('data-quality'),mode);assert.equal(await control.getAttribute('aria-pressed'),String(mode==='eco'));}
  assert.equal(page.url(),startUrl);assert.equal(await page.evaluate(()=>performance.timeOrigin),documentId);
  assert.equal(await page.locator('#cash').innerText(),'321');
+ assert.match(await page.locator('#mission-guide').innerText(),/Coletar papel/);
  await page.locator('[data-panel="school"]').click();
+ await page.locator('[data-act="report"]').click();
+ assert.match(await page.locator('#panel-title').innerText(),/Relatório diário/);
+ assert.match(await page.locator('#panel-body').innerText(),/Saldo inicial/);
+ await page.locator('[data-act="school"]').click();
  await page.locator('[data-act="stock"]').click();
  assert.match(await page.locator('#panel-title').innerText(),/Estoque escolar/);
  await page.locator('[data-act="deposit:food"]').click();
@@ -57,6 +62,8 @@ try{
  assert.equal(await page.locator('[data-act^="project:"]').count(),4);
  await page.locator('#close').click();
  await page.locator('#settings').click();
+ assert.match(await page.locator('#panel-title').innerText(),/8.6.0/);
+ assert.equal(await page.locator('[data-act="checkUpdate"]').count(),1);
  await page.locator('[data-act="compactHUD"]').click();assert(await page.locator('#game').evaluate(el=>el.classList.contains('compact-hud')));
  await page.locator('[data-act="compactHUD"]').click();assert(!(await page.locator('#game').evaluate(el=>el.classList.contains('compact-hud'))));
  await page.locator('[data-act="resumeAudio"]').click();
