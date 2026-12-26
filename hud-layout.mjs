@@ -9,3 +9,9 @@ export function labelPosition(point,w,h,viewport,blocked,steps=2){
  }
  return null;
 }
+
+// Optional uncluttered exploration: keep actionable and nearby labels.
+// Interaction markers and the complete map do not depend on this preference.
+export function showWorldLabel(node,position,{focused=false,nearId=null,targetId=null,journeyId=null}={}){
+ return !focused||node.id===nearId||node.id===targetId||node.id===journeyId||Math.hypot(node.x-position.x,node.z-position.z)<=4.5;
+}
