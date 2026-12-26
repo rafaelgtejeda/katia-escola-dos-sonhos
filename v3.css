@@ -190,3 +190,26 @@
 @media(min-width:1900px) and (min-height:1000px){.hud-top{top:max(28px,var(--hud-safe-top));left:max(32px,var(--hud-safe-left));right:max(32px,var(--hud-safe-right))}}
 @media(max-width:360px) and (orientation:portrait){.hud-bottom{left:max(8px,var(--hud-safe-left));right:max(8px,var(--hud-safe-right))}}
 @media(orientation:landscape) and (max-height:560px){.hud-bottom{bottom:max(8px,var(--hud-safe-bottom))}}
+
+/* Compact HUD is optional; retain classic navigation and safe-area flow. */
+@media(max-width:700px) and (orientation:portrait){
+ .compact-hud .hud-top{gap:7px}
+ .compact-hud .identity{padding:4px 7px;gap:5px}
+ .compact-hud .identity strong{font-size:14px}
+ .compact-hud .identity small{font-size:9px}
+ .compact-hud .resource{padding:4px 6px;gap:4px}
+ .compact-hud .resource span{font-size:17px}
+ .compact-hud .resource b{font-size:16px}
+ .compact-hud .mission{padding:7px 8px}
+ .compact-hud .mission strong{font-size:14px}
+ .compact-hud .mission p{font-size:10px}
+ .compact-hud .hud-bottom{row-gap:6px}
+ .compact-hud .hud-bottom .cam{grid-template-columns:repeat(2,40px)}
+ .compact-hud .hud-bottom .cam button{height:40px}
+ .compact-hud .hud-bottom .action{min-height:42px;padding:6px 10px}
+ .compact-hud .hud-bottom .dock button{min-height:46px}
+ .compact-hud .hud-bottom .dock button span{height:26px;width:26px;font-size:23px}
+}
+
+.local-plan .plan-route{position:absolute;width:5px;height:5px;transform:translate(-50%,-50%);background:#f5edac;border:1px solid #987747;border-radius:50%;pointer-events:none;z-index:1}
+.local-plan .plan-target{border:2px solid #a56b37;box-shadow:0 0 0 3px #f5db84;z-index:3}
