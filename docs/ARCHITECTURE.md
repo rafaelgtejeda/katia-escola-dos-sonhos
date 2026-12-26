@@ -105,3 +105,9 @@ O terreno existente é mantido. O laboratório usa o lote leste (23.3, 18.3), co
 - `routines.mjs`: regras de agenda, necessidades e conclusão de atividades dos alunos, compartilhadas pela simulação visível (`npc.mjs`) e de outros ambientes (`main3.mjs`).
 - Controle por período e intervalos de 45 minutos do relógio do jogo, armazenado no save existente. A refeição escolar de um aluno é limitada a uma por período de almoço; estoque real é obrigatório. A rotina de recuperação de motivação permanece limitada a intervalos de 75 minutos.
 - A mudança de período invalida trajetos antigos dos alunos sem teletransporte. O plano visual usa nós disponíveis; a troca física de ambiente ainda é gerenciada pelo jogador.
+
+ 
+## Expansão cultural (8.8)
+- `expansion.mjs` implementa limites de terreno, requisitos, construções e objetivos independentes por campus. Os cinco IDs de construção da campanha permanecem intactos; o estado adicional é sanitizado na migração.
+- `world.mjs` estende a geometria apenas após a compra, mantendo coordenadas do campus original; as novas salas têm nós de entrada e atividade próprios. `resumeLocation` valida limites reais e autorização de acesso.
+- O controlador reutiliza a navegação guiada, melhorias, decoração, economia e relatório de gestão. Atividades pessoais da Kátia alimentam o projeto sem recompensa duplicada.

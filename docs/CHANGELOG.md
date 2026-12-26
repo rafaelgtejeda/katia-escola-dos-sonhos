@@ -219,3 +219,10 @@ A exportação pública contém os atlas WebP usados pelo jogo; os três PNGs an
 - Recuperação gradual mesmo sem estoque de comida; fome permanece registrada.
 - Painel Pessoas com presença, rotina prevista e atenção necessária.
 - Testes de regressão de agenda, estoque, persistência e dia escolar nos dois campi.
+
+ 
+## v8.8.0 — Expansão cultural
+- Novo setor oriental opcional para cada campus, sem deslocar construções originais.
+- Sala de artes e sala de música com atividades, melhorias e projeto de expansão.
+- Mapa e salvamento reconhecem terrenos e interiores novos.
+- Regressão dos lotes, desbloqueios, caminhos, saldo, recompensa e persistência.

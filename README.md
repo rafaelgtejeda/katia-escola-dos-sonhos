@@ -2,7 +2,7 @@
 
 **Um jogo 3D original de gerenciamento escolar e evolução de uma comunidade, ambientado na cidade fictícia de DobraCity.**
 
-**Versão 8.7.0 — Rotinas escolares inteligentes** · Português brasileiro · JavaScript ES Modules · WebGL · PWA · Node.js para desenvolvimento
+**Versão 8.8.0 — Expansão cultural da escola** · Português brasileiro · JavaScript ES Modules · WebGL · PWA · Node.js para desenvolvimento
 
 ## Sobre o jogo
 
@@ -211,3 +211,10 @@ O campus municipal tem um acesso mais amplo à biblioteca, sem pérgola ou mobil
 - Atividades e necessidades têm controle de frequência persistente compartilhado entre pessoas visíveis e simuladas fora do ambiente, sem duplicar resultados ao trocar de sala.
 - Merenda consome estoque real; ausência de estoque não bloqueia indefinidamente todas as demais tarefas.
 - Menu Pessoas mostra o período, presença, necessidades de atenção e rotina prevista de cada personagem. A rotina é uma previsão, não rastreamento físico entre salas.
+
+ 
+### Expansão cultural (8.8.0)
+- Construir → Expansão do terreno: desbloqueie 14 unidades adicionais de largura em cada campus, de forma independente, com novas avenidas e praças.
+- Sala de artes e sala de música com interiores próprios, atividades pedagógicas, melhorias e decoração.
+- Projeto Cultura na escola: complete três atividades em cada nova sala, ganhe uma recompensa única de 180 de verba.
+- Os cinco espaços originais, oito missões e conquistas da campanha continuam independentes. O terreno e as novas salas são opcionais; a localização e o progresso são preservados ao salvar.

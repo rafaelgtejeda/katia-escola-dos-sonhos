@@ -1,3 +1,4 @@
+import {recordExpansionActivity} from './expansion.mjs';
 import {changeCash} from './management.mjs';
 // Mission orchestration: one source for progress, claim eligibility and next-step guidance.
 import {QUESTS,UPGRADES,total,recyclingValue,ingredientSource,mealServiceArea} from './model.mjs';
@@ -28,7 +29,7 @@ export function recordLesson(s,area,node,now=Date.now()){
  if(node?.kind!=='lesson'||!Number.isFinite(now))return 0;
  if(Number.isFinite(s.lessonReadyAt)&&s.lessonReadyAt>now&&s.lessonReadyAt-now<=5000)return 0;
  s.lessonReadyAt=now+5000/loveStatus(s,now).multiplier;s.lessons++;
- recordSchoolActivity(s,'lessons');recordAction(s,'lesson');s.xp+=7;
+ recordSchoolActivity(s,'lessons');recordExpansionActivity(s,area);recordAction(s,'lesson');s.xp+=7;
  const reward=(node.bonus||10)+roomRank(s,area)*2+(calendar(s).name==='Feira de ciências'?5:0);
  changeCash(s,reward,"lessons");return reward;
 }

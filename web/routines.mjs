@@ -1,3 +1,4 @@
+import {hasExpansionRoom} from './expansion.mjs';
 // Shared, clock-driven pupil activities and needs. No dependence on rendering or scene.
 import {periodAt,recordAction} from './school.mjs';
 import {profile,isOnDuty,socialActivity} from './life.mjs';
@@ -67,6 +68,8 @@ export function pupilSubject(s,id){
  const options=[{area:'classroom',label:'Estudando na turma'},{area:'classroom',label:'Resolvendo exercícios'}];
  if(s.built.includes('library'))options.push({area:'library',label:'Lendo e pesquisando'});
  if(s.built.includes('lab'))options.push({area:'lab',label:'Explorando tecnologia'});
+ if(hasExpansionRoom(s,'arts'))options.push({area:'arts',label:'Criando arte'});
+ if(hasExpansionRoom(s,'music'))options.push({area:'music',label:'Praticando música'});
  return options[(s.day+Math.floor(period.start/60)+index)%options.length];
 }
 export function routineLocation(s,id){
@@ -74,7 +77,7 @@ export function routineLocation(s,id){
  if(id.startsWith('student')){
   if(period==='lunch')return s.built.includes('canteen')?'Refeitório':'Cozinha';
   if(period==='break')return 'Pátio e recreio';
-  if(period==='class'){const area=pupilSubject(s,id)?.area;return ({library:'Biblioteca',lab:'Laboratório',classroom:'Sala de aula'})[area]||'Sala de aula'}
+  if(period==='class'){const area=pupilSubject(s,id)?.area;return ({library:'Biblioteca',lab:'Laboratório',classroom:'Sala de aula',arts:'Sala de artes',music:'Sala de música'})[area]||'Sala de aula'}
   return 'Entrada e corredores';
  }
  return ({recycling:'Cooperativa e pátio',cleaning:'Ambientes comuns',kitchen:'Cozinha e merenda',intern:s.built.includes('library')?'Biblioteca':'Sala de aula',teaching:'Sala de aula',secretary:'Secretaria',inspector:'Pátio e corredores',coordinator:'Salas de aula',deputy:'Setores da escola'})[id]||'Escola';

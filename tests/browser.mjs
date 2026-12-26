@@ -65,7 +65,7 @@ try{
  assert.match(await page.locator('#panel-body').innerText(),/pessoas em atividade/);
  await page.locator('#close').click();
  await page.locator('#settings').click();
- assert.match(await page.locator('#panel-title').innerText(),/8\.7\.0/);
+ assert.match(await page.locator('#panel-title').innerText(),/8\.8\.0/);
  assert.equal(await page.locator('[data-act="checkUpdate"]').count(),1);
  await page.locator('[data-act="compactHUD"]').click();assert(await page.locator('#game').evaluate(el=>el.classList.contains('compact-hud')));
  await page.locator('[data-act="compactHUD"]').click();assert(!(await page.locator('#game').evaluate(el=>el.classList.contains('compact-hud'))));
@@ -188,4 +188,23 @@ try{
  assert.deepEqual(foodErrors,[]);await foodContext.close();
  console.log('PASS: cancellable guided route from kitchen through campus into canteen, automatic serving once.');
  console.log('PASS: mobile kitchen does not duplicate harvest or serving after construction, cooking works, and food guide points to the garden and canteen.');
+ // Purchase expansion from the construction panel in a real mobile browser, then use a new room.
+ const expContext=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});
+ const expPage=await expContext.newPage(),expErrors=[];expPage.on('pageerror',e=>expErrors.push(e.message));
+ await expPage.addInitScript(state=>{if(!localStorage.getItem('katia-school-v3'))localStorage.setItem('katia-school-v3',JSON.stringify(state))},{...DEFAULT(),cash:5000,xp:540,level:13,quest:8,built:['library','garden','lab'],graphics:'auto',sound:false,location:{campus:'municipal',area:'campus',x:34,z:10}});
+ await expPage.goto(url,{waitUntil:'domcontentloaded'});await expPage.waitForSelector('#loading',{state:'hidden',timeout:60000});
+ await expPage.locator('[data-panel="build"]').click();await expPage.locator('[data-act="expansion"]').click();
+ assert.match(await expPage.locator('#panel-title').innerText(),/Expansão do campus/);
+ assert(await expPage.locator('[data-act="expBuild:arts"]').isDisabled());
+ await expPage.locator('[data-act="expandLand"]').click();assert.match(await expPage.locator('#panel-body').innerText(),/50 × 32/);
+ await expPage.locator('[data-act="expBuild:arts"]').click();let expSave=await expPage.evaluate(()=>JSON.parse(localStorage.getItem('katia-school-v3')));
+ assert(expSave.expansion.municipal.opened);assert.deepEqual(expSave.expansion.municipal.rooms,['arts']);
+ await expPage.locator('[data-act="expRank:arts"]').click();
+ await expPage.locator('[data-act="expVisit:arts"]').click();
+ await expPage.waitForFunction(()=>JSON.parse(localStorage.getItem('katia-school-v3')).expansion?.municipal?.activities?.arts===1,null,{timeout:60000});
+ assert.match(await expPage.locator('#world-title').innerText(),/SALA DE ARTES/i);
+ await expPage.reload({waitUntil:'domcontentloaded'});await expPage.waitForSelector('#loading',{state:'hidden',timeout:60000});
+ assert.match(await expPage.locator('#world-title').innerText(),/SALA DE ARTES/i);
+ assert.deepEqual(expErrors,[]);await expContext.close();
+ console.log('PASS: mobile expansion purchase, construction, room upgrade, guided art activity and persisted room location.');
 }finally{await browser?.close();server.close()}
