@@ -1,3 +1,4 @@
+import {changeCash} from './management.mjs';
 /** School inventory and project domain. Separate from the player's bag and isolated by campus. */
 export const SUPPLIES=Object.freeze({
  food:{name:'Ingredientes',icon:'🥕',capacity:60,initial:12,daily:8,pack:6,price:18},
@@ -50,7 +51,7 @@ export function withdrawSupply(s,key,quantity=1){
 export function orderSupply(s,key){
  const spec=Object.hasOwn(SUPPLIES,key)?SUPPLIES[key]:null;if(!spec?.pack||s.cash<spec.price)return false;
  const v=schoolStock(s);if(v.items[key]+spec.pack>spec.capacity)return false;
- s.cash-=spec.price;v.items[key]+=spec.pack;v.purchased+=spec.price;return true;
+ changeCash(s,-spec.price,"supplies");v.items[key]+=spec.pack;v.purchased+=spec.price;return true;
 }
 export function recordSchoolActivity(s,id,count=1){
  const v=schoolStock(s);if(PROJECTS.some(p=>p.id===id))v.counters[id]+=integer(count);
@@ -62,7 +63,7 @@ export function claimProject(s,id,campus=s.campus){
  if(!s.unlockedCampuses?.includes(campus))return false;
  const v=campusStock(s,campus),p=PROJECTS.find(p=>p.id===id);
  if(!p||v.claimed.includes(id)||v.counters[id]<p.goal)return false;
- v.claimed.push(id);s.cash+=p.reward;s.xp+=12;return true;
+ v.claimed.push(id);changeCash(s,p.reward,"rewards");s.xp+=12;return true;
 }
 export function staffBlockReason(s,id){
  const v=schoolStock(s).items;
@@ -85,6 +86,6 @@ export function produceStaffOutput(s,id){
 export function serveSchoolMeal(s,person,stats,student){
  const v=schoolStock(s).items;if(v.meal<1||person.hunger<15)return false;
  v.meal--;person.hunger=Math.max(0,person.hunger-65);stats.energy=Math.min(100,stats.energy+25);
- if(student){s.served++;s.cash+=12;s.xp+=2}
+ if(student){s.served++;changeCash(s,12,"meals");s.xp+=2}
  return true;
 }

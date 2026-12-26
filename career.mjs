@@ -1,3 +1,4 @@
+import {changeCash} from './management.mjs';
 // Optional permanent network goals, available after the main campaign. Existing lifetime totals count.
 import {QUESTS,campusBuildings} from './model.mjs';
 import {missionGuide} from './missions.mjs';
@@ -21,5 +22,5 @@ export function claimCareer(s,id){
  if(s.quest<QUESTS.length)return false;
  const goal=careerStatus(s).find(g=>g.id===id);
  if(!goal||goal.claimed||goal.progress<goal.goal)return false;
- s.careerClaims.push(id);s.cash+=goal.reward;s.xp+=15;return true;
+ s.careerClaims.push(id);changeCash(s,goal.reward,"rewards");s.xp+=15;return true;
 }

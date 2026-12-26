@@ -213,3 +213,6 @@
 
 .local-plan .plan-route{position:absolute;width:5px;height:5px;transform:translate(-50%,-50%);background:#f5edac;border:1px solid #987747;border-radius:50%;pointer-events:none;z-index:1}
 .local-plan .plan-target{border:2px solid #a56b37;box-shadow:0 0 0 3px #f5db84;z-index:3}
+
+/* v8.6: compact contextual route, persistent update indicator. */
+.mission-guide{display:block;width:100%;margin-top:6px;padding:6px 4px;border-radius:8px;background:#d5e5cb;color:#204739;font-weight:750;font-size:11px;text-align:center;line-height:1.2}.compact-hud .mission-guide{padding:4px}.update-ready{position:relative}.update-ready::after{content:"";position:absolute;top:1px;right:1px;background:#f4ba50;border:2px solid #fffced;border-radius:50%;width:11px;height:11px;pointer-events:none}

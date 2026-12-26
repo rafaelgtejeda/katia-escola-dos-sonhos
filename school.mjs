@@ -1,3 +1,4 @@
+import {changeCash} from './management.mjs';
 import {recordSchoolActivity} from './school-stock.mjs';
 // School operations are stored separately from presentation, preserving old saves.
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -29,10 +30,10 @@ export function operations(s){
 }
 export function personnel(s,id){let o=operations(s),p=o.people[id];if(!p||typeof p!=='object')p=o.people[id]={};p.training=clamp(Math.floor(num(p.training,0)),0,3);p.priority=PRIORITIES.includes(p.priority)?p.priority:'auto';return p}
 export function setPriority(s,id){if(!s.staff.includes(id))return false;let p=personnel(s,id);p.priority=PRIORITIES[(PRIORITIES.indexOf(p.priority)+1)%PRIORITIES.length];return true}
-export function train(s,id){if(!s.staff.includes(id))return false;let p=personnel(s,id),cost=60+40*p.training;if(p.training>=3||s.cash<cost)return false;s.cash-=cost;operations(s).spent+=cost;p.training++;return true}
-export function maintain(s){let o=operations(s);if(s.cash<40||(o.condition>=98&&o.cleanliness>=98))return false;s.cash-=40;o.spent+=40;o.condition=Math.min(100,o.condition+25);o.cleanliness=Math.min(100,o.cleanliness+18);recordSchoolActivity(s,'care');return true}
+export function train(s,id){if(!s.staff.includes(id))return false;let p=personnel(s,id),cost=60+40*p.training;if(p.training>=3||s.cash<cost)return false;changeCash(s,-cost,"improvements");operations(s).spent+=cost;p.training++;return true}
+export function maintain(s){let o=operations(s);if(s.cash<40||(o.condition>=98&&o.cleanliness>=98))return false;changeCash(s,-40,"improvements");o.spent+=40;o.condition=Math.min(100,o.condition+25);o.cleanliness=Math.min(100,o.cleanliness+18);recordSchoolActivity(s,'care');return true}
 export function roomRank(s,area){return clamp(Math.floor(num(operations(s).rooms[s.campus+':'+area],0)),0,3)}
-export function upgradeRoom(s,area){if(!Object.hasOwn(ROOM_NAMES,area)||(!['classroom','kitchen','campus'].includes(area)&&!(area==='admin'&&s.campus==='municipal'&&s.level>=4)&&!s.built.includes(area)))return false;let o=operations(s),level=roomRank(s,area),cost=90+60*level;if(level>=3||s.cash<cost)return false;s.cash-=cost;o.spent+=cost;o.rooms[s.campus+':'+area]=level+1;o.condition=Math.min(100,o.condition+8);o.satisfaction=Math.min(100,o.satisfaction+5);return true}
+export function upgradeRoom(s,area){if(!Object.hasOwn(ROOM_NAMES,area)||(!['classroom','kitchen','campus'].includes(area)&&!(area==='admin'&&s.campus==='municipal'&&s.level>=4)&&!s.built.includes(area)))return false;let o=operations(s),level=roomRank(s,area),cost=90+60*level;if(level>=3||s.cash<cost)return false;changeCash(s,-cost,"improvements");o.spent+=cost;o.rooms[s.campus+':'+area]=level+1;o.condition=Math.min(100,o.condition+8);o.satisfaction=Math.min(100,o.satisfaction+5);return true}
 export function recordAction(s,id){let o=operations(s);if(id==='cleaning')o.cleanliness=Math.min(100,o.cleanliness+5);if(['teaching','coordinator','lesson','student'].includes(id))o.learning=Math.min(100,o.learning+(id==='student'?1:3));if(['kitchen','serve','studentRest','inspector'].includes(id))o.satisfaction=Math.min(100,o.satisfaction+2);if(id==='deputy')o.condition=Math.min(100,o.condition+2)}
 export function tickOperations(s){let o=operations(s),time=s.day*1440+s.minutes,slot=Math.floor(time/30);if(o.lastTick===slot)return false;o.lastTick=slot;if(periodAt(s.minutes).id!=='closed'){o.cleanliness=Math.max(0,o.cleanliness-.65);o.condition=Math.max(0,o.condition-.28);o.satisfaction=Math.max(0,o.satisfaction-(o.cleanliness<40?.9:.15))}return true}
 export function weekly(s){
@@ -43,7 +44,7 @@ export function weekly(s){
  if(w.metric!=='recycling'){w.carry=clamp(s.lessons+s.served-num(w.base,s.lessons+s.served),0,20);w.base=s.sold;w.metric='recycling'}
  return {...w,goal:20,progress:Math.max(0,s.sold-num(w.base,s.sold))+clamp(num(w.carry,0),0,20)}
 }
-export function claimWeekly(s){let w=weekly(s);if(w.claimed||w.progress<w.goal)return false;operations(s).weekly.claimed=true;s.cash+=120;s.xp+=15;operations(s).earned+=120;return true}
+export function claimWeekly(s){let w=weekly(s);if(w.claimed||w.progress<w.goal)return false;operations(s).weekly.claimed=true;changeCash(s,120,"rewards");s.xp+=15;operations(s).earned+=120;return true}
 
 // Background activity for people assigned to other rooms. Time is in-game,
 // and an active worker never earns the background reward on the same interval.
