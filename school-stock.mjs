@@ -37,18 +37,18 @@ function campusStock(s,id=s.campus){
 export const schoolStock=s=>campusStock(s);
 export function supplyNetwork(s){for(const id of s.unlockedCampuses||[s.campus])campusStock(s,id)}
 export function depositSupply(s,key,quantity=1){
- const spec=SUPPLIES[key];if(!spec)return 0;
+ const spec=Object.hasOwn(SUPPLIES,key)?SUPPLIES[key]:null;if(!spec)return 0;
  const v=schoolStock(s),n=Math.min(integer(quantity),integer(s[key]),spec.capacity-v.items[key]);if(!n)return 0;
  s[key]-=n;v.items[key]+=n;v.deposited+=n;return n;
 }
 export function withdrawSupply(s,key,quantity=1){
- const spec=SUPPLIES[key];if(!spec)return 0;
+ const spec=Object.hasOwn(SUPPLIES,key)?SUPPLIES[key]:null;if(!spec)return 0;
  const v=schoolStock(s),occupied=['paper','plastic','food','meal','book','wood','metal'].reduce((a,k)=>a+integer(s[k]),0);
  const n=Math.min(integer(quantity),v.items[key],Math.max(0,integer(s.capacity)-occupied));if(!n)return 0;
  v.items[key]-=n;s[key]=integer(s[key])+n;return n;
 }
 export function orderSupply(s,key){
- const spec=SUPPLIES[key];if(!spec?.pack||s.cash<spec.price)return false;
+ const spec=Object.hasOwn(SUPPLIES,key)?SUPPLIES[key]:null;if(!spec?.pack||s.cash<spec.price)return false;
  const v=schoolStock(s);if(v.items[key]+spec.pack>spec.capacity)return false;
  s.cash-=spec.price;v.items[key]+=spec.pack;v.purchased+=spec.price;return true;
 }
@@ -58,8 +58,9 @@ export function recordSchoolActivity(s,id,count=1){
 export function schoolProjects(s){
  const v=schoolStock(s);return PROJECTS.map(p=>({...p,progress:Math.min(p.goal,v.counters[p.id]),claimed:v.claimed.includes(p.id)}));
 }
-export function claimProject(s,id){
- const v=schoolStock(s),p=PROJECTS.find(p=>p.id===id);
+export function claimProject(s,id,campus=s.campus){
+ if(!s.unlockedCampuses?.includes(campus))return false;
+ const v=campusStock(s,campus),p=PROJECTS.find(p=>p.id===id);
  if(!p||v.claimed.includes(id)||v.counters[id]<p.goal)return false;
  v.claimed.push(id);s.cash+=p.reward;s.xp+=12;return true;
 }
@@ -75,7 +76,7 @@ export function produceStaffOutput(s,id){
  if(staffBlockReason(s,id))return false;
  const v=schoolStock(s).items;
  if(id==='kitchen'){const count=Math.min(2,Math.floor(v.food/2),SUPPLIES.meal.capacity-v.meal);v.food-=count*2;v.meal+=count;recordSchoolActivity(s,'meals',count)}
- if(id==='intern'){if(s.built.includes('library')){v.book--;s.organized++;recordSchoolActivity(s,'books')}else{v.paper--;recordSchoolActivity(s,'lessons')}}
+ if(id==='intern'){if(s.built.includes('library')){v.book--;s.organized++;recordSchoolActivity(s,'books')}else{v.paper--;s.lessons++;recordSchoolActivity(s,'lessons')}}
  if(id==='teaching'){v.paper--;s.lessons++;recordSchoolActivity(s,'lessons')}
  if(id==='coordinator'){s.lessons++;recordSchoolActivity(s,'lessons')}
  if(['cleaning','inspector','deputy'].includes(id))recordSchoolActivity(s,'care');
