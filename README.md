@@ -2,7 +2,7 @@
 
 **Um jogo 3D original de gerenciamento escolar e evolução de uma comunidade, ambientado na cidade fictícia de DobraCity.**
 
-**Versão 8.3.4 — Encontro na praça** · Português brasileiro · JavaScript ES Modules · WebGL · PWA · Node.js para desenvolvimento
+**Versão 8.4.0 — Campanha e fluxos** · Português brasileiro · JavaScript ES Modules · WebGL · PWA · Node.js para desenvolvimento
 
 ## Sobre o jogo
 
@@ -76,7 +76,7 @@ A edição web estática usa os arquivos gerados por `npm run build:pages`. A br
 
 Jogue online: https://rafaelgtejeda.github.io/katia-escola-dos-sonhos/
 
-Acesso direto à versão 8.3.4: https://rafaelgtejeda.github.io/katia-escola-dos-sonhos/v8.3.4.html
+Acesso direto à versão 8.4.0: https://rafaelgtejeda.github.io/katia-escola-dos-sonhos/v8.4.0.html
 
 GitHub Pages não executa o Worker nem a API de nuvem. A edição estática mantém o progresso no navegador e permite exportar/importar JSON. Para transferir o progresso de outro domínio, exporte o backup na origem e importe no destino. Não há sincronização automática.
 
@@ -159,3 +159,12 @@ Receba ingredientes no pátio até construir a horta; depois, colha exclusivamen
 ### Encontro na praça (8.3.4)
 
 Os sprites sentados usam ancoragem no assento e profundidade em dois segmentos, com orientação corrigida. A identificação de Rafael fica acima da cabeça. Toque no personagem para caminhar até o ponto de encontro.
+
+
+### Campanha e fluxos (8.4.0)
+
+- As oito missões principais têm orientação de próximo passo, destino e requisitos.
+- Desafios diários, semanais, eventos e projetos ficam reunidos em Missões. Recompensas concluídas são garantidas antes da renovação do calendário.
+- Mochila cheia: reciclar, guardar, usar ou descartar itens com confirmação; capacidade de melhorias compatível com o salvamento.
+- Rotas para estações internas, cozinha, biblioteca de outro campus e pessoas mais claras; aula com intervalo persistente.
+- A campanha inteira é simulada sem alterar artificialmente o progresso em `tests/campaign.mjs`, incluindo recompensas, estoque, migração e recuperação de estados.

@@ -24,6 +24,7 @@ export const STAFF=[
 {id:'deputy',name:'Helena',role:'Vice-diretora',icon:'⭐',cost:450,minLevel:18,color:'#b48775',desc:'Supervisiona os setores da escola.'}];
 export function canHire(s,id){let a=STAFF.find(v=>v.id===id);return !!a&&!s.staff.includes(id)&&s.level>=a.minLevel&&s.cash>=a.cost}
 export const EVENTS=[{name:'Dia de aulas',icon:'☀️'},{name:'Feira de ciências',icon:'🔬'},{name:'Festa junina',icon:'🎊'},{name:'Dia de esporte',icon:'🏀'},{name:'Semana da leitura',icon:'📚'}];
+export const MAX_BAG=200;
 export const DEFAULT=()=>({cash:50,paper:0,plastic:0,food:0,meal:0,book:0,level:1,xp:0,collected:0,sold:0,quest:0,built:[],capacity:12,helpers:0,served:0,mealCare:0,organized:0,lessons:0,day:1,minutes:420,outfit:0,sound:true,autoCollect:true,graphics:'auto',frameRate:0,showFps:false,visited:[],daily:null,lastSaved:Date.now(),gardenTime:0,achievements:[],campus:'municipal',campusData:{municipal:{built:[]}},unlockedCampuses:['municipal'],staff:[],wood:0,metal:0,staffStats:{},version:5});
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const nonnegative=n=>Number.isFinite(+n)?Math.max(0,Math.floor(+n)):0;
@@ -49,23 +50,27 @@ export function resumeLocation(s){
  const l=s.location;
  if(!l||l.campus!==s.campus||!['campus','classroom','kitchen','admin','library','lab','canteen'].includes(l.area)||!Number.isFinite(l.x)||!Number.isFinite(l.z)||l.x<0||l.z<0||l.x>36||l.z>32)return fallback;
  if(['library','lab','canteen'].includes(l.area)&&!s.built.includes(l.area))return fallback;
+ if(l.area==='admin'&&(s.campus!=='municipal'||s.level<4))return fallback;
+ if(l.area==='campus'&&s.campus==='jardim'&&(l.x>25||l.z>24))return fallback;
  if(l.area!=='campus'&&(l.x>10||l.z>8))return fallback;
  return {area:l.area,x:l.x,z:l.z};
 }
 function readSave(storage){for(const key of ['katia-school-v3','katia-school-backup','katia-school-v1']){try{let v=JSON.parse(storage.getItem(key)||'null');if(validSave(v))return v}catch{}}return null}
-export function loadGame(storage=globalThis.localStorage,now=Date.now()){let s=DEFAULT();try{let old=readSave(storage);if(old&&typeof old==='object'){s={...s,...old};for(let k of ['cash','paper','plastic','food','meal','book','xp','collected','sold','quest','capacity','helpers','served','mealCare','organized','lessons','day','minutes','outfit','gardenTime','wood','metal'])s[k]=nonnegative(s[k]);s.capacity=clamp(s.capacity,12,200);s.day=Math.max(1,s.day);s.outfit=clamp(s.outfit,0,OUTFITS.length-1);s.built=Array.isArray(s.built)?[...new Set(s.built.filter(id=>UPGRADES.some(u=>u.id===id)))]:[];s.visited=Array.isArray(s.visited)?s.visited:[];s.achievements=Array.isArray(s.achievements)?s.achievements:[];s.level=1+Math.floor(s.xp/45);if((old.version||1)<3&&s.quest>4)s.quest=4;
+export function loadGame(storage=globalThis.localStorage,now=Date.now()){let s=DEFAULT();try{let old=readSave(storage);if(old&&typeof old==='object'){s={...s,...old};for(let k of ['cash','paper','plastic','food','meal','book','xp','collected','sold','quest','capacity','helpers','served','mealCare','organized','lessons','day','minutes','outfit','gardenTime','wood','metal'])s[k]=nonnegative(s[k]);s.capacity=clamp(s.capacity,12,10000);s.quest=clamp(s.quest,0,QUESTS.length);s.day=Math.max(1,s.day);s.outfit=clamp(s.outfit,0,OUTFITS.length-1);s.built=Array.isArray(s.built)?[...new Set(s.built.filter(id=>UPGRADES.some(u=>u.id===id)))]:[];s.visited=Array.isArray(s.visited)?s.visited:[];s.achievements=Array.isArray(s.achievements)?s.achievements:[];s.level=1+Math.floor(s.xp/45);if((old.version||1)<3&&s.quest>4)s.quest=4;
 if(!Array.isArray(s.unlockedCampuses))s.unlockedCampuses=['municipal'];s.unlockedCampuses=['municipal',...new Set(s.unlockedCampuses.filter(i=>i==='jardim'))];if(!s.unlockedCampuses.includes(s.campus))s.campus='municipal';
 if(!s.campusData||typeof s.campusData!=='object')s.campusData={};
 for(let id of s.unlockedCampuses){let b=s.campusData[id]?.built;s.campusData[id]={built:Array.isArray(b)?[...new Set(b.filter(i=>UPGRADES.some(u=>u.id===i)))]:[]}}
 s.campusData[s.campus]={built:[...s.built]};
 s.minutes=Math.min(1439,s.minutes);s.offline=old.version>=3?gardenIncome(s,now-(old.lastSaved??now)):0;
 s.staff=Array.isArray(s.staff)?[...new Set(s.staff.filter(i=>STAFF.some(v=>v.id===i)))]:[];
-if(s.helpers&&!s.staff.includes('recycling'))s.staff.push('recycling');s.helpers=+s.staff.includes('recycling');s.graphics=['light','cpu'].includes(s.graphics)?s.graphics:'auto';s.frameRate=[0,30,60,120].includes(s.frameRate)?s.frameRate:0;s.showFps=s.showFps===true;s.staffStats=s.staffStats&&typeof s.staffStats==='object'?s.staffStats:{};for(let id of s.staff){let st=s.staffStats[id];s.staffStats[id]={tasks:nonnegative(st?.tasks),earned:nonnegative(st?.earned),morale:clamp(st?.morale??100,0,100),energy:clamp(st?.energy??100,0,100)}}s.version=5}}catch{}supplyNetwork(s);return s}
+if(s.helpers&&!s.staff.includes('recycling'))s.staff.push('recycling');s.helpers=+s.staff.includes('recycling');s.graphics=['light','cpu'].includes(s.graphics)?s.graphics:'auto';s.frameRate=[0,30,60,120].includes(s.frameRate)?s.frameRate:0;s.showFps=s.showFps===true;s.staffStats=s.staffStats&&typeof s.staffStats==='object'&&!Array.isArray(s.staffStats)?s.staffStats:{};for(let id of s.staff){let st=s.staffStats[id];s.staffStats[id]={tasks:nonnegative(st?.tasks),earned:nonnegative(st?.earned),morale:clamp(Number.isFinite(st?.morale)?st.morale:100,0,100),energy:clamp(Number.isFinite(st?.energy)?st.energy:100,0,100)}}s.version=5}}catch{}supplyNetwork(s);return s}
 export function saveGame(s,storage=globalThis.localStorage){try{s.campusData[s.campus]={built:[...s.built]};let snapshot={...s,lastSaved:Date.now(),version:5};delete snapshot.offline;if(!validSave(snapshot))return false;let before=storage.getItem('katia-school-v3');if(before){try{if(validSave(JSON.parse(before)))storage.setItem('katia-school-backup',before)}catch{}}storage.setItem('katia-school-v3',JSON.stringify(snapshot));return true}catch{return false}}
 export const total=s=>Object.keys(ITEMS).reduce((n,k)=>n+s[k],0);
 export const money=n=>Math.floor(n).toLocaleString('pt-BR');
 export const recyclingValue=s=>s.paper*5+s.plastic*8+s.wood*14+s.metal*20;
-export function addItem(s,k,n=1){if(!ITEMS[k]||total(s)>=s.capacity)return 0;n=Math.min(s.capacity-total(s),Math.max(0,Math.floor(n)));s[k]+=n;s.collected+=n;s.xp+=n*2;return n}
+export function addItem(s,k,n=1){if(!Object.hasOwn(ITEMS,k)||!Number.isFinite(n)||n<=0||total(s)>=s.capacity)return 0;n=Math.min(s.capacity-total(s),Math.max(0,Math.floor(n)));s[k]+=n;s.collected+=n;s.xp+=n*2;return n}
+export function upgradeBag(s){if(s.cash<90||s.capacity>=MAX_BAG)return false;s.cash-=90;s.capacity=Math.min(MAX_BAG,s.capacity+8);return true}
+export function discardItem(s,key){if(!Object.hasOwn(ITEMS,key)||!Number.isFinite(s[key])||s[key]<1)return false;s[key]--;return true}
 export function recycle(s){let n=s.paper+s.plastic+s.wood+s.metal,amount=recyclingValue(s);s.cash+=amount;s.sold+=n;s.xp+=n;s.paper=0;s.plastic=0;s.wood=0;s.metal=0;return amount}
 export const ingredientSource=s=>s.built.includes('garden')?'garden':'supplies';
 export const mealServiceArea=s=>s.built.includes('canteen')?'canteen':'kitchen';
@@ -80,8 +85,8 @@ export const QUESTS=[
 {title:'Escola mais verde',desc:'Construa a horta escolar.',goal:1,reward:60,value:s=>+hasGarden(s)},
 {title:'Alimentação escolar',desc:'Distribua 3 refeições no local de atendimento.',goal:3,reward:60,value:s=>s.served},
 {title:'Biblioteca viva',desc:'Organize 5 livros na biblioteca.',goal:5,reward:75,value:s=>s.organized},
-{title:'Mais oportunidades',desc:'Desbloqueie todos os espaços.',goal:5,reward:100,value:s=>Math.max(0,...s.unlockedCampuses.map(id=>(id===s.campus?s.built:s.campusData[id]?.built||[]).length))},
-{title:'Escola em movimento',desc:'Conclua 5 atividades nas salas.',goal:5,reward:100,value:s=>s.lessons}];
+{title:'Mais oportunidades',desc:'Construa os cinco espaços na mesma escola.',goal:5,reward:100,value:s=>Math.max(0,...s.unlockedCampuses.map(id=>(id===s.campus?s.built:s.campusData[id]?.built||[]).length))},
+{title:'Escola em movimento',desc:'Conclua 5 atividades escolares.',goal:5,reward:100,value:s=>s.lessons}];
 export function progress(s){let rewards=[];while(QUESTS[s.quest]&&QUESTS[s.quest].value(s)>=QUESTS[s.quest].goal){let q=QUESTS[s.quest++];s.cash+=q.reward;s.xp+=20;rewards.push(q)}s.level=1+Math.floor(s.xp/45);return rewards}
 export const BADGES=[{id:'first',name:'Primeiros passos',icon:'🌟',desc:'Colete 10 recursos',done:s=>s.collected>=10},{id:'green',name:'Escola sustentável',icon:'🌿',desc:'Recicle 50 materiais',done:s=>s.sold>=50},{id:'cook',name:'Merenda com carinho',icon:'🍲',desc:'Ofereça 5 refeições pessoalmente a quem precisa',done:s=>s.mealCare>=5},{id:'read',name:'Amor pelos livros',icon:'📚',desc:'Organize 10 livros',done:s=>s.organized>=10},{id:'builder',name:'Arquiteta dos sonhos',icon:'🏫',desc:'Construa 5 espaços',done:s=>s.unlockedCampuses.some(id=>(id===s.campus?s.built:s.campusData[id]?.built||[]).length===5)},{id:'eventmaster',name:'Comunidade unida',icon:'🎊',desc:'Conclua 3 eventos escolares',done:s=>(s.life?.eventCount||0)>=3},{id:'caring',name:'Gestão com carinho',icon:'💚',desc:'Crie um vínculo de 60% com alguém',done:s=>Object.values(s.life?.profiles||{}).some(p=>p.bond>=60)},{id:'interior',name:'Um lugar acolhedor',icon:'🪴',desc:'Instale 5 decorações',done:s=>Object.values(s.life?.decor||{}).filter(Array.isArray).flat().filter(Boolean).length>=5}];
 
@@ -93,7 +98,8 @@ export function hireStaff(s,id){let a=STAFF.find(x=>x.id===id);if(!canHire(s,id)
 export function staffWork(s,id){if(!s.staff.includes(id))return 0;if(id==='recycling')return addItem(s,'paper');if(id==='kitchen'&&s.food>=2){s.food-=2;s.served++;s.xp+=5;s.cash+=12;return 12}if(id==='teaching'){s.lessons++;s.xp+=4;s.cash+=8;return 8}return 0}
 
 export function completeStaffTask(s,id,resource='paper'){
- if(!s.staff.includes(id))return 0;
+ if(!s.staff.includes(id)||!STAFF.some(a=>a.id===id))return 0;
+ if(id==='recycling'&&!['paper','plastic','wood','metal'].includes(resource))resource='paper';
  const rewards={recycling:ITEMS[resource]?.price||5,cleaning:6,kitchen:6,intern:9,teaching:12,secretary:15,inspector:12,coordinator:18,deputy:22};
  const amount=rewards[id]||0;if(!amount)return 0;
  if(!produceStaffOutput(s,id))return 0;

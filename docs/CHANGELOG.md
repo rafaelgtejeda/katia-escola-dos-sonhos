@@ -156,3 +156,12 @@ A exportação pública contém os atlas WebP usados pelo jogo; os três PNGs an
 - Ancoragem dos quadris e projeção dos pés em ambos os renderizadores.
 - Direções diagonais corretas, etiqueta acima do rosto e toque direto no Rafael.
 - Testes de projeção em oito ângulos e de oclusão no cenário real.
+
+
+## v8.4.0 — Campanha e fluxos
+
+- Guia contextual para as oito missões, navegação direta, orientações para mochila cheia e construção no campus correto.
+- Recompensas diárias, semanais, eventos e projetos concluídos são concedidas antes de expirarem, uma única vez.
+- Organização dos desafios no menu Missões, progresso da campanha e ações de recuperação de inventário.
+- Intervalo de atividades pedagógicas persistente, validação de localização e recuperação de estados de NPCs.
+- Regressão da campanha completa e dos fluxos de recompensa, inventário, salvamento e campus.

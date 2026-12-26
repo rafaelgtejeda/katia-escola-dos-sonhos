@@ -15,7 +15,7 @@ const students=[
 {id:'student8',name:'Gabriel',color:'#96a4dd',hair:'#5b4939',level:13}];
 export const STUDENTS=students;
 const defaultStats=()=>({morale:100,energy:100,tasks:0,earned:0,learning:0});
-export function npcStats(s,id){s.staffStats??={};s.studentStats??={};let collection=id.startsWith('student')?s.studentStats:s.staffStats;let st=collection[id]??=defaultStats();for(let k of Object.keys(defaultStats()))if(!Number.isFinite(st[k]))st[k]=defaultStats()[k];return st}
+export function npcStats(s,id){if(!s.staffStats||typeof s.staffStats!=='object'||Array.isArray(s.staffStats))s.staffStats={};if(!s.studentStats||typeof s.studentStats!=='object'||Array.isArray(s.studentStats))s.studentStats={};let collection=id.startsWith('student')?s.studentStats:s.staffStats;let st=collection[id];if(!st||typeof st!=='object'||Array.isArray(st))st=collection[id]=defaultStats();for(let k of Object.keys(defaultStats()))if(!Number.isFinite(st[k]))st[k]=defaultStats()[k];st.morale=Math.max(0,Math.min(100,st.morale));st.energy=Math.max(0,Math.min(100,st.energy));st.learning=Math.max(0,Math.min(100,st.learning));return st}
 export function motivateNPC(s,id){if(!s.staff.includes(id)&&!students.some(st=>st.id===id&&st.level<=s.level))return false;let st=npcStats(s,id);if(st.morale>=95)return false;st.morale=Math.min(100,st.morale+45);s.xp+=2;return true}
 const roleAreas={secretary:['admin'],kitchen:['kitchen'],teaching:['classroom','lab'],intern:['library','classroom'],coordinator:['classroom','lab'],deputy:['classroom'],cleaning:['classroom','kitchen','library','lab','canteen'],inspector:['classroom','canteen']};
 export function createNPCs(s,world,findFree){
@@ -49,9 +49,9 @@ function plan(n,s,w){
  default:if(n.student)return npcStats(s,n.id).tasks%2===0?[at(classNode,trait==='Curioso'?'Fazendo perguntas':'Estudando',trait==='Organizado'?4:5),at(s.built.includes('library')?library:classNode,trait==='Criativo'?'Criando um projeto':'Fazendo atividade',3)]:[at(classNode,'Resolvendo exercícios',4),at(s.built.includes('library')?library:classNode,'Revisando a atividade',2)];return [];
  }
 }
-function startStep(n,step,w,solid){let goal=step.node;let a=n.offset*2.399,offset=n.offset?Math.min(1.25,.45+Math.sqrt(n.offset)*.24):0,alt={x:goal.x+Math.cos(a)*offset,z:goal.z+Math.sin(a)*offset};if(!solid(alt.x,alt.z,.2))goal=alt;n.status='Indo: '+step.label.toLowerCase();n.step=step;n.phase='walk';n.path=route(n,goal,(x,z)=>solid(x,z,.17),w.bounds,.45);if(!n.path.length&&dist(n,goal)>.85){n.wait=2;n.phase='choose';n.steps=[];n.status='Procurando outro caminho';return}n.walking=false}
+function startStep(n,step,w,solid){let goal=step.node;let a=n.offset*2.399,offset=n.offset?Math.min(1.25,.45+Math.sqrt(n.offset)*.24):0,alt={x:goal.x+Math.cos(a)*offset,z:goal.z+Math.sin(a)*offset};if(!solid(alt.x,alt.z,.2))goal=alt;n.status='Indo: '+step.label.toLowerCase();n.step=step;n.phase='walk';n.path=route(n,goal,(x,z)=>solid(x,z,.17),w.bounds,.45);if(!n.path.length&&dist(n,goal)>.85){n.wait=2;n.phase='choose';n.steps=[];n.resting=false;n.need=null;n.cargo=null;n.status='Procurando outro caminho';return}n.walking=false}
 export function tickNPC(n,s,w,dt,solid,onComplete=()=>{},neighbors=[]){
- let st=npcStats(s,n.id),traits=profile(s,n.id);needsTick(s,n.id,st);if(!isOnDuty(s,n.id)){n.steps=[];n.path=[];n.phase='choose';n.walking=false;n.wait=0;n.status=isAbsent(s,n.id)?'Ausente hoje':'Fora do expediente';return}if(n.wait>0){n.wait=Math.max(0,n.wait-dt);n.walking=false;return}
+ let st=npcStats(s,n.id),traits=profile(s,n.id);needsTick(s,n.id,st);if(!isOnDuty(s,n.id)){n.steps=[];n.path=[];n.phase='choose';n.walking=false;n.wait=0;n.resting=false;n.need=null;n.cargo=null;n.status=isAbsent(s,n.id)?'Ausente hoje':'Fora do expediente';return}if(n.wait>0){n.wait=Math.max(0,n.wait-dt);n.walking=false;return}
  if(n.phase==='choose'){
   if(periodAt(s.minutes).id==='closed'){n.steps=[];n.status='Descansando fora do expediente';n.walking=false;st.energy=Math.min(100,st.energy+4);n.wait=.5;return}
   if(st.morale<35){n.status='Precisa de incentivo';n.walking=false;n.phase='demotivated';return}
@@ -68,7 +68,7 @@ export function tickNPC(n,s,w,dt,solid,onComplete=()=>{},neighbors=[]){
   let speed=n.student?1.6:2.2,step=Math.min(d,speed*dt),dx=(q.x-n.x)/d,dz=(q.z-n.z)/d,nx=n.x+dx*step,nz=n.z+dz*step;
   // Soft steering around people in shared corridors. Statically blocked geometry always wins.
   for(let other of neighbors){if(other===n)continue;let dx0=nx-other.x,dz0=nz-other.z,gap=Math.hypot(dx0,dz0);if(gap<.50&&gap>.001){let push=Math.min(.55-gap,dt*1.8);let ax=nx+dx0/gap*push,az=nz+dz0/gap*push;if(!solid(ax,az,.17)){nx=ax;nz=az}}}
-  if(solid(nx,nz,.145)){n.path=[];n.steps=[];n.phase='choose';n.wait=1;n.walking=false;n.status='Recalculando rota';return}
+  if(solid(nx,nz,.145)){n.path=[];n.steps=[];n.phase='choose';n.wait=1;n.resting=false;n.need=null;n.cargo=null;n.walking=false;n.status='Recalculando rota';return}
   let travel=Math.hypot(nx-n.x,nz-n.z);n.gait=(n.gait||0)+travel;n.x=nx;n.z=nz;n.angle=Math.atan2(dx,dz);n.walking=travel>.002;return
  }
  if(n.phase==='work'){

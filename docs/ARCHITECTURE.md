@@ -69,3 +69,8 @@ O módulo puro `romance.mjs` define os prazos e as coordenadas do banco; o mundo
 ### Projeção sentada (8.3.4)
 
 Sprites sentados possuem uma âncora no assento e dois segmentos de UV/profundidade (torso e pernas). WebGL e CPU compartilham a mesma projeção; sprites comuns mantêm o contrato original. A etiqueta e a área de toque usam o retângulo projetado do personagem.
+
+
+### Orquestração da campanha (8.4.0)
+
+`missions.mjs` centraliza a orientação contextual, recompensa diária, liquidação de objetivos antes da virada do calendário e intervalo das atividades pedagógicas. O controlador consome essas funções para orientar o jogador e persistir alterações. As métricas de projetos continuam em `school-stock.mjs`; as operações por campus preservam isolamento. Testes de domínio simulam as oito missões e verificam idempotência, recuperação do inventário e migração; testes Chromium cobrem a interface.
