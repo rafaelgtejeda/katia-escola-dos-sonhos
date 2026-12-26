@@ -142,3 +142,10 @@ A exportação pública contém os atlas WebP usados pelo jogo; os três PNGs an
 - Encontro de cinco segundos, corações e bônus temporário de velocidade sem multiplicar recompensas.
 - Prazos persistentes, sprites multidirecionais e cache offline.
 - Testes de duração, recarga, salvamento e navegação até a praça.
+
+## v8.3.3 — Alimentação organizada
+
+- Coleta de ingredientes única por campus: recebimento inicial ou horta construída.
+- Cozinha para preparo; distribuição no refeitório assim que construído.
+- Objetivos de preparo, distribuição, assistência individual e reciclagem distintos; recompensas já resgatadas preservadas.
+- Regressão para os dois campi e todas as combinações de horta/refeitório.

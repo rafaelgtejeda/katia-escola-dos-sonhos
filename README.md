@@ -2,7 +2,7 @@
 
 **Um jogo 3D original de gerenciamento escolar e evolução de uma comunidade, ambientado na cidade fictícia de DobraCity.**
 
-**Versão 8.3.2 — Força do Amor** · Português brasileiro · JavaScript ES Modules · WebGL · PWA · Node.js para desenvolvimento
+**Versão 8.3.3 — Alimentação organizada** · Português brasileiro · JavaScript ES Modules · WebGL · PWA · Node.js para desenvolvimento
 
 ## Sobre o jogo
 
@@ -76,7 +76,7 @@ A edição web estática usa os arquivos gerados por `npm run build:pages`. A br
 
 Jogue online: https://rafaelgtejeda.github.io/katia-escola-dos-sonhos/
 
-Acesso direto à versão 8.3.2: https://rafaelgtejeda.github.io/katia-escola-dos-sonhos/v8.3.2.html
+Acesso direto à versão 8.3.3: https://rafaelgtejeda.github.io/katia-escola-dos-sonhos/v8.3.3.html
 
 GitHub Pages não executa o Worker nem a API de nuvem. A edição estática mantém o progresso no navegador e permite exportar/importar JSON. Para transferir o progresso de outro domínio, exporte o backup na origem e importe no destino. Não há sincronização automática.
 
@@ -128,7 +128,7 @@ Antes de publicar, executar `npm run validate:release`. Toda correção deve inc
 - A localização da Kátia é restaurada quando válida, com recuperação de colisões durante a construção do cenário.
 - A rede escolar recebe 5 moedas a cada 20 segundos enquanto possuir pelo menos uma horta, inclusive offline (limite de duas horas), independentemente do campus ativo. Frações de período são preservadas.
 - O PWA pré-armazena o áudio e a edição legada; atualizações aguardam o fechamento do jogo ou aprovação em Configurações. Mantém um cache anterior para versões abertas.
-- A suíte verifica 64 configurações externas e 960 destinos com percurso de ida e volta. O teste Chromium móvel verifica controles, persistência e offline. Para executá-lo localmente, instale Playwright 1.62.1, rode `npx playwright install chromium` e `npm run build:pages && npm run test:browser`.
+- A suíte verifica 64 configurações externas e 928 destinos com percurso de ida e volta. O teste Chromium móvel verifica controles, persistência e offline. Para executá-lo localmente, instale Playwright 1.62.1, rode `npx playwright install chromium` e `npm run build:pages && npm run test:browser`.
 - A taxa de FPS deve ser medida em um smartphone físico: Chromium automatizado não reproduz a GPU, temperatura ou condições reais de cada aparelho.
 
 ### Escola viva e gestão de recursos (8.3.0)
@@ -151,3 +151,7 @@ Antes de publicar, executar `npm run validate:release`. Toda correção deve inc
 ### Força do Amor (8.3.2)
 
 Encontre Rafael no banco ao lado da fonte da praça municipal. Kátia senta ao lado dele durante cinco segundos; os corações ativam um bônus de 50% na velocidade de caminhada e coleta e no ritmo de atividades com espera, por 60 segundos. O reencontro fica disponível novamente após três minutos. Os prazos são preservados no salvamento e expiram mesmo com o jogo fechado.
+
+### Alimentação organizada (8.3.3)
+
+Receba ingredientes no pátio até construir a horta; depois, colha exclusivamente nela. Prepare a merenda na cozinha e sirva no balcão provisório até construir o refeitório, que passa a ser o único espaço de distribuição. O estoque escolar continua acessível e usa quantidades reais. A missão principal acompanha refeições servidas, o projeto acompanha preparo, e o desafio semanal acompanha reciclagem.

@@ -13,14 +13,14 @@ s.food=0;stock.items.food=59;s.food=3;assert.equal(depositSupply(s,'food',4),1);
 stock.items.food=0;let cash=s.cash;assert.equal(completeStaffTask(s,'kitchen'),0);assert.equal(s.cash,cash);assert.equal(staffBlockReason(s,'kitchen'),'Sem ingredientes');
 assert(orderSupply(s,'food'));assert.equal(s.cash,cash-18);assert.equal(stock.items.food,6);
 assert.equal(completeStaffTask(s,'kitchen'),6);assert.equal(stock.items.food,2);assert.equal(stock.items.meal,2);assert.equal(s.served,0);
-const pupil={hunger:75},stats={energy:30};assert(serveSchoolMeal(s,pupil,stats,true));assert.equal(pupil.hunger,10);assert.equal(stock.items.meal,1);assert.equal(s.served,1);assert.equal(schoolProjects(s).find(p=>p.id==='meals').progress,1);assert(!serveSchoolMeal(s,pupil,stats,true));
+const pupil={hunger:75},stats={energy:30};assert(serveSchoolMeal(s,pupil,stats,true));assert.equal(pupil.hunger,10);assert.equal(stock.items.meal,1);assert.equal(s.served,1);assert.equal(schoolProjects(s).find(p=>p.id==='meals').progress,2);assert(!serveSchoolMeal(s,pupil,stats,true));
 assert.equal(completeStaffTask(s,'kitchen'),6);assert.equal(stock.items.food,0);assert.equal(stock.items.meal,2);assert.equal(completeStaffTask(s,'kitchen'),0);
 stock.items.book=1;assert.equal(completeStaffTask(s,'intern'),9);assert.equal(stock.items.book,0);assert.equal(s.organized,1);assert.equal(completeStaffTask(s,'intern'),0);
 stock.items.paper=1;assert.equal(completeStaffTask(s,'teaching'),12);assert.equal(stock.items.paper,0);assert.equal(s.lessons,1);assert.equal(completeStaffTask(s,'teaching'),0);
 s.meal=1;assert.equal(serve(s),12);s.book=1;assert.equal(organize(s),10);
-assert.equal(schoolProjects(s).find(p=>p.id==='meals').progress,2);assert.equal(schoolProjects(s).find(p=>p.id==='books').progress,2);
+assert.equal(schoolProjects(s).find(p=>p.id==='meals').progress,3);assert.equal(schoolProjects(s).find(p=>p.id==='books').progress,2);
 assert(maintain(s));assert.equal(schoolProjects(s).find(p=>p.id==='care').progress,1);
-recordSchoolActivity(s,'meals',6);const after=s.cash;assert(claimProject(s,'meals'));assert.equal(s.cash,after+75);assert(!claimProject(s,'meals'));
+recordSchoolActivity(s,'meals',5);const after=s.cash;assert(claimProject(s,'meals'));assert.equal(s.cash,after+75);assert(!claimProject(s,'meals'));
 // Per-campus supplies, project state, allocation and save round-trip.
 s.unlockedCampuses.push('jardim');s.campusData.jardim={built:[]};supplyNetwork(s);
 assert(changeCampus(s,'jardim'));assert.equal(schoolStock(s).items.food,12);assert.equal(schoolProjects(s)[0].progress,0);assert(!schoolProjects(s)[0].claimed);

@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import {DEFAULT,ingredientSource,mealServiceArea,cook,serve,saveGame,loadGame} from '../web/model.mjs';
+import {makeWorld} from '../web/world.mjs';
+import {schoolProjects,schoolStock,serveSchoolMeal,produceStaffOutput,depositSupply,withdrawSupply} from '../web/school-stock.mjs';
+import {weekly,claimWeekly} from '../web/school.mjs';
+import {mapHTML} from '../web/local-map.mjs';
+for(const campus of ['municipal','jardim'])for(const garden of [false,true])for(const canteen of [false,true]){
+ const s={...DEFAULT(),campus,built:[...(garden?['garden']:[]),...(canteen?['canteen']:[])]};
+ const outside=makeWorld(s),kitchen=makeWorld(s,'kitchen'),dining=makeWorld(s,'canteen');
+ const food=outside.nodes.filter(n=>n.kind==='collect'&&n.item==='food');
+ assert.equal(food.length,1);assert.equal(food[0].id,ingredientSource(s));
+ assert.equal(kitchen.nodes.filter(n=>n.kind==='collect'&&n.item==='food').length,0);
+ assert.equal(kitchen.nodes.filter(n=>n.kind==='cook').length,1);
+ assert.equal([...kitchen.nodes,...dining.nodes].filter(n=>n.kind==='serve').length,1);
+ assert.equal(kitchen.nodes.some(n=>n.kind==='serve'),!canteen);
+ assert.equal(dining.nodes.some(n=>n.kind==='serve'),canteen);
+ assert(!mapHTML(kitchen,{x:5,z:6},s,()=>1).includes('local:pantry'));
+ s.food=2;assert(cook(s));assert.equal(schoolProjects(s)[0].progress,1);
+ const cash=s.cash;assert.equal(serve(s,canteen?'kitchen':'canteen'),0);assert.equal(s.meal,1);assert.equal(s.cash,cash);
+ assert.equal(serve(s,mealServiceArea(s)),canteen?18:12);assert.equal(s.meal,0);
+ assert.equal(schoolProjects(s)[0].progress,1);assert.equal(s.served,1);
+}
+const s=DEFAULT();weekly(s);s.food=2;cook(s);serve(s);assert.equal(weekly(s).progress,0);
+const stock=schoolStock(s);assert(produceStaffOutput(s,'kitchen'));assert.equal(schoolProjects(s)[0].progress,3);
+assert(serveSchoolMeal(s,{hunger:80},{energy:30},true));assert.equal(schoolProjects(s)[0].progress,3);
+s.sold=20;assert(claimWeekly(s));assert(!claimWeekly(s));
+let old={...DEFAULT(),sold:14,served:8,lessons:4,operations:{weekly:{week:1,base:5,claimed:false}}};assert.equal(weekly(old).progress,7);old.sold+=13;assert(claimWeekly(old));
+const data=new Map(),storage={getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)};assert(saveGame(old,storage));assert.equal(weekly(loadGame(storage)).claimed,true);
+s.meal=1;const count=schoolProjects(s)[0].progress;assert(depositSupply(s,'meal'));assert(withdrawSupply(s,'meal'));assert.equal(schoolProjects(s)[0].progress,count);
+console.log('PASS: one ingredient source and one service point per campus/build state; cooking, serving and recycling goals distinct; existing rewards preserved.');

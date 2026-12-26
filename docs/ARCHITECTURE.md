@@ -61,3 +61,7 @@ A grade do HUD separa controles da câmera, ação e navegação. `hud-layout.mj
 ### Força do Amor (8.3.2)
 
 O módulo puro `romance.mjs` define os prazos e as coordenadas do banco; o mundo fornece um ponto navegável e o controlador gerencia a cena temporária. Os renderizadores ordenam sprites por profundidade, mantendo o contrato de sprite único. O bônus utiliza prazos absolutos persistidos, sem mudar o relógio do jogo ou os rendimentos.
+
+### Fluxo de alimentação (8.3.3)
+
+`ingredientSource` e `mealServiceArea` são as políticas de progressão por campus. A geometria, a interface e a validação de distribuição respeitam a área ativa. O projeto de cozinha conta produção real, sem contar transferências de estoque ou distribuição. O desafio semanal migra seu progresso anterior para a nova métrica de reciclagem.

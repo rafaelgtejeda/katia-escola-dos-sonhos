@@ -35,7 +35,14 @@ export function roomRank(s,area){return clamp(Math.floor(num(operations(s).rooms
 export function upgradeRoom(s,area){if(!Object.hasOwn(ROOM_NAMES,area)||(!['classroom','kitchen','campus'].includes(area)&&!(area==='admin'&&s.campus==='municipal'&&s.level>=4)&&!s.built.includes(area)))return false;let o=operations(s),level=roomRank(s,area),cost=90+60*level;if(level>=3||s.cash<cost)return false;s.cash-=cost;o.spent+=cost;o.rooms[s.campus+':'+area]=level+1;o.condition=Math.min(100,o.condition+8);o.satisfaction=Math.min(100,o.satisfaction+5);return true}
 export function recordAction(s,id){let o=operations(s);if(id==='cleaning')o.cleanliness=Math.min(100,o.cleanliness+5);if(['teaching','coordinator','lesson','student'].includes(id))o.learning=Math.min(100,o.learning+(id==='student'?1:3));if(['kitchen','serve','studentRest','inspector'].includes(id))o.satisfaction=Math.min(100,o.satisfaction+2);if(id==='deputy')o.condition=Math.min(100,o.condition+2)}
 export function tickOperations(s){let o=operations(s),time=s.day*1440+s.minutes,slot=Math.floor(time/30);if(o.lastTick===slot)return false;o.lastTick=slot;if(periodAt(s.minutes).id!=='closed'){o.cleanliness=Math.max(0,o.cleanliness-.65);o.condition=Math.max(0,o.condition-.28);o.satisfaction=Math.max(0,o.satisfaction-(o.cleanliness<40?.9:.15))}return true}
-export function weekly(s){let o=operations(s),week=Math.floor((s.day-1)/7)+1;if(o.weekly?.week!==week)o.weekly={week,base:s.lessons+s.served,claimed:false};let w=o.weekly;return {...w,goal:20,progress:Math.max(0,s.lessons+s.served-num(w.base,s.lessons+s.served))}}
+export function weekly(s){
+ let o=operations(s),week=Math.floor((s.day-1)/7)+1;
+ if(o.weekly?.week!==week)o.weekly={week,metric:'recycling',base:s.sold,carry:0,claimed:false};
+ let w=o.weekly;
+ // Preserve progress and claimed rewards when upgrading the old meals/lessons challenge.
+ if(w.metric!=='recycling'){w.carry=clamp(s.lessons+s.served-num(w.base,s.lessons+s.served),0,20);w.base=s.sold;w.metric='recycling'}
+ return {...w,goal:20,progress:Math.max(0,s.sold-num(w.base,s.sold))+clamp(num(w.carry,0),0,20)}
+}
 export function claimWeekly(s){let w=weekly(s);if(w.claimed||w.progress<w.goal)return false;operations(s).weekly.claimed=true;s.cash+=120;s.xp+=15;operations(s).earned+=120;return true}
 
 // Background activity for people assigned to other rooms. Time is in-game,

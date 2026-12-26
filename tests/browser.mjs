@@ -35,7 +35,7 @@ try{
  assert.equal(snapshot.food,2);assert.equal(snapshot.schoolStock.municipal.items.food,12);
  await page.locator('[data-act="school"]').click();
  await page.locator('[data-act="projects"]').click();
- assert.match(await page.locator('#panel-body').innerText(),/Merenda para todos/);
+ assert.match(await page.locator('#panel-body').innerText(),/Cozinha em atividade/);
  assert.equal(await page.locator('[data-act^="project:"]').count(),4);
  await page.locator('#close').click();
  await page.locator('#settings').click();
@@ -89,4 +89,22 @@ try{
  assert.deepEqual(await lovePage.evaluate(()=>JSON.parse(localStorage.getItem('katia-school-v3')).love),deadlines);
  assert.deepEqual(loveErrors,[]);await loveContext.close();
  console.log('PASS: seated encounter, animated hearts, temporary boost, locked cooldown, persisted deadlines and no browser errors.');
+ const foodContext=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});
+ const foodPage=await foodContext.newPage(),foodErrors=[];foodPage.on('pageerror',e=>foodErrors.push(e.message));
+ await foodPage.addInitScript(state=>{if(!localStorage.getItem('katia-school-v3'))localStorage.setItem('katia-school-v3',JSON.stringify(state))},{...DEFAULT(),xp:180,level:5,built:['garden','canteen'],graphics:'cpu',food:2,sound:false,location:{campus:'municipal',area:'kitchen',x:5.9,z:2.05}});
+ await foodPage.goto(url,{waitUntil:'domcontentloaded'});await foodPage.waitForSelector('#loading',{state:'hidden',timeout:60000});
+ await foodPage.locator('[data-panel="map"]').click();
+ assert.equal(await foodPage.locator('[data-act="local:pantry"]').count(),0);
+ assert.equal(await foodPage.locator('[data-act="local:serve"]').count(),0);
+ assert(await foodPage.locator('[data-act="local:cook"]').count()>0);
+ await foodPage.locator('#close').click();
+ assert.match(await foodPage.locator('#action-title').innerText(),/Preparar merenda/);
+ await foodPage.locator('#action').click();
+ assert.equal(await foodPage.evaluate(()=>JSON.parse(localStorage.getItem('katia-school-v3')).meal),1);
+ await foodPage.locator('[data-panel="tasks"]').click();
+ assert.match(await foodPage.locator('#panel-body').innerText(),/Colha na horta/);
+ assert.match(await foodPage.locator('#panel-body').innerText(),/Distribua no refeitório/);
+ assert.equal(await foodPage.locator('[data-act="gotoIngredients"]').count(),1);
+ assert.deepEqual(foodErrors,[]);await foodContext.close();
+ console.log('PASS: mobile kitchen does not duplicate harvest or serving after construction, cooking works, and food guide points to the garden and canteen.');
 }finally{await browser?.close();server.close()}

@@ -25,7 +25,7 @@ for(const campus of ['municipal','jardim'])for(let mask=0;mask<32;mask++){
  const w=makeWorld(state),solid=spatialCollision(w.blocks,w.bounds),start=campus==='jardim'?{x:12.2,z:14.3}:{x:9.6,z:12.3};
  for(const n of w.nodes){assert(!solid(n.x,n.z,.46));for(const [from,to] of [[start,n],[n,start]]){const path=planWalk(from,to,solid,w.bounds);let prior=from;for(const q of path){assert(segmentFree(prior,q,solid));prior=q}assert(distance(prior,to)<.08)}checked++}
 }
-assert.equal(checked,960);console.log('PASS: 64 exterior construction combinations, '+checked+' points, round trip.');
+assert.equal(checked,928);console.log('PASS: 64 exterior construction combinations, '+checked+' points, round trip.');
 const main=readFileSync('web/main3.mjs','utf8'),html=readFileSync('web/index.html','utf8'),sw=readFileSync('web/sw.js','utf8');
 assert(main.includes("$('light-mode').onclick=nextQuality"));assert(!main.match(/function nextQuality\(\)\{[^\n]*location\.(replace|reload)/));
 assert(html.includes('aria-label="Qualidade gráfica"'));assert(main.includes("mode==='eco'"));assert(sw.includes('/assets/audio/tema-escola.mp3'));assert(sw.includes('/legacy.html'));assert(sw.includes('ACTIVATE_UPDATE'));assert(!sw.includes('then(()=>self.skipWaiting())'));
