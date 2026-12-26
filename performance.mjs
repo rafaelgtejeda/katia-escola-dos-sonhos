@@ -72,3 +72,31 @@ export function cameraFollow(current,aim,dt,deadZone=.0,rate=5){
  return {x:current.x+dx/d*amount,z:current.z+dz/d*amount};
 }
 export function smoothValue(current,target,dt,rate=7){return Math.abs(target-current)<.004?target:current+(target-current)*(1-Math.exp(-Math.max(0,dt)*rate))}
+
+// Foreground games use RAF; menus need only periodic bookkeeping; hidden pages
+// are explicitly suspended. Inject the host for deterministic lifecycle tests.
+export class GameLoop{
+ constructor(callback,host=globalThis){this.callback=callback;this.host=host;this.mode='off';this.pending=null}
+ setMode(mode){if(this.mode===mode)return;this.stop();this.mode=mode;this.schedule()}
+ stop(){if(this.pending!==null){if(this.mode==='menu')this.host.clearTimeout(this.pending);else this.host.cancelAnimationFrame(this.pending)}this.pending=null;this.mode='off'}
+ schedule(){if(this.pending!==null||this.mode==='off')return;const run=now=>{this.pending=null;this.callback(now);this.schedule()};this.pending=this.mode==='menu'?this.host.setTimeout(()=>run(this.host.performance.now()),250):this.host.requestAnimationFrame(run)}
+}
+// Only rendered frame intervals are sampled. Pauses and mode changes break
+// continuity; idle and moving samples remain distinct.
+export class FrameStats{
+ constructor(){this.reset()}
+ reset(){this.previous=null;this.samples=[]}
+ interrupt(){this.previous=null}
+ record(now,cost,moving){
+  const prev=this.previous;this.previous={now,moving};
+  if(!prev||prev.moving!==moving||now<=prev.now)return;
+  this.samples.push({at:now,dt:now-prev.now,cost,moving});
+  if(this.samples.length>7200)this.samples.splice(0,120);
+  if(this.samples[0]?.at<now-61000){const cut=this.samples.findIndex(s=>s.at>=now-60000);if(cut>0)this.samples.splice(0,cut)}
+ }
+ report(moving){
+  const end=this.samples.at(-1)?.at??0,values=this.samples.filter(s=>s.moving===moving&&s.at>=end-60000);if(!values.length)return null;
+  const time=values.reduce((n,s)=>n+s.dt,0),sorted=values.map(s=>s.dt).sort((a,b)=>a-b);
+  return {frames:values.length,seconds:time/1000,fps:values.length*1000/time,p95:sorted[Math.ceil(sorted.length*.95)-1],meanCost:values.reduce((n,s)=>n+s.cost,0)/values.length,stutters:values.filter(s=>s.dt>50).length};
+ }
+}
