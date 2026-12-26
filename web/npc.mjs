@@ -2,7 +2,7 @@ import {staffBlockReason,serveSchoolMeal} from './school-stock.mjs';
 import {profile,isOnDuty,isAbsent,needsTick,socialActivity} from './life.mjs';
 import {periodAt,personnel,recordAction} from './school.mjs';
 import {route} from './engine.mjs';
-import {STAFF,resourceAvailable,completeStaffTask} from './model.mjs';
+import {STAFF,resourceAvailable,completeStaffTask,ingredientSource,mealServiceArea} from './model.mjs';
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const students=[
 {id:'student1',name:'Bia',color:'#e0a970',hair:'#654635',level:2},
@@ -26,19 +26,20 @@ export function createNPCs(s,world,findFree){
 }
 const task=(n,label,duration=2)=>({node:n,label,duration});
 function pick(world,...ids){for(let id of ids){let n=world.nodes.find(n=>n.id===id);if(n)return n}return null}
+export function mealServiceNode(s,w){const area=mealServiceArea(s),id=w.area==='campus'?area:area==='canteen'?'servebig':'serve';return w.nodes.find(n=>n.id===id&&(n.kind==='enter'||n.kind==='serve'))||null}
 function plan(n,s,w){
  let trait=profile(s,n.id).personality,p=(...ids)=>pick(w,...ids),home=n.home,at=(node,label,duration)=>task(node||home,label,duration);
  let classNode=p('lesson','classroom','labwork','exit'),rest=p('rest','sports','court','exit')||home;let period=periodAt(s.minutes).id,priority=n.student?'auto':personnel(s,n.id).priority;
- let supply=p('paper','woodstock','plastics','plastic','books','pantry'),food=p('garden','supplies','cook'),kitchen=p('cook','kitchen','servebig','serve'),library=p('organize','library','books','bookstock','classroom'),admin=p('records','admin','classroom','lesson'),recycle=p('recycle');
+ let supply=p('paper','woodstock','plastics','plastic','books','pantry'),food=p(ingredientSource(s),'cook'),kitchen=p('cook','kitchen','servebig','serve'),library=p('organize','library','books','bookstock','classroom'),admin=p('records','admin','classroom','lesson'),recycle=p('recycle'),service=mealServiceNode(s,w);
  // Assignments are a bias, not a replacement for the employee's occupation.
  if(n.student&&period==='break')return [at(p('sports','court','rest','exit')||rest,'Brincando no recreio',4),at(rest,'Conversando com colegas',3)];
- if(n.student&&period==='lunch')return [at(p('servebig','canteen','serve','kitchen')||rest,'Na fila da merenda',3),at(rest,'Almoçando',4)];
+ if(n.student&&period==='lunch')return [at(service||rest,'Na fila da merenda',3),at(service||rest,'Almoçando',4)];
  if(period==='arrival'||period==='departure'){if(n.student)return [at(p('exit','classroom')||home,period==='arrival'?'Chegando à escola':'Organizando a saída',3),at(classNode,'Guardando materiais',2)]}
  if(!n.student){let assignment=priority;if(assignment==='support'&&['intern','teaching','coordinator','secretary','deputy'].includes(n.id))return [at(classNode,'Apoiando atividades pedagógicas',4),at(library,'Conferindo materiais',3)];if(assignment==='care'&&['cleaning','inspector','intern','deputy'].includes(n.id))return [at(rest,'Cuidando da convivência',4),at(classNode,'Apoiando a comunidade',3)]}
  switch(n.id){
  case 'recycling':{let candidates=w.nodes.filter(a=>a.kind==='collect'&&['paper','plastic','wood','metal'].includes(a.item)&&resourceAvailable(s,a.item));let src=(priority==='support'?candidates.find(a=>a.item==='paper'):priority==='care'?candidates.find(a=>a.item==='plastic'):null)||candidates[(npcStats(s,n.id).tasks)%Math.max(1,candidates.length)]||supply;return src&&recycle?[{...at(src,'Recolhendo '+(src.label||'materiais'),1.8),cargo:src.item},at(recycle,'Entregando à cooperativa',2)]:[]}
  case 'cleaning':return [at(priority==='support'?classNode:p('paper','exit')||home,'Limpando o ambiente',3),at(rest,'Organizando área comum',3)];
- case 'kitchen':return [at(food||kitchen,'Buscando ingredientes',2),at(kitchen,priority==='support'?'Preparando merenda para as turmas':'Preparando merenda',priority==='care'?3:4),at(p('servebig','canteen','serve','kitchen')||kitchen,'Organizando refeições prontas',2)];
+ case 'kitchen':return [at(food||kitchen,'Buscando ingredientes',2),at(kitchen,priority==='support'?'Preparando merenda para as turmas':'Preparando merenda',priority==='care'?3:4),at(service||kitchen,'Organizando refeições prontas',2)];
  case 'intern':return [at(p('books','bookstock','paper','classroom'),'Buscando materiais',2),at(s.built.includes('library')?library:classNode,s.built.includes('library')?'Organizando e entregando livros':'Apoiando materiais da sala',3)];
  case 'teaching':return [at(classNode,'Preparando a aula',2),at(classNode,'Ensinando os alunos',6)];
  case 'secretary':return [at(admin,priority==='care'?'Atendendo famílias':'Conferindo matrículas',3),at(admin,'Organizando documentos',3)];
@@ -54,7 +55,7 @@ export function tickNPC(n,s,w,dt,solid,onComplete=()=>{},neighbors=[]){
  if(n.phase==='choose'){
   if(periodAt(s.minutes).id==='closed'){n.steps=[];n.status='Descansando fora do expediente';n.walking=false;st.energy=Math.min(100,st.energy+4);n.wait=.5;return}
   if(st.morale<35){n.status='Precisa de incentivo';n.walking=false;n.phase='demotivated';return}
-  if(traits.hunger>(traits.personality==='Tranquilo'?85:75)&&!(n.id==='kitchen'&&!staffBlockReason(s,n.id))){n.steps=[];n.resting=true;n.need='meal';startStep(n,task(pick(w,'servebig','canteen','serve','kitchen','rest','exit')||n.home,'Pausa para alimentação',4),w,solid);return}
+  if(traits.hunger>(traits.personality==='Tranquilo'?85:75)&&!(n.id==='kitchen'&&!staffBlockReason(s,n.id))){n.steps=[];n.resting=true;n.need='meal';startStep(n,task(mealServiceNode(s,w)||pick(w,'rest','exit')||n.home,'Pausa para alimentação',4),w,solid);return}
   if(traits.social<(traits.personality==='Comunicativo'?35:traits.personality==='Reservado'?12:22)){n.steps=[];n.resting=true;n.need='social';startStep(n,task(pick(w,'rest','court','sports','exit')||n.home,'Conversando com colegas',4),w,solid);return}
   if(st.energy<30){n.steps=[];n.resting=true;startStep(n,task(pick(w,'rest','exit')||n.home,'Descansando',6),w,solid);return}
   if(!n.student&&!n.steps.length){const reason=staffBlockReason(s,n.id);if(reason){n.status=reason;n.wait=3;n.walking=false;return}}if(!n.steps.length)n.steps=plan(n,s,w);if(!n.steps.length){n.status='Aguardando tarefa';n.wait=3;return}

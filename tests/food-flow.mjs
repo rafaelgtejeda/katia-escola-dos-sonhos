@@ -3,12 +3,15 @@ import {DEFAULT,ingredientSource,mealServiceArea,cook,serve,saveGame,loadGame} f
 import {makeWorld} from '../web/world.mjs';
 import {schoolProjects,schoolStock,serveSchoolMeal,produceStaffOutput,depositSupply,withdrawSupply} from '../web/school-stock.mjs';
 import {weekly,claimWeekly} from '../web/school.mjs';
+import {mealServiceNode} from '../web/npc.mjs';
 import {mapHTML} from '../web/local-map.mjs';
 for(const campus of ['municipal','jardim'])for(const garden of [false,true])for(const canteen of [false,true]){
  const s={...DEFAULT(),campus,built:[...(garden?['garden']:[]),...(canteen?['canteen']:[])]};
  const outside=makeWorld(s),kitchen=makeWorld(s,'kitchen'),dining=makeWorld(s,'canteen');
  const food=outside.nodes.filter(n=>n.kind==='collect'&&n.item==='food');
  assert.equal(food.length,1);assert.equal(food[0].id,ingredientSource(s));
+ assert.equal(mealServiceNode(s,outside).id,mealServiceArea(s));assert.equal(mealServiceNode(s,outside).kind,'enter');
+ assert.equal(mealServiceNode(s,kitchen)?.id,canteen?undefined:'serve');assert.equal(mealServiceNode(s,dining)?.id,canteen?'servebig':undefined);
  assert.equal(kitchen.nodes.filter(n=>n.kind==='collect'&&n.item==='food').length,0);
  assert.equal(kitchen.nodes.filter(n=>n.kind==='cook').length,1);
  assert.equal([...kitchen.nodes,...dining.nodes].filter(n=>n.kind==='serve').length,1);
