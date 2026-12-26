@@ -80,13 +80,13 @@ try{
  await page.setViewportSize({width:432,height:956});
  const full=page.locator('#fullscreen');
  assert(await full.isVisible(),'Chromium fullscreen control available');
- await full.click();await page.waitForFunction(()=>document.fullscreenElement===document.querySelector('#game'));
+ await full.click();await page.waitForFunction(()=>document.fullscreenElement===document.querySelector('#game')&&document.querySelector('#fullscreen').getAttribute('aria-pressed')==='true');
  assert.equal(await full.getAttribute('aria-pressed'),'true');assert.equal(await full.getAttribute('aria-label'),'Sair da tela cheia');
  await checkTopHUD('fullscreen with cutout');
  await page.locator('#mission-toggle').click();await checkTopHUD('fullscreen collapsed mission');await page.locator('#mission-toggle').click();
- await full.click();await page.waitForFunction(()=>!document.fullscreenElement);
+ await full.click();await page.waitForFunction(()=>!document.fullscreenElement&&document.querySelector('#fullscreen').getAttribute('aria-pressed')==='false');
  assert.equal(await full.getAttribute('aria-pressed'),'false');await checkTopHUD('exit fullscreen');
- await full.click();await page.waitForFunction(()=>!!document.fullscreenElement);await page.evaluate(()=>document.exitFullscreen());await page.waitForFunction(()=>!document.fullscreenElement);
+ await full.click();await page.waitForFunction(()=>!!document.fullscreenElement&&document.querySelector('#fullscreen').getAttribute('aria-pressed')==='true');await page.evaluate(()=>document.exitFullscreen());await page.waitForFunction(()=>!document.fullscreenElement&&document.querySelector('#fullscreen').getAttribute('aria-pressed')==='false');
  assert.equal(await full.getAttribute('aria-pressed'),'false');await checkTopHUD('system exit');
  assert.equal(await page.evaluate(()=>performance.timeOrigin),documentId);assert.equal(await page.locator('#cash').innerText(),'321');
  await page.evaluate(()=>document.querySelector('#game').removeAttribute('style'));
@@ -141,3 +141,4 @@ try{
  assert.deepEqual(foodErrors,[]);await foodContext.close();
  console.log('PASS: mobile kitchen does not duplicate harvest or serving after construction, cooking works, and food guide points to the garden and canteen.');
 }finally{await browser?.close();server.close()}
+
