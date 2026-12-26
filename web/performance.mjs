@@ -100,3 +100,26 @@ export class FrameStats{
   return {frames:values.length,seconds:time/1000,fps:values.length*1000/time,p95:sorted[Math.ceil(sorted.length*.95)-1],meanCost:values.reduce((n,s)=>n+s.cost,0)/values.length,stutters:values.filter(s=>s.dt>50).length};
  }
 }
+
+// The renderer samples between two authoritative simulation positions. A scene
+// transition or input cancellation snaps the track, never the game position.
+export class MotionTrack{
+ constructor(point){this.snap(point)}
+ snap(point){this.previous={x:point.x,z:point.z}}
+ begin(point){this.snap(point)}
+ sample(point,alpha,blocked=()=>false){
+  const t=Math.max(0,Math.min(1,Number.isFinite(alpha)?alpha:1));
+  const x=this.previous.x+(point.x-this.previous.x)*t,z=this.previous.z+(point.z-this.previous.z)*t;
+  return blocked(x,z)?{x:point.x,z:point.z}:{x,z};
+ }
+}
+export const npcVisualPosition=(n,carry,step=.05)=>{
+ const t=Math.max(0,Math.min(1,carry/step));
+ return {x:(n.prevX??n.x)+(n.x-(n.prevX??n.x))*t,z:(n.prevZ??n.z)+(n.z-(n.prevZ??n.z))*t};
+};
+// CPU lighting uses the complete immutable scene list. The GPU shader still
+// has a fixed uniform budget, so only WebGL selects the nearest lights.
+export function sceneLights(lights,camera,software,limit=12){
+ if(software)return lights;
+ return lights.slice().sort((a,b)=>Math.hypot(a.x-camera.x,a.z-camera.z)-Math.hypot(b.x-camera.x,b.z-camera.z)).slice(0,limit);
+}

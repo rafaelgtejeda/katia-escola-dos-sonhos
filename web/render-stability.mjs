@@ -59,3 +59,14 @@ export function sampleSprite(src,stride,x,y,minX,minY,maxX,maxY,out){
  for(let k=0;k<4;k++){const xx=k&1?x1:x0,yy=k&2?y1:y0,w=(k&1?u:1-u)*(k&2?v:1-v),i=(yy*stride+xx)*4,weight=w*src[i+3]/255;a+=weight;red+=src[i]*weight;green+=src[i+1]*weight;blue+=src[i+2]*weight}
  out[0]=a?red/a:0;out[1]=a?green/a:0;out[2]=a?blue/a:0;out[3]=a;return out;
 }
+
+// UVs point to texel centers inside the chosen cell, avoiding linear-filter
+// bleed from neighboring sprite poses (also supports non-divisible atlases).
+export function atlasUVBounds(width,height,cols,rows,col,row){
+ const axis=(size,count,index)=>{
+  const start=Math.ceil(index*size/count),end=Math.max(start,Math.ceil((index+1)*size/count)-1);
+  return [(start+.5)/size,(end+.5)/size];
+ };
+ const [u0,u1]=axis(width,cols,col),[v0,v1]=axis(height,rows,row);
+ return {u0,u1,v0,v1};
+}

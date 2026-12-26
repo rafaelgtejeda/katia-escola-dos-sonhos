@@ -65,10 +65,14 @@ try{
  assert.match(await page.locator('#panel-body').innerText(),/pessoas em atividade/);
  await page.locator('#close').click();
  await page.locator('#settings').click();
- assert.match(await page.locator('#panel-title').innerText(),/8\.9\.0/);
+ assert.match(await page.locator('#panel-title').innerText(),/9\.0\.0/);
  assert.equal(await page.locator('[data-act="checkUpdate"]').count(),1);
  await page.locator('[data-act="compactHUD"]').click();assert(await page.locator('#game').evaluate(el=>el.classList.contains('compact-hud')));
  await page.locator('[data-act="compactHUD"]').click();assert(!(await page.locator('#game').evaluate(el=>el.classList.contains('compact-hud'))));
+ await page.locator('[data-act="focusLabels"]').click();
+ assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('katia-school-v3')).focusLabels),true);
+ await page.locator('[data-act="focusLabels"]').click();
+ assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('katia-school-v3')).focusLabels),false);
  await page.locator('[data-act="resumeAudio"]').click();
  await page.waitForFunction(()=>document.querySelector('#audio-status')?.textContent.includes('Áudio do jogo ativo'),null,{timeout:30000});
  await page.locator('[data-act="resetPerf"]').click();

@@ -2,7 +2,7 @@
 
 **Um jogo 3D original de gerenciamento escolar e evolução de uma comunidade, ambientado na cidade fictícia de DobraCity.**
 
-**Versão 8.9.0 — O amor que inspira** · Português brasileiro · JavaScript ES Modules · WebGL · PWA · Node.js para desenvolvimento
+**Versão 9.0.0 — Fluidez e qualidade visual** · Português brasileiro · JavaScript ES Modules · WebGL · PWA · Node.js para desenvolvimento
 
 ## Sobre o jogo
 
@@ -223,3 +223,10 @@ O campus municipal tem um acesso mais amplo à biblioteca, sem pérgola ou mobil
 - Pessoas → Kátia e Rafael: diário do casal com histórico, lembranças, dias juntos e quatro marcos de vínculo.
 - Dez encontros com frases próprias; o clima e horário escolhem momentos diferentes.
 - O turbo continua sendo +50% por um minuto, com três minutos entre ativações. Encontros completos são registrados a partir desta versão; os salvamentos e boosts anteriores continuam compatíveis.
+
+### Fluidez e qualidade visual (9.0.0)
+- Interpolação de movimento entre passos fixos da simulação: a câmera, o sprite, a sombra e a etiqueta da Kátia usam a mesma posição visual, sem mudar colisões ou progresso.
+- Etiquetas dos NPCs acompanham a posição interpolada; a direção cardinal utiliza a mesma seleção de oito direções.
+- Filtro de sprites WebGL limitado ao quadro do atlas. Iluminação completa e estável durante o movimento no renderizador CPU, preservando o cache de terreno à noite.
+- Configurações → Cenário limpo: opção para ocultar nomes distantes, mantendo destinos ativos, marcadores e mapa; desativada inicialmente para preservar a interface.
+- A meta de FPS segue dependente do dispositivo. A RAKA Engine não é uma dependência desta versão.

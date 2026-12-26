@@ -116,3 +116,8 @@ O terreno existente é mantido. O laboratório usa o lote leste (23.3, 18.3), co
 - `romance.mjs` define encontros, seleção contextual e quatro marcos. A conclusão registra uma lembrança apenas quando a ativação do boost é aceita.
 - O histórico tem no máximo 12 registros; os IDs de lembranças são únicos e sanitizados durante a migração. A progressão é independente da economia e vinculada ao save local.
 - O controlador reutiliza o banco, a ação, os corações e o roteamento existente; nenhum sprite é substituído.
+
+## Camada visual (9.0)
+- `MotionTrack` em `performance.mjs` interpola a última posição física até a atual usando a fração do passo fixo; não altera o estado de jogo. Rebuild, cancelamento de entrada e suspensão reiniciam a interpolação.
+- `sceneLights` mantém todas as luzes do cenário na CPU, eliminando invalidações pelo conjunto das 12 luzes mais próximas. WebGL mantém o limite de uniforms. `atlasUVBounds` restringe a filtragem WebGL ao quadro atual.
+- `showWorldLabel` permite esconder apenas nomes distantes em modo Cenário limpo. Interação, rotas e mapa continuam independentes.

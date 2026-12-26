@@ -1,4 +1,4 @@
-import {renderDimensions,sameProjection,projectionShift,snapTranslation,exposedRects,scrollBuffer,chunkIntersectsRects,sampleSprite} from './render-stability.mjs';
+import {renderDimensions,sameProjection,projectionShift,snapTranslation,exposedRects,scrollBuffer,chunkIntersectsRects,sampleSprite,atlasUVBounds} from './render-stability.mjs';
 import {chunkMesh,chunkVisible} from './performance.mjs';
 const TAU=Math.PI*2,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 export const lerp=(a,b,t)=>a+(b-a)*t;
@@ -74,7 +74,7 @@ export class Renderer{
  let tex=this.spriteTextures.get(sprite.image);gl.activeTexture(gl.TEXTURE0);if(!tex){tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,sprite.image);this.spriteTextures.set(sprite.image,tex)}else gl.bindTexture(gl.TEXTURE_2D,tex);
  const r=spriteProjection(this,sprite),X=x=>x/this.width*2-1,Y=y=>1-y/this.height*2;
  const l=X(r.left),rr=X(r.right),t=Y(r.top),b=Y(r.bottom),zt=-r.depthTop/65,zb=-r.depthBottom/65,c=sprite.cols||4,n=sprite.rows||4;
- const u0=sprite.col/c,u1=(sprite.col+1)/c,v0=sprite.row/n,v1=(sprite.row+1)/n;
+ const {u0,u1,v0,v1}=atlasUVBounds(sprite.image.naturalWidth,sprite.image.naturalHeight,c,n,sprite.col,sprite.row);
  gl.useProgram(this.spriteProgram);gl.uniform1i(this.spriteSampler,0);gl.uniform1f(this.spriteNight,night);gl.uniform1f(this.spriteLocal,localLight(sprite.x,.9,sprite.z,this.lights).power);gl.uniform3fv(this.spriteOutfit,sprite.outfit||[0,0,0]);gl.uniform1f(this.spriteUse,sprite.outfit?1:0);gl.bindBuffer(gl.ARRAY_BUFFER,this.spriteBuffer);const quad=(yt,yb,dt,db,vt,vb)=>[l,yt,dt,u0,vt,l,yb,db,u0,vb,rr,yb,db,u1,vb,l,yt,dt,u0,vt,rr,yb,db,u1,vb,rr,yt,dt,u1,vt];const sm=r.split,vertices=sm?[...quad(t,Y(sm.y),zt,-sm.depth/65,v0,lerp(v0,v1,sm.v)),...quad(Y(sm.y),b,-sm.depth/65,zb,lerp(v0,v1,sm.v),v1)]:quad(t,b,zt,zb,v0,v1);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.DYNAMIC_DRAW);
  gl.enableVertexAttribArray(this.spriteClip);gl.vertexAttribPointer(this.spriteClip,3,gl.FLOAT,false,20,0);gl.enableVertexAttribArray(this.spriteUV);gl.vertexAttribPointer(this.spriteUV,2,gl.FLOAT,false,20,12);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.drawArrays(gl.TRIANGLES,0,vertices.length/5);gl.depthMask(true);gl.disable(gl.BLEND);
  }
@@ -120,7 +120,7 @@ export class SoftwareRenderer{
  }
  render(dynamic,night=0,sprite=null,prepared=false){
   if(!prepared){this.resize();this.basis()}
-  const W=this.canvas.width,H=this.canvas.height,view=this.staticView,lights=night?this.lights.map(l=>l.x+','+l.z+','+l.r).sort().join(';'):'',shadeKey=night+'|'+lights;
+  const W=this.canvas.width,H=this.canvas.height,view=this.staticView,lights=night?this.lights.map(l=>l.x+','+l.y+','+l.z+','+l.r).sort().join(';'):'',shadeKey=night+'|'+lights;
   let rects=null,reused=false;
   if(sameProjection(this,view)&&view.shadeKey===shadeKey){
    const shift=projectionShift(this,view),dx=Math.round(shift.x),dy=Math.round(shift.y);

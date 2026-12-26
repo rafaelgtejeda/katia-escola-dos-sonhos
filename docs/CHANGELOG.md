@@ -231,3 +231,9 @@ A exportação pública contém os atlas WebP usados pelo jogo; os três PNGs an
 - Diário do casal, dez momentos, quatro marcos, histórico dos últimos 12 encontros e rota até o banco em DobraCity.
 - Diálogos durante o encontro e memórias persistidas após a conclusão. Mantidos os sprites e a duração e frequência do turbo.
 - Regressão de progressão, contexto, cooldown, migração, backup e interface do diário.
+
+## v9.0.0 — Fluidez e qualidade visual
+- Posição visual interpolada e compartilhada por câmera, sprite, sombra e etiquetas; NPCs com etiquetas sincronizadas.
+- Atlas WebGL sem amostragem de poses vizinhas e cache noturno CPU independente da posição da câmera.
+- Preferência Cenário limpo, compatível com salvamentos anteriores.
+- Regressão a 30–144 Hz, iluminação, profundidade, filtros de atlas, persistência e interface.
