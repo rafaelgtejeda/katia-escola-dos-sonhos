@@ -65,3 +65,7 @@ O módulo puro `romance.mjs` define os prazos e as coordenadas do banco; o mundo
 ### Fluxo de alimentação (8.3.3)
 
 `ingredientSource` e `mealServiceArea` são as políticas de progressão por campus. A geometria, a interface e a validação de distribuição respeitam a área ativa. O projeto de cozinha conta produção real, sem contar transferências de estoque ou distribuição. O desafio semanal migra seu progresso anterior para a nova métrica de reciclagem.
+
+### Projeção sentada (8.3.4)
+
+Sprites sentados possuem uma âncora no assento e dois segmentos de UV/profundidade (torso e pernas). WebGL e CPU compartilham a mesma projeção; sprites comuns mantêm o contrato original. A etiqueta e a área de toque usam o retângulo projetado do personagem.

@@ -27,7 +27,21 @@ export class Mesh{
 }
 export function spriteProjection(renderer,sprite){
  const foot=renderer.project(sprite.x,.07,sprite.z),head=renderer.project(sprite.x,.07+(sprite.height||2.48),sprite.z),size=Math.max(.1,foot.y-head.y),aspect=(sprite.image?.naturalWidth||4)/(sprite.cols||4)/((sprite.image?.naturalHeight||4)/(sprite.rows||4)),width=size*aspect;
+ if(sprite.seat){
+  const a=sprite.seat,hip=renderer.project(sprite.x,a.height,sprite.z+.06),crown=renderer.project(sprite.x,sprite.height,sprite.z+.04),shoe=renderer.project(sprite.x,.07,sprite.z+a.forward);
+  const top=Math.min(crown.y,hip.y-1),bottom=Math.max(shoe.y,hip.y+1),left=hip.x-width*a.anchorX;
+  // Only front-facing seats need a small depth allowance for knees and thighs in front of the seat.
+  const facing=Math.max(0,Math.cos(renderer.yaw||0)),depthHip=hip.depth+a.depthBias*facing,depthTop=crown.depth+.06*facing,depthBottom=shoe.depth+.04*facing;
+  return {left,right:left+width,top,bottom,depthTop,depthBottom,split:{y:hip.y,v:a.anchorY,depth:depthHip}};
+ }
  return {left:foot.x-width/2,right:foot.x+width/2,top:head.y,bottom:foot.y,depthTop:head.depth,depthBottom:foot.depth}
+}
+// Identical two-segment texture/depth interpolation for both backends.
+export function spriteRows(rect,y){
+ const {top,bottom,depthTop,depthBottom,split}=rect;
+ if(!split){const v=(y-top)/(bottom-top);return {v,depth:lerp(depthTop,depthBottom,v)}}
+ if(y<split.y){const t=(y-top)/(split.y-top);return {v:t*split.v,depth:lerp(depthTop,split.depth,t)}}
+ const t=(y-split.y)/(bottom-split.y);return {v:lerp(split.v,1,t),depth:lerp(split.depth,depthBottom,t)};
 }
 export const MAX_LIGHTS=12;
 export function localLight(x,y,z,lights=[]){let sum=0,emit=0;for(let l of lights){let dd=(x-l.x)**2+(y-l.y)**2+(z-l.z)**2;if(dd>=l.r*l.r)continue;let d=Math.sqrt(dd),u=1-d/l.r;sum+=u*u*2.4;emit=Math.max(emit,Math.max(0,1-d/.35))}return {power:Math.min(1.3,sum),emit}}
@@ -61,8 +75,8 @@ export class Renderer{
  const r=spriteProjection(this,sprite),X=x=>x/this.width*2-1,Y=y=>1-y/this.height*2;
  const l=X(r.left),rr=X(r.right),t=Y(r.top),b=Y(r.bottom),zt=-r.depthTop/65,zb=-r.depthBottom/65,c=sprite.cols||4,n=sprite.rows||4;
  const u0=sprite.col/c,u1=(sprite.col+1)/c,v0=sprite.row/n,v1=(sprite.row+1)/n;
- gl.useProgram(this.spriteProgram);gl.uniform1i(this.spriteSampler,0);gl.uniform1f(this.spriteNight,night);gl.uniform1f(this.spriteLocal,localLight(sprite.x,.9,sprite.z,this.lights).power);gl.uniform3fv(this.spriteOutfit,sprite.outfit||[0,0,0]);gl.uniform1f(this.spriteUse,sprite.outfit?1:0);gl.bindBuffer(gl.ARRAY_BUFFER,this.spriteBuffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([l,t,zt,u0,v0,l,b,zb,u0,v1,rr,b,zb,u1,v1,l,t,zt,u0,v0,rr,b,zb,u1,v1,rr,t,zt,u1,v0]),gl.DYNAMIC_DRAW);
- gl.enableVertexAttribArray(this.spriteClip);gl.vertexAttribPointer(this.spriteClip,3,gl.FLOAT,false,20,0);gl.enableVertexAttribArray(this.spriteUV);gl.vertexAttribPointer(this.spriteUV,2,gl.FLOAT,false,20,12);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.drawArrays(gl.TRIANGLES,0,6);gl.depthMask(true);gl.disable(gl.BLEND);
+ gl.useProgram(this.spriteProgram);gl.uniform1i(this.spriteSampler,0);gl.uniform1f(this.spriteNight,night);gl.uniform1f(this.spriteLocal,localLight(sprite.x,.9,sprite.z,this.lights).power);gl.uniform3fv(this.spriteOutfit,sprite.outfit||[0,0,0]);gl.uniform1f(this.spriteUse,sprite.outfit?1:0);gl.bindBuffer(gl.ARRAY_BUFFER,this.spriteBuffer);const quad=(yt,yb,dt,db,vt,vb)=>[l,yt,dt,u0,vt,l,yb,db,u0,vb,rr,yb,db,u1,vb,l,yt,dt,u0,vt,rr,yb,db,u1,vb,rr,yt,dt,u1,vt];const sm=r.split,vertices=sm?[...quad(t,Y(sm.y),zt,-sm.depth/65,v0,lerp(v0,v1,sm.v)),...quad(Y(sm.y),b,-sm.depth/65,zb,lerp(v0,v1,sm.v),v1)]:quad(t,b,zt,zb,v0,v1);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.DYNAMIC_DRAW);
+ gl.enableVertexAttribArray(this.spriteClip);gl.vertexAttribPointer(this.spriteClip,3,gl.FLOAT,false,20,0);gl.enableVertexAttribArray(this.spriteUV);gl.vertexAttribPointer(this.spriteUV,2,gl.FLOAT,false,20,12);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.drawArrays(gl.TRIANGLES,0,vertices.length/5);gl.depthMask(true);gl.disable(gl.BLEND);
  }
  render(dynamic,night=0,sprite=null,prepared=false){if(!prepared){this.resize();this.basis();}let gl=this.gl;gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(this.program);gl.uniform3fv(this.u.uTarget,this.target);gl.uniform3fv(this.u.uRight,this.right);gl.uniform3fv(this.u.uUp,this.up);gl.uniform3fv(this.u.uView,this.view);gl.uniform2f(this.u.uHalf,this.halfW,this.half);gl.uniform1f(this.u.uNight,clamp(night,0,1));this.lightBuffer.fill(0);if(night>0)for(let [i,l] of this.lights.slice(0,MAX_LIGHTS).entries())this.lightBuffer.set([l.x,l.y,l.z,l.r],i*4);gl.uniform4fv(this.uLights,this.lightBuffer);this.drawStatic();gl.bindBuffer(gl.ARRAY_BUFFER,this.dynamicBuffer);let need=dynamic.data.length;if(!this.dynamicArray||this.dynamicArray.length<need){this.dynamicArray=new Float32Array(Math.max(1024,2**Math.ceil(Math.log2(need||1))));gl.bufferData(gl.ARRAY_BUFFER,this.dynamicArray.byteLength,gl.DYNAMIC_DRAW)}this.dynamicArray.set(dynamic.data);if(need)gl.bufferSubData(gl.ARRAY_BUFFER,0,this.dynamicArray.subarray(0,need));this.drawBuffer(this.dynamicBuffer,dynamic.data.length/9);for(const actor of spriteDrawOrder(this,sprite))this.drawSprite(actor,night)}
 }
@@ -97,7 +111,7 @@ export class SoftwareRenderer{
  let r=spriteProjection(this,sprite),W=this.canvas.width,H=this.canvas.height,sxScale=W/this.width,syScale=H/this.height,L=r.left*sxScale,R=r.right*sxScale,T=r.top*syScale,B=r.bottom*syScale;
  let base=dot(this.target,this.view),cols=sprite.cols||4,rows=sprite.rows||4,aw=atlas.width/cols,ah=atlas.height/rows,src=atlas.data,dst=this.image.data;
  let sx0=sprite.col*aw,sy0=sprite.row*ah,sample=[0,0,0,0],minSX=Math.ceil(sx0),minSY=Math.ceil(sy0),maxSX=Math.max(minSX,Math.ceil(sx0+aw)-1),maxSY=Math.max(minSY,Math.ceil(sy0+ah)-1),local=night>0?localLight(sprite.x,.9,sprite.z,this.lights).power:0;
- for(let y=Math.max(0,Math.floor(T));y<Math.min(H,Math.ceil(B));y++){let v=(y+.5-T)/(B-T);if(v<0||v>=1)continue;let sy=sy0+v*ah-.5,depth=base+lerp(r.depthTop,r.depthBottom,v);
+ for(let y=Math.max(0,Math.floor(T));y<Math.min(H,Math.ceil(B));y++){let row=spriteRows(r,(y+.5)/syScale),v=row.v;if(v<0||v>=1)continue;let sy=sy0+v*ah-.5,depth=base+row.depth;
  for(let x=Math.max(0,Math.floor(L));x<Math.min(W,Math.ceil(R));x++){let u=(x+.5-L)/(R-L),ind=y*W+x;if(u<0||u>=1||depth+0.008<this.depth[ind])continue;
  let sx=sx0+u*aw-.5;sampleSprite(src,atlas.width,sx,sy,minSX,minSY,maxSX,maxSY,sample);let a=sample[3];if(a<.035)continue;
  let di=ind*4,red=sample[0],green=sample[1],blue=sample[2];if(sprite.outfit||night>0){let c=uniformTint(red/255,green/255,blue/255,sprite.outfit),t=nightTint(...c,night,local);red=t[0]*255;green=t[1]*255;blue=t[2]*255;}

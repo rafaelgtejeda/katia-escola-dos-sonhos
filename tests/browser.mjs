@@ -75,9 +75,10 @@ try{
  const loveContext=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});
  const lovePage=await loveContext.newPage(),loveErrors=[];
  lovePage.on('pageerror',e=>loveErrors.push(e.message));
- await lovePage.addInitScript(state=>{if(!localStorage.getItem('katia-school-v3'))localStorage.setItem('katia-school-v3',JSON.stringify(state))},{...DEFAULT(),graphics:'cpu',sound:false,location:{campus:'municipal',area:'campus',x:15.2,z:28.55}});
+ await lovePage.addInitScript(state=>{if(!localStorage.getItem('katia-school-v3'))localStorage.setItem('katia-school-v3',JSON.stringify(state))},{...DEFAULT(),graphics:'auto',sound:false,location:{campus:'municipal',area:'campus',x:15.2,z:28.55}});
  await lovePage.goto(url,{waitUntil:'domcontentloaded'});await lovePage.waitForSelector('#loading',{state:'hidden',timeout:60000});
  assert.match(await lovePage.locator('#action-title').innerText(),/Sentar com Rafael/);
+ await lovePage.locator('#turn-right').click();await lovePage.waitForTimeout(500);await lovePage.locator('#turn-left').click();await lovePage.waitForTimeout(500);
  await lovePage.locator('#action').click();await lovePage.waitForFunction(()=>!document.querySelector('#love-hearts').hidden,null,{timeout:15000});
  if(process.env.KATIA_ROMANCE_SCREENSHOT)await lovePage.screenshot({path:process.env.KATIA_ROMANCE_SCREENSHOT});
  await lovePage.waitForSelector('#love-boost',{state:'visible',timeout:60000});

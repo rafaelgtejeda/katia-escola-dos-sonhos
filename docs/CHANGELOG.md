@@ -149,3 +149,10 @@ A exportação pública contém os atlas WebP usados pelo jogo; os três PNGs an
 - Cozinha para preparo; distribuição no refeitório assim que construído.
 - Objetivos de preparo, distribuição, assistência individual e reciclagem distintos; recompensas já resgatadas preservadas.
 - Regressão para os dois campi e todas as combinações de horta/refeitório.
+
+## v8.3.4 — Encontro na praça
+
+- Corrige a sobreposição do banco sobre o corpo de Rafael e Kátia.
+- Ancoragem dos quadris e projeção dos pés em ambos os renderizadores.
+- Direções diagonais corretas, etiqueta acima do rosto e toque direto no Rafael.
+- Testes de projeção em oito ângulos e de oclusão no cenário real.

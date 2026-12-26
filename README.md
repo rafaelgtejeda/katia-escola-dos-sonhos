@@ -2,7 +2,7 @@
 
 **Um jogo 3D original de gerenciamento escolar e evolução de uma comunidade, ambientado na cidade fictícia de DobraCity.**
 
-**Versão 8.3.3 — Alimentação organizada** · Português brasileiro · JavaScript ES Modules · WebGL · PWA · Node.js para desenvolvimento
+**Versão 8.3.4 — Encontro na praça** · Português brasileiro · JavaScript ES Modules · WebGL · PWA · Node.js para desenvolvimento
 
 ## Sobre o jogo
 
@@ -76,7 +76,7 @@ A edição web estática usa os arquivos gerados por `npm run build:pages`. A br
 
 Jogue online: https://rafaelgtejeda.github.io/katia-escola-dos-sonhos/
 
-Acesso direto à versão 8.3.3: https://rafaelgtejeda.github.io/katia-escola-dos-sonhos/v8.3.3.html
+Acesso direto à versão 8.3.4: https://rafaelgtejeda.github.io/katia-escola-dos-sonhos/v8.3.4.html
 
 GitHub Pages não executa o Worker nem a API de nuvem. A edição estática mantém o progresso no navegador e permite exportar/importar JSON. Para transferir o progresso de outro domínio, exporte o backup na origem e importe no destino. Não há sincronização automática.
 
@@ -155,3 +155,7 @@ Encontre Rafael no banco ao lado da fonte da praça municipal. Kátia senta ao l
 ### Alimentação organizada (8.3.3)
 
 Receba ingredientes no pátio até construir a horta; depois, colha exclusivamente nela. Prepare a merenda na cozinha e sirva no balcão provisório até construir o refeitório, que passa a ser o único espaço de distribuição. O estoque escolar continua acessível e usa quantidades reais. A missão principal acompanha refeições servidas, o projeto acompanha preparo, e o desafio semanal acompanha reciclagem.
+
+### Encontro na praça (8.3.4)
+
+Os sprites sentados usam ancoragem no assento e profundidade em dois segmentos, com orientação corrigida. A identificação de Rafael fica acima da cabeça. Toque no personagem para caminhar até o ponto de encontro.
