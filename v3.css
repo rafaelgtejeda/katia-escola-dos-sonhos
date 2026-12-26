@@ -216,3 +216,6 @@
 
 /* v8.6: compact contextual route, persistent update indicator. */
 .mission-guide{display:block;width:100%;margin-top:6px;padding:6px 4px;border-radius:8px;background:#d5e5cb;color:#204739;font-weight:750;font-size:11px;text-align:center;line-height:1.2}.compact-hud .mission-guide{padding:4px}.update-ready{position:relative}.update-ready::after{content:"";position:absolute;top:1px;right:1px;background:#f4ba50;border:2px solid #fffced;border-radius:50%;width:11px;height:11px;pointer-events:none}
+
+/* v8.9: relationship journal, nested within the existing people panel. */
+.couple-summary{display:flex;align-items:center;gap:14px;padding:14px;background:#f5eddd;border:1px solid #dbcbbb;border-radius:14px}.couple-summary strong,.couple-summary small{display:block}.couple-summary strong{font-size:18px;color:#28554c}.couple-summary small{font-weight:700;color:#7f5759}.couple-heart{display:grid;place-items:center;width:48px;height:48px;flex:none;border-radius:50%;background:#e9d7cb;color:#945865;font-size:28px}.actions .action small{overflow-wrap:anywhere}
