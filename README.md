@@ -2,7 +2,7 @@
 
 **Um jogo 3D original de gerenciamento escolar e evolução de uma comunidade, ambientado na cidade fictícia de DobraCity.**
 
-**Versão 8.4.0 — Campanha e fluxos** · Português brasileiro · JavaScript ES Modules · WebGL · PWA · Node.js para desenvolvimento
+**Versão 8.4.1 — Tela cheia corrigida** · Português brasileiro · JavaScript ES Modules · WebGL · PWA · Node.js para desenvolvimento
 
 ## Sobre o jogo
 
@@ -76,7 +76,7 @@ A edição web estática usa os arquivos gerados por `npm run build:pages`. A br
 
 Jogue online: https://rafaelgtejeda.github.io/katia-escola-dos-sonhos/
 
-Acesso direto à versão 8.4.0: https://rafaelgtejeda.github.io/katia-escola-dos-sonhos/v8.4.0.html
+Acesso direto à versão 8.4.1: https://rafaelgtejeda.github.io/katia-escola-dos-sonhos/v8.4.1.html
 
 GitHub Pages não executa o Worker nem a API de nuvem. A edição estática mantém o progresso no navegador e permite exportar/importar JSON. Para transferir o progresso de outro domínio, exporte o backup na origem e importe no destino. Não há sincronização automática.
 
@@ -168,3 +168,7 @@ Os sprites sentados usam ancoragem no assento e profundidade em dois segmentos, 
 - Mochila cheia: reciclar, guardar, usar ou descartar itens com confirmação; capacidade de melhorias compatível com o salvamento.
 - Rotas para estações internas, cozinha, biblioteca de outro campus e pessoas mais claras; aula com intervalo persistente.
 - A campanha inteira é simulada sem alterar artificialmente o progresso em `tests/campaign.mjs`, incluindo recompensas, estoque, migração e recuperação de estados.
+
+### Tela cheia (8.4.1)
+
+HUD superior organizado em grade de fluxo, respeitando recortes e áreas seguras. O botão de tela cheia atualiza estado e ícone e a transição cancela apenas a entrada ativa do joystick, sem recarregar a partida.

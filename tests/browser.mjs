@@ -59,7 +59,39 @@ try{
   hudChecks.push(width+'x'+height);
  }
  console.log('PASS: non-overlapping HUD, original colorful icons and in-bounds controls at '+hudChecks.join(', '));
+ // True fullscreen transitions plus simulated Android cutout/system-bar insets.
+ async function checkTopHUD(label){
+  const g=await page.evaluate(()=>{
+   const rect=el=>{const r=el.getBoundingClientRect();return {x:r.left,y:r.top,w:r.width,h:r.height}};
+   return {game:rect(document.querySelector('#game')),canvas:rect(document.querySelector('#scene')),top:rect(document.querySelector('.top')),mission:rect(document.querySelector('.mission')),clock:rect(document.querySelector('.clock')),items:[...document.querySelectorAll('.identity,.resource,#settings')].map(rect),bottom:rect(document.querySelector('.dock'))};
+  });
+  const hit=(a,b)=>a.x<b.x+b.w-.5&&a.x+a.w>b.x+.5&&a.y<b.y+b.h-.5&&a.y+a.h>b.y+.5;
+  const inside=(a,b)=>a.x>=b.x-1&&a.y>=b.y-1&&a.x+a.w<=b.x+b.w+1&&a.y+a.h<=b.y+b.h+1;
+  assert(inside(g.canvas,g.game)&&inside(g.game,g.canvas),label+': canvas coverage');
+  for(const r of [...g.items,g.top,g.mission,g.clock,g.bottom].filter(r=>r.w&&r.h))assert(inside(r,g.game),label+': clipped HUD');
+  for(let i=0;i<g.items.length;i++)for(let j=i+1;j<g.items.length;j++)assert(!hit(g.items[i],g.items[j]),label+': resource/header overlap');
+  if(g.mission.h&&g.clock.h){assert(g.mission.y>=g.top.y+g.top.h+5,label+': mission covers resources');assert(g.clock.y>=g.top.y+g.top.h+5,label+': clock covers resources');assert(!hit(g.mission,g.clock),label+': mission/clock overlap')}
+ }
+ for(const [width,height] of [[320,568],[390,844],[432,956],[844,390],[1024,768]]){
+  await page.setViewportSize({width,height});
+  await page.evaluate(()=>{const el=document.querySelector('#game');el.style.setProperty('--hud-safe-top','44px');el.style.setProperty('--hud-safe-bottom','24px');el.style.setProperty('--hud-safe-left','8px');el.style.setProperty('--hud-safe-right','8px')});
+  await page.waitForTimeout(300);await checkTopHUD(width+'x'+height+' safe area');
+ }
+ await page.setViewportSize({width:432,height:956});
+ const full=page.locator('#fullscreen');
+ assert(await full.isVisible(),'Chromium fullscreen control available');
+ await full.click();await page.waitForFunction(()=>document.fullscreenElement===document.querySelector('#game'));
+ assert.equal(await full.getAttribute('aria-pressed'),'true');assert.equal(await full.getAttribute('aria-label'),'Sair da tela cheia');
+ await checkTopHUD('fullscreen with cutout');
+ await page.locator('#mission-toggle').click();await checkTopHUD('fullscreen collapsed mission');await page.locator('#mission-toggle').click();
+ await full.click();await page.waitForFunction(()=>!document.fullscreenElement);
+ assert.equal(await full.getAttribute('aria-pressed'),'false');await checkTopHUD('exit fullscreen');
+ await full.click();await page.waitForFunction(()=>!!document.fullscreenElement);await page.evaluate(()=>document.exitFullscreen());await page.waitForFunction(()=>!document.fullscreenElement);
+ assert.equal(await full.getAttribute('aria-pressed'),'false');await checkTopHUD('system exit');
+ assert.equal(await page.evaluate(()=>performance.timeOrigin),documentId);assert.equal(await page.locator('#cash').innerText(),'321');
+ await page.evaluate(()=>document.querySelector('#game').removeAttribute('style'));
  await page.setViewportSize({width:390,height:844});
+ console.log('PASS: fullscreen enter/exit, native exit, safe areas, header and clock/mission flow, canvas coverage, no reload or progress loss.');
 
  await page.evaluate(async()=>{await navigator.serviceWorker.ready});
  await page.waitForFunction(()=>!!navigator.serviceWorker.controller,{timeout:30000});

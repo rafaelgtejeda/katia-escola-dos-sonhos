@@ -10,4 +10,6 @@ assert.equal(labelPosition({x:194,y:790},180,28,viewport,[dock,action]),null);
 const html=readFileSync('web/index.html','utf8'),css=readFileSync('web/v3.css','utf8');
 for(const [panel,emoji] of Object.entries({bag:'🎒',map:'🗺️',tasks:'📋',build:'🔨',staff:'👥',school:'🏆'}))assert(html.includes('data-panel="'+panel+'"><span>'+emoji+'</span>'));
 assert(html.includes('class="hud-bottom"'));assert(css.includes('grid-template-columns:minmax(0,1fr) auto'));assert(css.includes('pointer-events:none'));
+assert(html.includes('class="hud-top"><header class="top">'));assert(css.includes('.hud-top .top,.hud-top .mission,.hud-top .clock{position:relative;top:auto;left:auto;right:auto'));
+assert(css.includes('#game:fullscreen{width:100%;height:100%'));assert(css.includes('top:max(8px,var(--hud-safe-top))'));
 console.log('PASS: restored original colored menu icons, HUD layout, control avoidance and label clipping.');

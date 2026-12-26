@@ -74,3 +74,7 @@ Sprites sentados possuem uma âncora no assento e dois segmentos de UV/profundid
 ### Orquestração da campanha (8.4.0)
 
 `missions.mjs` centraliza a orientação contextual, recompensa diária, liquidação de objetivos antes da virada do calendário e intervalo das atividades pedagógicas. O controlador consome essas funções para orientar o jogador e persistir alterações. As métricas de projetos continuam em `school-stock.mjs`; as operações por campus preservam isolamento. Testes de domínio simulam as oito missões e verificam idempotência, recuperação do inventário e migração; testes Chromium cobrem a interface.
+
+### HUD superior e tela cheia (8.4.1)
+
+O contêiner `hud-top` usa uma grade de fluxo para manter o cabeçalho e a linha de missão/relógio separados, sem coordenadas verticais fixas. As áreas seguras são aplicadas ao contêiner. O evento fullscreenchange sincroniza estado acessível, ícone, medidas do HUD e agendamento do próximo quadro; o redimensionamento do canvas é tratado pelo renderer existente.

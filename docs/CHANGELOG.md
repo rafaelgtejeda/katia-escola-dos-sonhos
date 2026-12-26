@@ -165,3 +165,9 @@ A exportação pública contém os atlas WebP usados pelo jogo; os três PNGs an
 - Organização dos desafios no menu Missões, progresso da campanha e ações de recuperação de inventário.
 - Intervalo de atividades pedagógicas persistente, validação de localização e recuperação de estados de NPCs.
 - Regressão da campanha completa e dos fluxos de recompensa, inventário, salvamento e campus.
+
+## v8.4.1 — Tela cheia
+
+- Missão e relógio seguem a altura real do cabeçalho de recursos, respeitando as áreas seguras do dispositivo.
+- Entrada e saída de tela cheia sincronizam ícone, acessibilidade, renderização e joystick.
+- Testes de navegador para áreas seguras, transições e ausência de sobreposição, preservando o progresso.
