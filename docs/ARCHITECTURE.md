@@ -86,3 +86,6 @@ O contêiner `hud-top` usa uma grade de fluxo para manter o cabeçalho e a linha
 
 ### Ciclo de renderização (8.5.1)
 `GameLoop` centraliza RAF (jogo), timeout (menu, 250 ms) e suspensão (página oculta). A simulação usa o passo fixo existente. `FrameStats` limita as amostras a 60 segundos e 7200 quadros; separa caminhada/câmera em movimento de repouso, exclui transições e pausas. P95 mede o intervalo entre quadros apresentados pelo loop, não o tempo da GPU. A geometria dos marcadores é cacheada pela revisão de cena e seleção. A nitidez e os sprites existentes são preservados.
+
+### Visibilidade da personagem (8.5.2)
+O acesso do refeitório deixa de ter cobertura duplicada. O laboratório possui ponto de interação lateral. O sprite em pé pode habilitar `revealOccluded`: WebGL usa uma passagem GREATER com alfa reduzido e restaura LEQUAL; CPU aplica o mesmo alfa apenas onde o Z-buffer oculta o sprite. Sem alterações na colisão do personagem ou nos sprites sentados.

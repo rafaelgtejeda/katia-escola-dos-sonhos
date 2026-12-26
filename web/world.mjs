@@ -229,7 +229,6 @@ function interiorDetails(m,world,area,rank){
  if(area==='library')for(let j=0;j<4;j++)m.box(2.4+j*1.7,.058,6.1,1.35,.018,.44,'#8bb3a2');
  if(rank>0){for(let i=0;i<rank;i++){m.box(1.8+i*2.9,2.21,.18,1.2,.09,.2,'#c6d8c4');m.box(1.8+i*2.9,2.14,.27,.94,.07,.12,'#fff6ca')}}
 }
-function coveredWalk(m,world,x,z){for(let a of [-1,1])for(let b of [-1,1]){let px=x+a*1.06,pz=z+b*.99;m.box(px,1.22,pz,.12,2.4,.12,'#6e9788');world.blocks.push(R(px,pz,.17,.17))}m.roof(x,2.43,z,2.35,2.55,.34,'#b97a56');m.box(x,2.39,z,2.38,.12,2.56,'#b5bb9a')}
 const buildNames={admin:'Secretaria',classroom:'Sala de aula',kitchen:'Cozinha e merenda',library:'Biblioteca',lab:'Laboratório',canteen:'Refeitório'};
 // A second campus has its own layout, construction plots and navigation mesh.
 const JARDIM_LAYOUT={library:{x:4.8,z:5.5,w:4.7,d:3.9},garden:{x:20,z:5.3,w:4.4,d:4.0},court:{x:20,z:18.3,w:6.5,d:4.8},lab:{x:4.9,z:17.3,w:4.8,d:4},canteen:{x:20,z:8.6,w:4.8,d:2.2}};
@@ -275,7 +274,7 @@ export function makeWorld(s,area='campus'){
  papers(m,8.0,14.5);plastics(m,13.1,10.6);if(ingredientSource(s)==='supplies')for(let i=0;i<3;i++)crate(m,8.1+i*.52,6.7,.24,'#c9ab72');world.nodes.push(N('paper',8.0,15.42,'Papel','📦','collect',{item:'paper',height:1.25,labelZ:14.5}),N('plastic',13.1,11.48,'Plástico','♻️','collect',{item:'plastic',height:1.25,labelZ:10.6}));if(ingredientSource(s)==='supplies')world.nodes.push(N('supplies',8.6,7.48,'Receber ingredientes','🥕','collect',{item:'food',height:1.1,labelZ:6.7}));
  for(let u of UPGRADES){let built=s.built.includes(u.id);plot(m,u,built);if(u.id==='library'){paving(m,u.x,u.z+u.d/2+1.08,2.25,2.25)}if(!built){world.nodes.push(N(u.id,u.x,u.z+u.d/2+.65,u.name,'🔒','build',{cost:u.cost,height:.65,labelX:u.x,labelZ:u.z}))}else if(u.id==='garden'){world.blocks.push(R(u.x,u.z,2.98,u.d-.45));world.nodes.push(N(u.id,u.x,u.z+u.d/2+.4,'Colher horta','🌱','collect',{item:'food',height:1.05,labelX:u.x,labelZ:u.z}))}
  else if(u.id==='court'){world.nodes.push(N(u.id,u.x,u.z,'Atividade esportiva','🏀','lesson',{height:.4,bonus:10}))}
- else{world.blocks.push(R(u.x,u.z,u.w-.06,u.d-.06));world.nodes.push(N(u.id,u.x,u.z+u.d/2+1.03,u.name,u.icon,'enter',{area:u.id,height:2.65,labelX:u.x,labelZ:u.z}))}}
+ else{world.blocks.push(R(u.x,u.z,u.w-.06,u.d-.06));const lab=u.id==='lab';if(lab)paving(m,5.3,17.4,3.55,1.15);world.nodes.push(N(u.id,lab?6.6:u.x,lab?17.4:u.z+u.d/2+1.03,u.name,u.icon,'enter',{area:u.id,height:2.65,labelX:u.x,labelZ:u.z}))}}
  const trees=[[1.1,1.1,1.1],[18.8,1.25,1.12],[1.2,14.1,1.07],[19,10,1],[1.2,19,1.15],[18.7,19.0,1.12],[7.1,19.0,.82],[12.8,19.1,.78]];for(let [x,z,k] of trees){tree(m,x,z,k);world.blocks.push(R(x,z,.5*k,.5*k))}
  // Library forecourt: open sightline and a continuous route from the door to the avenue.
  // Move seating and planting to the edge instead of stacking tall props on the crossing.
@@ -288,7 +287,8 @@ export function makeWorld(s,area='campus'){
  raisedBed(m,world,18.45,7.2,1.3,.75,2);
 
  // A continuous campus with a service district and a southern recreation area.
- paving(m,27.5,10,17,3.2);paving(m,27.5,20.5,3.4,21);paving(m,18,24,35.2,3.5);paving(m,10,25.8,4.1,12);paving(m,4.2,22.05,1.75,2.55);if(s.built.includes('canteen'))coveredWalk(m,world,4.2,22.05);
+ paving(m,27.5,10,17,3.2);paving(m,27.5,20.5,3.4,21);paving(m,18,24,35.2,3.5);paving(m,10,25.8,4.1,12);// Open forecourt: no oversized opaque roof or columns over the interaction point.
+ paving(m,4.2,22.05,s.built.includes('canteen')?2.45:1.75,2.55);
  building(m,25,4.2,6,4.2,2.5,'#e0b77f');world.blocks.push(R(25,4.2,6.2,4.3));world.nodes.push(N('admin',25,7.1,'Secretaria','📋','enter',{area:'admin',height:2.45,labelX:25,labelZ:5.2,minLevel:4}));
  building(m,32,5,5.1,4,2.3,'#78acaf');world.blocks.push(R(32,5,5.3,4.2));world.nodes.push(N('workshop',32,7.65,'Oficina de manutenção','🔧','lesson',{height:2.35,labelX:32,labelZ:5.8,bonus:18,minLevel:6}));
  for(let i=0;i<4;i++){m.box(22.6+i*.38,.2,13.9,1.0,.24,.34,'#b48150');m.box(22.6+i*.38,.46,14.1,1.0,.19,.34,'#dbb37e')}

@@ -195,3 +195,6 @@ A exportação pública contém os atlas WebP usados pelo jogo; os três PNGs an
 - Diagnóstico local de FPS e intervalos de quadro, separado por movimentação e repouso.
 - Cache de marcadores e correção da alternância de posicionamento do rótulo da Kátia.
 - Testes de regressão do agendamento e diagnóstico. O desempenho e a autonomia reais dependem do dispositivo.
+
+## v8.5.2 — Visibilidade e entradas
+- Acesso aberto ao refeitório, corredor lateral do laboratório e visualização de Kátia quando encoberta. Testes de visibilidade de todas as entradas construídas dos dois campi.

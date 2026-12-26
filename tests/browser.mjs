@@ -18,6 +18,21 @@ try{
  await page.addInitScript((state)=>{if(!localStorage.getItem('katia-school-v3'))localStorage.setItem('katia-school-v3',JSON.stringify(state))},{...DEFAULT(),cash:321,food:2,graphics:'cpu',location:{campus:'municipal',area:'classroom',x:5,z:6}});
  await page.goto(url,{waitUntil:'domcontentloaded'});await page.waitForSelector('#loading',{state:'hidden',timeout:60000});
  assert.match(await page.locator('#world-title').innerText(),/SALA DE AULA/i);
+ // Exercise the actual WebGL depth pass even though gameplay starts in CPU mode.
+ const visibility=await page.evaluate(async()=>{
+  const script=document.querySelector('script[src*="main3.mjs"]');
+  const {Renderer,spriteProjection}=await import(new URL('engine.mjs',script.src).href);
+  const c=document.createElement('canvas');c.style.cssText='position:fixed;width:128px;height:128px;left:0;top:0';document.body.append(c);
+  const r=new Renderer(c);r.target=[0,.6,0];r.half=4;r.basis();
+  const source=document.createElement('canvas');source.width=source.height=2;const g=source.getContext('2d');g.fillStyle='#ff0000';g.fillRect(0,0,2,2);
+  const image=new Image();image.src=source.toDataURL();await image.decode();
+  const sprite={x:0,z:0,height:2.48,image,cols:1,rows:1,col:0,row:0},gl=r.gl,rect=spriteProjection(r,sprite);
+  const x=Math.floor((rect.left+rect.right)/2*c.width/r.width),y=c.height-1-Math.floor((rect.top+rect.bottom)/2*c.height/r.height);
+  function draw(depth,reveal){gl.clearColor(0,0,0,1);gl.clearDepth(depth);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);r.drawSprite({...sprite,revealOccluded:reveal});const pixel=new Uint8Array(4);gl.readPixels(x,y,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);return pixel[0]}
+  const result=[draw(0,false),draw(0,true),draw(1,true),gl.getParameter(gl.DEPTH_FUNC)===gl.LEQUAL];c.remove();return result;
+ });assert.equal(visibility[0],0);assert(visibility[1]>=180&&visibility[1]<=188);assert.equal(visibility[2],255);assert.equal(visibility[3],true);
+ console.log('PASS: WebGL hidden avatar visibility, ordinary occlusion, full visible opacity, restored depth state.');
+
  const control=page.locator('#light-mode');
  assert.equal(await control.getAttribute('data-quality'),'auto');assert.equal(await control.getAttribute('aria-pressed'),'false');
  const startUrl=page.url(),documentId=await page.evaluate(()=>performance.timeOrigin);
