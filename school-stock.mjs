@@ -6,7 +6,7 @@ export const SUPPLIES=Object.freeze({
  paper:{name:'Material pedagógico',icon:'📄',capacity:50,initial:12,daily:6,pack:5,price:15}
 });
 export const PROJECTS=Object.freeze([
- {id:'meals',name:'Merenda para todos',icon:'🍲',goal:8,reward:75,description:'Sirva 8 refeições aos alunos e à comunidade.'},
+ {id:'meals',name:'Cozinha em atividade',icon:'🍲',goal:8,reward:75,description:'Prepare 8 refeições na cozinha, com Kátia ou a merendeira.'},
  {id:'lessons',name:'Aprender brincando',icon:'📖',goal:8,reward:90,description:'Realize 8 aulas ou atividades pedagógicas.'},
  {id:'books',name:'Leitura que transforma',icon:'📚',goal:5,reward:65,description:'Organize 5 livros na biblioteca.'},
  {id:'care',name:'Escola acolhedora',icon:'🌱',goal:6,reward:60,description:'Realize 6 tarefas de cuidado, limpeza ou manutenção.'}
@@ -74,7 +74,7 @@ export function staffBlockReason(s,id){
 export function produceStaffOutput(s,id){
  if(staffBlockReason(s,id))return false;
  const v=schoolStock(s).items;
- if(id==='kitchen'){const count=Math.min(2,Math.floor(v.food/2),SUPPLIES.meal.capacity-v.meal);v.food-=count*2;v.meal+=count}
+ if(id==='kitchen'){const count=Math.min(2,Math.floor(v.food/2),SUPPLIES.meal.capacity-v.meal);v.food-=count*2;v.meal+=count;recordSchoolActivity(s,'meals',count)}
  if(id==='intern'){if(s.built.includes('library')){v.book--;s.organized++;recordSchoolActivity(s,'books')}else{v.paper--;recordSchoolActivity(s,'lessons')}}
  if(id==='teaching'){v.paper--;s.lessons++;recordSchoolActivity(s,'lessons')}
  if(id==='coordinator'){s.lessons++;recordSchoolActivity(s,'lessons')}
@@ -84,6 +84,6 @@ export function produceStaffOutput(s,id){
 export function serveSchoolMeal(s,person,stats,student){
  const v=schoolStock(s).items;if(v.meal<1||person.hunger<15)return false;
  v.meal--;person.hunger=Math.max(0,person.hunger-65);stats.energy=Math.min(100,stats.energy+25);
- if(student){s.served++;s.cash+=12;s.xp+=2;recordSchoolActivity(s,'meals')}
+ if(student){s.served++;s.cash+=12;s.xp+=2}
  return true;
 }
