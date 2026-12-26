@@ -48,15 +48,15 @@ export function localLight(x,y,z,lights=[]){let sum=0,emit=0;for(let l of lights
 export function nightTint(r,g,b,night,light=0,emit=0){return [clamp(r*(1-night*.60)+night*(r*light*.84+emit*.45),0,1),clamp(g*(1-night*.43)+night*(g*light*.72+emit*.34),0,1),clamp(b*(1-night*.22)+night*(b*light*.45+emit*.14),0,1)]}
 export function uniformTint(r,g,b,outfit){if(!outfit)return [r,g,b];let mask=clamp((Math.min(g,b)-r-.025)*7,0,1)*clamp((g-.18)*7,0,1);if(!mask)return [r,g,b];let v=Math.max(g,b)*1.16,c=outfit;return [lerp(r,v*c[0],mask),lerp(g,v*c[1],mask),lerp(b,v*c[2],mask)]}
 export const OCCLUDED_ALPHA=.72;
-const SPRITE_VS=`attribute vec3 aClip;attribute vec2 aUV;varying vec2 vUV;void main(){gl_Position=vec4(aClip,1.0);vUV=aUV;}`;
+const SPRITE_VS=`precision mediump float;attribute highp vec3 aClip;attribute vec2 aUV;varying vec2 vUV;void main(){gl_Position=vec4(aClip,1.0);vUV=aUV;}`;
 const SPRITE_FS=`precision mediump float;uniform sampler2D uAtlas;uniform float uNight;uniform float uLocalLight;uniform vec3 uOutfit;uniform float uUseOutfit;uniform float uOpacity;varying vec2 vUV;void main(){vec4 c=texture2D(uAtlas,vUV);if(c.a<0.035)discard;float mask=clamp((min(c.g,c.b)-c.r-.025)*7.,0.,1.)*clamp((c.g-.18)*7.,0.,1.)*uUseOutfit;c.rgb=mix(c.rgb,max(c.g,c.b)*1.16*uOutfit,mask);c.rgb=c.rgb*(vec3(1.)-uNight*vec3(.60,.43,.22))+uNight*c.rgb*uLocalLight*vec3(.84,.72,.45);gl_FragColor=vec4(c.rgb,c.a*uOpacity);}`;
-const VS=`attribute vec3 aPosition;attribute vec3 aNormal;attribute vec3 aColor;
-uniform vec3 uTarget,uRight,uUp,uView;uniform vec2 uHalf;uniform float uNight;
+const VS=`precision mediump float;attribute highp vec3 aPosition;attribute vec3 aNormal;attribute vec3 aColor;
+uniform highp vec3 uTarget,uRight,uUp;uniform vec3 uView;uniform highp vec2 uHalf;
 varying vec3 vColor;varying vec3 vNormal;varying vec3 vWorld;
-void main(){vec3 p=aPosition-uTarget;gl_Position=vec4(dot(p,uRight)/uHalf.x,dot(p,uUp)/uHalf.y,-dot(p,uView)/65.0,1.0);vColor=aColor;vNormal=aNormal;vWorld=aPosition;}`;
+void main(){highp vec3 p=aPosition-uTarget;gl_Position=vec4(dot(p,uRight)/uHalf.x,dot(p,uUp)/uHalf.y,-dot(p,uView)/65.0,1.0);vColor=aColor;vNormal=aNormal;vWorld=aPosition;}`;
 const FS=`precision mediump float;varying vec3 vColor;varying vec3 vNormal;varying vec3 vWorld;uniform float uNight;uniform vec3 uView;uniform vec4 uLights[12];
 void main(){vec3 n=normalize(vNormal);vec3 light=normalize(vec3(-0.6,1.,0.75));float d=max(dot(n,light),0.0);float hemi=.58+.18*max(n.y,0.0);vec3 col=vColor*(hemi+.28*d)*vec3(1.08,1.04,.92);float shine=pow(max(dot(reflect(-light,n),uView),0.0),20.0)*.11;col+=shine;float power=0.;float emit=0.;if(uNight>.001){for(int i=0;i<12;i++){vec4 l=uLights[i];float dist=length(vWorld-l.xyz);float u=max(0.,1.-dist/max(l.w,.001));power+=u*u*2.4;emit=max(emit,max(0.,1.-dist/.35)*step(.01,l.w));}}power=min(power,1.3);col=col*(vec3(1.)-uNight*vec3(.60,.43,.22))+uNight*(col*power*vec3(.84,.72,.45)+emit*vec3(.45,.34,.14));gl_FragColor=vec4(clamp(col,0.,1.),1.0);}`;
-function compile(gl,type,src){let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s}
+function compile(gl,type,src){let s=gl.createShader(type);const high=gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER,gl.HIGH_FLOAT)?.precision>0;gl.shaderSource(s,high?src.replace('precision mediump float;','precision highp float;'):src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s}
 // Transparent billboards are composited from farthest to nearest.
 export function spriteDrawOrder(renderer,sprites){return (Array.isArray(sprites)?sprites:[sprites]).filter(Boolean).sort((a,b)=>renderer.project(a.x,0,a.z).depth-renderer.project(b.x,0,b.z).depth)}
 export class Renderer{
