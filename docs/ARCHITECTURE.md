@@ -83,3 +83,6 @@ O contêiner `hud-top` usa uma grade de fluxo para manter o cabeçalho e a linha
 ### Jornada, evolução e ciclo de trabalho (8.5.0)
 
 `journey.mjs` resolve cada etapa contra os nós do cenário atual, mantendo o controlador responsável por movimento, entrada, cancelamento e interação. `career.mjs` avalia objetivos cumulativos e reivindicações idempotentes. `work-cycle.mjs` usa intervalos do relógio escolar compartilhados pelas simulações visível e remota; os registros por funcionário persistem no save, sem reset após troca de sala. Estoque continua transacional, com as mesmas funções de transferência para uma unidade ou lotes. A classe opcional `compact-hud` reduz dimensões no modo retrato sem alterar a grade e as áreas seguras.
+
+### Ciclo de renderização (8.5.1)
+`GameLoop` centraliza RAF (jogo), timeout (menu, 250 ms) e suspensão (página oculta). A simulação usa o passo fixo existente. `FrameStats` limita as amostras a 60 segundos e 7200 quadros; separa caminhada/câmera em movimento de repouso, exclui transições e pausas. P95 mede o intervalo entre quadros apresentados pelo loop, não o tempo da GPU. A geometria dos marcadores é cacheada pela revisão de cena e seleção. A nitidez e os sprites existentes são preservados.

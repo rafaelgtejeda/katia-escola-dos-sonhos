@@ -46,6 +46,16 @@ try{
  await page.locator('[data-act="compactHUD"]').click();assert(!(await page.locator('#game').evaluate(el=>el.classList.contains('compact-hud'))));
  await page.locator('[data-act="resumeAudio"]').click();
  await page.waitForFunction(()=>document.querySelector('#audio-status')?.textContent.includes('Áudio do jogo ativo'),null,{timeout:30000});
+ await page.locator('[data-act="resetPerf"]').click();
+ assert.match(await page.locator('#panel-body').innerText(),/Amostra insuficiente/);
+ const frozenClock=await page.locator('#clock').innerText();
+ await page.waitForTimeout(1200);assert.equal(await page.locator('#clock').innerText(),frozenClock);
+ await page.locator('#close').click();
+ await page.waitForTimeout(3600);
+ assert.notEqual(await page.locator('#clock').innerText(),frozenClock);
+ await page.locator('#settings').click();
+ const diagnostic=await page.locator('[data-act="resetPerf"]').locator('..').innerText();
+ assert.match(diagnostic,/Parada: [\d.]+ FPS/);
  await page.locator('#close').click();
  // The quality control remains accessible and touchable on a narrow mobile viewport.
  const box=await control.boundingBox();assert(box.width>=40&&box.height>=40);

@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {GameLoop,FrameStats} from '../web/performance.mjs';
+let id=0,now=0,calls=0;const raf=new Map(),timers=new Map();
+const host={performance:{now:()=>now},requestAnimationFrame:f=>(raf.set(++id,f),id),cancelAnimationFrame:k=>raf.delete(k),setTimeout:(f,ms)=>{assert.equal(ms,250);timers.set(++id,f);return id},clearTimeout:k=>timers.delete(k)};
+const loop=new GameLoop(()=>calls++,host);
+const run=(map,t)=>{now=t;let [key,fn]=map.entries().next().value;map.delete(key);fn(t)};
+loop.setMode('play');loop.setMode('play');assert.equal(raf.size,1);run(raf,16);assert.equal(calls,1);assert.equal(raf.size,1);
+loop.setMode('menu');assert.equal(raf.size,0);assert.equal(timers.size,1);run(timers,266);assert.equal(calls,2);assert.equal(timers.size,1);
+loop.setMode('off');assert.equal(timers.size,0);assert.equal(raf.size,0);loop.setMode('play');assert.equal(raf.size,1);loop.stop();assert.equal(raf.size,0);
+const stats=new FrameStats();for(let i=0;i<=90;i++)stats.record(i*1000/30,10,false);
+assert(Math.abs(stats.report(false).fps-30)<.01);assert.equal(stats.report(false).stutters,0);
+stats.interrupt();for(let i=0;i<=60;i++)stats.record(5000+i*50,20,true);
+assert.equal(stats.report(true).fps,20);assert.equal(stats.report(true).p95,50);assert.equal(stats.report(false).frames,90);
+stats.interrupt();stats.record(15000,2,true);stats.record(15100,4,true);assert.equal(stats.report(true).stutters,1);
+stats.reset();assert.equal(stats.report(true),null);
+console.log('PASS: foreground/menu/background scheduler, no duplicate callbacks, moving/idle FPS, P95 and interrupted samples.');

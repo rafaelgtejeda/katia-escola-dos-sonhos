@@ -2,7 +2,7 @@
 
 **Um jogo 3D original de gerenciamento escolar e evolução de uma comunidade, ambientado na cidade fictícia de DobraCity.**
 
-**Versão 8.5.0 — Escola viva** · Português brasileiro · JavaScript ES Modules · WebGL · PWA · Node.js para desenvolvimento
+**Versão 8.5.1 — Escola viva: fluidez e eficiência** · Português brasileiro · JavaScript ES Modules · WebGL · PWA · Node.js para desenvolvimento
 
 ## Sobre o jogo
 
@@ -76,7 +76,7 @@ A edição web estática usa os arquivos gerados por `npm run build:pages`. A br
 
 Jogue online: https://rafaelgtejeda.github.io/katia-escola-dos-sonhos/
 
-Acesso direto à versão 8.5.0: https://rafaelgtejeda.github.io/katia-escola-dos-sonhos/v8.5.0.html
+Acesso direto à versão 8.5.1: https://rafaelgtejeda.github.io/katia-escola-dos-sonhos/v8.5.1.html
 
 GitHub Pages não executa o Worker nem a API de nuvem. A edição estática mantém o progresso no navegador e permite exportar/importar JSON. Para transferir o progresso de outro domínio, exporte o backup na origem e importe no destino. Não há sincronização automática.
 
@@ -187,3 +187,9 @@ O campus municipal tem um acesso mais amplo à biblioteca, sem pérgola ou mobil
 - Encontro com Rafael com etapas de texto durante a animação, mantendo duração e bônus existentes.
 - Regressão de jornadas entre salas, 30 dias de economia/folha, conservação de objetos, persistência e recompensas.
 - Mapa destaca o próximo destino da missão e traça o segmento navegável no ambiente atual.
+
+
+### Fluidez e eficiência (8.5.1)
+- Configurações → Diagnóstico de fluidez: caminhe por pelo menos dez segundos, fique parada por dez segundos e reabra as configurações. Mostra FPS observado, P95 dos intervalos, quadros acima de 50 ms e duração de cada amostra. Zerar inicia uma nova medição. Não mede diretamente potência ou bateria.
+- Menus têm processamento periódico a cada 250 ms; em segundo plano o loop é suspenso e retomado sem acumular passos de simulação. A horta mantém sua regra de tempo real.
+- Marcadores reaproveitam geometria enquanto a cena e a seleção não mudam; rótulo da personagem conserva a posição validada entre atualizações.
