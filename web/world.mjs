@@ -272,10 +272,10 @@ export function makeWorld(s,area='campus'){
  m.ellipse(10,.110,9.1,1.42,1.27,'#ead9b9',32);(m.mapSurfaces??=[]).push({x:10,z:9.1,w:3.36,d:3,y:.11,type:'plaza'});
  flag(m,14.2,5.4);world.blocks.push(R(14.2,5.4,.48,.48));fountain(m,10,9.1);world.blocks.push(R(10,9.1,1.85,1.85));bench(m,14.6,11.85);world.blocks.push(R(14.6,11.85,1.5,.55));cooperative(m,12.8,7.0);world.blocks.push(R(12.8,7,1.85,1.5));world.nodes.push(N('recycle',12.8,8.37,'Cooperativa','♻️','recycle',{labelX:12.8,labelZ:7.2,height:1.9}));
  papers(m,8.0,14.5);plastics(m,13.1,10.6);if(ingredientSource(s)==='supplies')for(let i=0;i<3;i++)crate(m,8.1+i*.52,6.7,.24,'#c9ab72');world.nodes.push(N('paper',8.0,15.42,'Papel','📦','collect',{item:'paper',height:1.25,labelZ:14.5}),N('plastic',13.1,11.48,'Plástico','♻️','collect',{item:'plastic',height:1.25,labelZ:10.6}));if(ingredientSource(s)==='supplies')world.nodes.push(N('supplies',8.6,7.48,'Receber ingredientes','🥕','collect',{item:'food',height:1.1,labelZ:6.7}));
- for(let u of UPGRADES){let built=s.built.includes(u.id);plot(m,u,built);if(u.id==='library'){paving(m,u.x,u.z+u.d/2+1.08,2.25,2.25)}if(!built){world.nodes.push(N(u.id,u.x,u.z+u.d/2+.65,u.name,'🔒','build',{cost:u.cost,height:.65,labelX:u.x,labelZ:u.z}))}else if(u.id==='garden'){world.blocks.push(R(u.x,u.z,2.98,u.d-.45));world.nodes.push(N(u.id,u.x,u.z+u.d/2+.4,'Colher horta','🌱','collect',{item:'food',height:1.05,labelX:u.x,labelZ:u.z}))}
+ for(let u of UPGRADES){let built=s.built.includes(u.id);plot(m,u,built);if(u.id==='library'){paving(m,u.x,u.z+u.d/2+1.08,2.25,2.25)}if(u.id==='lab'){paving(m,u.x,21.75,4.0,3.4,'plaza');paving(m,25.15,22.0,3.9,1.8);paving(m,u.x,23.1,2.75,1.6)}if(!built){world.nodes.push(N(u.id,u.x,u.z+u.d/2+.65,u.name,'🔒','build',{cost:u.cost,height:.65,labelX:u.x,labelZ:u.z}))}else if(u.id==='garden'){world.blocks.push(R(u.x,u.z,2.98,u.d-.45));world.nodes.push(N(u.id,u.x,u.z+u.d/2+.4,'Colher horta','🌱','collect',{item:'food',height:1.05,labelX:u.x,labelZ:u.z}))}
  else if(u.id==='court'){world.nodes.push(N(u.id,u.x,u.z,'Atividade esportiva','🏀','lesson',{height:.4,bonus:10}))}
- else{world.blocks.push(R(u.x,u.z,u.w-.06,u.d-.06));const lab=u.id==='lab';if(lab)paving(m,5.3,17.4,3.55,1.15);world.nodes.push(N(u.id,lab?6.6:u.x,lab?17.4:u.z+u.d/2+1.03,u.name,u.icon,'enter',{area:u.id,height:2.65,labelX:u.x,labelZ:u.z}))}}
- const trees=[[1.1,1.1,1.1],[18.8,1.25,1.12],[1.2,14.1,1.07],[19,10,1],[1.2,19,1.15],[18.7,19.0,1.12],[7.1,19.0,.82],[12.8,19.1,.78]];for(let [x,z,k] of trees){tree(m,x,z,k);world.blocks.push(R(x,z,.5*k,.5*k))}
+ else{world.blocks.push(R(u.x,u.z,u.w-.06,u.d-.06));world.nodes.push(N(u.id,u.x,u.id==='lab'?23.1:u.z+u.d/2+1.03,u.name,u.icon,'enter',{area:u.id,height:2.65,labelX:u.x,labelZ:u.z}))}}
+ const trees=[[1.1,1.1,1.1],[18.8,1.25,1.12],[1.2,14.1,1.07],[19,10,1],[1.2,19,1.15],[18.7,19.0,1.12],[1.3,10.5,.82],[12.8,19.1,.78]];for(let [x,z,k] of trees){tree(m,x,z,k);world.blocks.push(R(x,z,.5*k,.5*k))}
  // Library forecourt: open sightline and a continuous route from the door to the avenue.
  // Move seating and planting to the edge instead of stacking tall props on the crossing.
  raisedBed(m,world,1.45,7.9,1.35,.65,1);
@@ -298,12 +298,12 @@ export function makeWorld(s,area='campus'){
  paving(m,18,27.7,8,5.2,'plaza');pergola(m,world,21,27.4,2.7,2.15);fountain(m,18,27.8);world.blocks.push(R(18,27.8,1.85,1.85));world.romanceBench=LOVE_BENCH;bench(m,LOVE_BENCH.x,LOVE_BENCH.z,LOVE_BENCH.width);bench(m,21,27.5);world.blocks.push(R(LOVE_BENCH.x,LOVE_BENCH.z,LOVE_BENCH.width,.55),R(21,27.5,1.5,.55));world.nodes.push(N('rafael',15.2,28.55,'Rafael','❤️','romance',{height:1.95,labelX:LOVE_BENCH.rafael.x,labelZ:LOVE_BENCH.rafael.z}),N('rest',18,25.9,'Praça de convivência','🌳','lesson',{height:.5,bonus:8,minLevel:3}));
  playground(m,world,32.5,27.9);paving(m,32.5,25.8,1.3,.66);world.nodes.push(N('sports',32.5,25.65,'Parquinho infantil','🛝','lesson',{height:.6,bonus:14,minLevel:5}));
  building(m,5,27,5.8,3.8,2.3,'#d499a7');world.blocks.push(R(5,27,5.9,3.9));world.nodes.push(N('community',5,29.5,'Centro de atividades','🎨','lesson',{height:2.3,labelX:5,labelZ:28,bonus:22,minLevel:8}));
- for(let [x,z] of [[21,1.5],[34.7,1.5],[34.5,17],[21.6,19],[2,22],[2,30.3],[10,30.5],[13,21.1],[23.5,29.9],[34.2,30.5]]){tree(m,x,z,.85);world.blocks.push(R(x,z,.6,.6))}
+ for(let [x,z] of [[21,1.5],[34.7,1.5],[34.5,17],[20.8,12.2],[2,22],[2,30.3],[10,30.5],[13,21.1],[23.5,29.9],[34.2,30.5]]){tree(m,x,z,.85);world.blocks.push(R(x,z,.6,.6))}
  for(let i=0;i<5;i++){flowers(m,14+i*.7,22,i);flowers(m,29+i*.7,18.5,i+1)}
  raisedBed(m,world,16.7,30.75,3.6,.75,1);raisedBed(m,world,19.1,21.8,2.1,.55,0);
  pathLamp(m,world,14.1,25.8);pathLamp(m,world,22.15,25.8);pathLamp(m,world,25.3,11.9);pathLamp(m,world,29.5,21.5);pathLamp(m,world,30.0,25.8);pathLamp(m,world,6.55,21.6);world.lights.push({x:10.6,y:1.8,z:4.45,r:5.8},{x:25,y:1.9,z:6.45,r:5.4},{x:32,y:1.8,z:7.2,r:5.2});
  noticeboard(m,world,23.1,7.6);
- bench(m,25,18);world.blocks.push(R(25,18,1.5,.55));flag(m,24,8.3);
+ bench(m,23.3,12.1);world.blocks.push(R(23.3,12.1,1.5,.55));flag(m,24,8.3);
  if(roomRank(s,'campus')>0){raisedBed(m,world,29.8,1.55,2.1,.7,2);pathLamp(m,world,20.1,25.9)}
  if(ingredientSource(s)==='supplies')world.blocks.push(R(8.62,6.7,1.52,.52));world.blocks.push(R(8,14.5,.95,.75),R(13.1,10.6,1.10,.8),R(23.2,14.0,2.1,.5),R(31.9,13.9,1.72,.68));return finalizeWorld(world)
 }

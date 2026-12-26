@@ -199,3 +199,8 @@ A exportação pública contém os atlas WebP usados pelo jogo; os três PNGs an
 ## v8.5.2 — Visibilidade e entradas
 - Acesso aberto ao refeitório, corredor lateral do laboratório e visualização de Kátia quando encoberta. Testes de visibilidade de todas as entradas construídas dos dois campi.
 - Corrigida a precisão incompatível entre etapas dos shaders GLSL, que podia impedir a inicialização WebGL.
+
+## v8.5.3 — Pátio reorganizado
+- Mudança física do laboratório para um terreno independente, afastado do refeitório. Praça conectada às avenidas e paisagismo fora da passagem.
+- Removida a transparência sobre obstáculos; mantida a correção de inicialização WebGL.
+- Verificação de 45 pontos do corpo em oito rotações e do acesso direto à praça.

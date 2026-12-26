@@ -89,3 +89,6 @@ O contêiner `hud-top` usa uma grade de fluxo para manter o cabeçalho e a linha
 
 ### Visibilidade da personagem (8.5.2)
 O acesso do refeitório deixa de ter cobertura duplicada. O laboratório possui ponto de interação lateral. O sprite em pé pode habilitar `revealOccluded`: WebGL usa uma passagem GREATER com alfa reduzido e restaura LEQUAL; CPU aplica o mesmo alfa apenas onde o Z-buffer oculta o sprite. Sem alterações na colisão do personagem ou nos sprites sentados.
+
+### Implantação e oclusão natural (8.5.3)
+O terreno existente é mantido. O laboratório usa o lote leste (23.3, 18.3), com entrada na praça (23.3, 23.1). A geometria, os obstáculos, o mapa e as rotas derivam dos novos pontos e as construções permanecem persistidas por ID. Removida a sobreposição semitransparente; CPU e WebGL aplicam o teste de profundidade normal.

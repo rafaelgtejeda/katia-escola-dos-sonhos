@@ -28,10 +28,10 @@ try{
   const image=new Image();image.src=source.toDataURL();await image.decode();
   const sprite={x:0,z:0,height:2.48,image,cols:1,rows:1,col:0,row:0},gl=r.gl,rect=spriteProjection(r,sprite);
   const x=Math.floor((rect.left+rect.right)/2*c.width/r.width),y=c.height-1-Math.floor((rect.top+rect.bottom)/2*c.height/r.height);
-  function draw(depth,reveal){gl.clearColor(0,0,0,1);gl.clearDepth(depth);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);r.drawSprite({...sprite,revealOccluded:reveal});const pixel=new Uint8Array(4);gl.readPixels(x,y,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);return pixel[0]}
-  const result=[draw(0,false),draw(0,true),draw(1,true),gl.getParameter(gl.DEPTH_FUNC)===gl.LEQUAL];c.remove();return result;
- });assert.equal(visibility[0],0);assert(visibility[1]>=180&&visibility[1]<=188);assert.equal(visibility[2],255);assert.equal(visibility[3],true);
- console.log('PASS: WebGL hidden avatar visibility, ordinary occlusion, full visible opacity, restored depth state.');
+  function draw(depth){gl.clearColor(0,0,0,1);gl.clearDepth(depth);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);r.drawSprite(sprite);const pixel=new Uint8Array(4);gl.readPixels(x,y,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);return pixel[0]}
+  const result=[draw(0),draw(0),draw(1),gl.getParameter(gl.DEPTH_FUNC)===gl.LEQUAL];c.remove();return result;
+ });assert.equal(visibility[0],0);assert.equal(visibility[1],0);assert.equal(visibility[2],255);assert.equal(visibility[3],true);
+ console.log('PASS: WebGL natural occlusion, full visible opacity, depth state.');
 
  const control=page.locator('#light-mode');
  assert.equal(await control.getAttribute('data-quality'),'auto');assert.equal(await control.getAttribute('aria-pressed'),'false');

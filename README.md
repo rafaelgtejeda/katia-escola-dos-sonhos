@@ -2,7 +2,7 @@
 
 **Um jogo 3D original de gerenciamento escolar e evolução de uma comunidade, ambientado na cidade fictícia de DobraCity.**
 
-**Versão 8.5.2 — Escola viva: visibilidade e entradas** · Português brasileiro · JavaScript ES Modules · WebGL · PWA · Node.js para desenvolvimento
+**Versão 8.5.3 — Escola viva: pátio reorganizado** · Português brasileiro · JavaScript ES Modules · WebGL · PWA · Node.js para desenvolvimento
 
 ## Sobre o jogo
 
@@ -76,7 +76,7 @@ A edição web estática usa os arquivos gerados por `npm run build:pages`. A br
 
 Jogue online: https://rafaelgtejeda.github.io/katia-escola-dos-sonhos/
 
-Acesso direto à versão 8.5.2: https://rafaelgtejeda.github.io/katia-escola-dos-sonhos/v8.5.2.html
+Acesso direto à versão 8.5.3: https://rafaelgtejeda.github.io/katia-escola-dos-sonhos/v8.5.3.html
 
 GitHub Pages não executa o Worker nem a API de nuvem. A edição estática mantém o progresso no navegador e permite exportar/importar JSON. Para transferir o progresso de outro domínio, exporte o backup na origem e importe no destino. Não há sincronização automática.
 
@@ -196,3 +196,6 @@ O campus municipal tem um acesso mais amplo à biblioteca, sem pérgola ou mobil
 
 ### Visibilidade e entradas (8.5.2)
 - Refeitório com acesso aberto e piso mais largo; entrada do laboratório deslocada para a lateral do corredor. Kátia permanece identificável atrás de elementos opacos: apenas os pixels ocultos são semitransparentes. O banco e os personagens sentados mantêm a oclusão original.
+
+### Pátio reorganizado (8.5.3)
+- Laboratório transferido para o setor leste de DobraCity, com praça de entrada independente e ligação às duas avenidas. Árvores e banco que interferiam no acesso foram reposicionados. Refeitório permanece no setor oeste. Retirada a transparência da versão 8.5.2; a profundidade natural do cenário é preservada.

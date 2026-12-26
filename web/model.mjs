@@ -3,7 +3,7 @@ export const UPGRADES=[
 {id:'library',name:'Biblioteca',icon:'📚',cost:85,desc:'Organize livros e receba verba por atendimentos.',x:3.55,z:4.65,w:3.5,d:3.35,color:'#e3aa68'},
 {id:'garden',name:'Horta escolar',icon:'🌱',cost:140,desc:'Cultive legumes e produza ingredientes.',x:15.9,z:4.7,w:3.6,d:3.5,color:'#9bc67c'},
 {id:'court',name:'Quadra esportiva',icon:'🏀',cost:220,desc:'Atividades esportivas e mais reputação.',x:15.5,z:15.7,w:5,d:4.2,color:'#74bbab'},
-{id:'lab',name:'Laboratório',icon:'💻',cost:320,desc:'Oficinas de tecnologia com os alunos.',x:4,z:15.2,w:4,d:3.5,color:'#90b8d0'},
+{id:'lab',name:'Laboratório',icon:'💻',cost:320,desc:'Oficinas de tecnologia com os alunos.',x:23.3,z:18.3,w:4,d:3.5,color:'#90b8d0'},
 {id:'canteen',name:'Refeitório',icon:'🍽️',cost:465,desc:'Transfira a distribuição da merenda para um espaço próprio e ganhe mais verba.',x:4.2,z:19.5,w:4,d:2.6,color:'#e4c086'}];
 export const ITEMS={paper:{name:'Papel',icon:'📦',price:5},plastic:{name:'Plástico',icon:'♻️',price:8},food:{name:'Ingredientes',icon:'🥕',price:0},meal:{name:'Refeições',icon:'🍲',price:12},book:{name:'Livros',icon:'📚',price:10},wood:{name:'Madeira reutilizável',icon:'🪵',price:14},metal:{name:'Metal reutilizável',icon:'🔩',price:20}};
 export const OUTFITS=['#4b9f9a','#b84951','#d8955a','#8b8ed9','#6fba79'];
