@@ -71,4 +71,22 @@ try{
  console.log('PASS: Chromium mobile, CPU quality modes without reload, touch sizing, position/cash persistence, offline reload, audio cache, school stock transfers and four projects.');
  if(process.env.KATIA_SCREENSHOT)await page.screenshot({path:process.env.KATIA_SCREENSHOT});
  await ctx.close();
+ // Full romance encounter on the municipal plaza, then a reload during the active boost.
+ const loveContext=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});
+ const lovePage=await loveContext.newPage(),loveErrors=[];
+ lovePage.on('pageerror',e=>loveErrors.push(e.message));
+ await lovePage.addInitScript(state=>{if(!localStorage.getItem('katia-school-v3'))localStorage.setItem('katia-school-v3',JSON.stringify(state))},{...DEFAULT(),graphics:'cpu',sound:false,location:{campus:'municipal',area:'campus',x:15.2,z:28.55}});
+ await lovePage.goto(url,{waitUntil:'domcontentloaded'});await lovePage.waitForSelector('#loading',{state:'hidden',timeout:60000});
+ assert.match(await lovePage.locator('#action-title').innerText(),/Sentar com Rafael/);
+ await lovePage.locator('#action').click();await lovePage.waitForFunction(()=>!document.querySelector('#love-hearts').hidden,null,{timeout:15000});
+ if(process.env.KATIA_ROMANCE_SCREENSHOT)await lovePage.screenshot({path:process.env.KATIA_ROMANCE_SCREENSHOT});
+ await lovePage.waitForSelector('#love-boost',{state:'visible',timeout:60000});
+ const deadlines=await lovePage.evaluate(()=>JSON.parse(localStorage.getItem('katia-school-v3')).love);
+ assert(deadlines.until>Date.now());assert.equal(deadlines.readyAt-deadlines.until,120000);
+ assert(await lovePage.locator('#action').isDisabled());
+ await lovePage.reload({waitUntil:'domcontentloaded'});await lovePage.waitForSelector('#loading',{state:'hidden',timeout:60000});
+ await lovePage.waitForSelector('#love-boost',{state:'visible',timeout:15000});
+ assert.deepEqual(await lovePage.evaluate(()=>JSON.parse(localStorage.getItem('katia-school-v3')).love),deadlines);
+ assert.deepEqual(loveErrors,[]);await loveContext.close();
+ console.log('PASS: seated encounter, animated hearts, temporary boost, locked cooldown, persisted deadlines and no browser errors.');
 }finally{await browser?.close();server.close()}

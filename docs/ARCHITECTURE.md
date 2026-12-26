@@ -57,3 +57,7 @@ O modelo valida os campos essenciais antes de migrar a cópia local. O repositó
 
 ### Interface responsiva e regiões protegidas (8.3.1)
 A grade do HUD separa controles da câmera, ação e navegação. `hud-layout.mjs` fornece cálculo geométrico testável para os rótulos. ResizeObserver atualiza o cache de retângulos quando os componentes mudam de tamanho, sem medições contínuas na renderização.
+
+### Força do Amor (8.3.2)
+
+O módulo puro `romance.mjs` define os prazos e as coordenadas do banco; o mundo fornece um ponto navegável e o controlador gerencia a cena temporária. Os renderizadores ordenam sprites por profundidade, mantendo o contrato de sprite único. O bônus utiliza prazos absolutos persistidos, sem mudar o relógio do jogo ou os rendimentos.

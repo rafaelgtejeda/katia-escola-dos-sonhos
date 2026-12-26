@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {LOVE,LOVE_BENCH,activateLove,loveStatus,seatedFrame,timeLabel} from '../web/romance.mjs';
+import {DEFAULT,saveGame,loadGame} from '../web/model.mjs';
+import {makeWorld} from '../web/world.mjs';
+import {spriteDrawOrder} from '../web/engine.mjs';
+const now=1000000,s=DEFAULT(),cash=s.cash;
+assert.equal(loveStatus(s,now).multiplier,1);
+assert(activateLove(s,now));
+assert.equal(s.cash,cash);
+assert.equal(loveStatus(s,now+59999).multiplier,1.5);
+assert.equal(loveStatus(s,now+60000).multiplier,1);
+assert(!activateLove(s,now+179999));
+const store={data:{},getItem(k){return this.data[k]},setItem(k,v){this.data[k]=v}};
+saveGame(s,store);
+assert.equal(loveStatus(loadGame(store,now+30000),now+30000).active,30000);
+assert(activateLove(s,now+180000));
+assert.equal(loveStatus({love:{until:'oops',readyAt:NaN}},now).multiplier,1);
+assert.equal(timeLabel(59001),'1:00');
+assert.deepEqual(seatedFrame(0),{row:0,col:0});assert.deepEqual(seatedFrame(.8),{row:0,col:1});assert.deepEqual(seatedFrame(-.8),{row:1,col:0});assert.deepEqual(seatedFrame(Math.PI),{row:1,col:1});
+let w=makeWorld(s);assert.equal(w.romanceBench,LOVE_BENCH);assert.equal(w.nodes.filter(n=>n.kind==='romance').length,1);
+assert(!makeWorld(s,'library').romanceBench);assert(!makeWorld({...s,campus:'jardim'}).romanceBench);
+assert.deepEqual(spriteDrawOrder({project:x=>({depth:x})},[{x:2},{x:1}]),[{x:1},{x:2}]);
+for(const asset of ['rafael-seated.webp','katia-seated.webp']){assert(readFileSync('web/assets/'+asset).length>1000);assert(readFileSync('web/sw.js','utf8').includes('/assets/'+asset))}
+console.log('PASS: romance duration, cooldown, persistence, camera angles, single bench, sprite layering and offline assets.');

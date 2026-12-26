@@ -1,3 +1,4 @@
+import {LOVE_BENCH} from './romance.mjs';
 import {finalizeWorld} from './navigation.mjs';
 import {decorFor,SLOTS} from './life.mjs';
 import {roomRank} from './school.mjs';
@@ -141,7 +142,7 @@ function dobradaSchool(m,world){
  // The old photo's large roadside tree is represented at the entrance, without blocking the paths.
  tree(m,5.9,7.3,1.29);world.blocks.push(R(5.9,7.3,.6,.6));
 }
-function bench(m,x,z){shadow(m,x,z,.8,.3);for(let a of [-.51,.51])m.box(x+a,.28,z,.10,.5,.35,'#49736c');m.box(x,.55,z,1.42,.15,.49,'#c28a54');m.box(x,.95,z-.22,1.42,.4,.12,'#d7a066')}
+function bench(m,x,z,width=1.42){shadow(m,x,z,width*.56,.3);for(let a of [-width*.36,width*.36])m.box(x+a,.28,z,.10,.5,.35,'#49736c');m.box(x,.55,z,width,.15,.49,'#c28a54');m.box(x,.95,z-.22,width,.4,.12,'#d7a066')}
 function bin(m,x,z,c){m.box(x,.31,z,.38,.58,.37,c);m.box(x,.64,z,.43,.10,.42,c);m.box(x,.65,z+.22,.22,.04,.02,'#2f5c56')}
 function crate(m,x,z,y=.24,c='#dabb82'){m.box(x,y,z,.49,.45,.48,c);m.box(x,y+.225,z,.52,.045,.50,'#e7cd8f');m.box(x,y,z+.244,.09,.45,.016,'#f2d9a2');m.box(x,y-.12,z+.25,.29,.038,.016,'#b18a57')}
 function papers(m,x,z){shadow(m,x,z,.7,.5);for(let [a,b,k] of [[-.28,-.12,0],[.28,.04,0],[-.1,.35,.46]])crate(m,x+a,z+b,.24+k);for(let i=0;i<4;i++)m.box(x-.1,.95+i*.026,z+.35,.38,.02,.31,'#fff1ce')}
@@ -294,7 +295,7 @@ export function makeWorld(s,area='campus'){
  world.nodes.push(N('woodstock',23.5,14.7,'Madeira reutilizável','🪵','collect',{item:'wood',height:1.1}));
  for(let i=0;i<5;i++){m.box(31.2+i*.36,.35,13.9,.27,.58,.62,'#91a4a3');m.box(31.2+i*.36,.65,13.9,.31,.1,.67,'#c5d2c5')}
  world.nodes.push(N('metalstock',32.1,14.7,'Metal reutilizável','🔩','collect',{item:'metal',height:1.1}));
- paving(m,18,27.7,8,5.2,'plaza');pergola(m,world,21,27.4,2.7,2.15);fountain(m,18,27.8);world.blocks.push(R(18,27.8,1.85,1.85));bench(m,15.2,27.5);bench(m,21,27.5);world.blocks.push(R(15.2,27.5,1.5,.55),R(21,27.5,1.5,.55));world.nodes.push(N('rest',18,25.9,'Praça de convivência','🌳','lesson',{height:.5,bonus:8,minLevel:3}));
+ paving(m,18,27.7,8,5.2,'plaza');pergola(m,world,21,27.4,2.7,2.15);fountain(m,18,27.8);world.blocks.push(R(18,27.8,1.85,1.85));world.romanceBench=LOVE_BENCH;bench(m,LOVE_BENCH.x,LOVE_BENCH.z,LOVE_BENCH.width);bench(m,21,27.5);world.blocks.push(R(LOVE_BENCH.x,LOVE_BENCH.z,LOVE_BENCH.width,.55),R(21,27.5,1.5,.55));world.nodes.push(N('rafael',15.2,28.55,'Rafael','❤️','romance',{height:1.95,labelX:LOVE_BENCH.rafael.x,labelZ:LOVE_BENCH.rafael.z}),N('rest',18,25.9,'Praça de convivência','🌳','lesson',{height:.5,bonus:8,minLevel:3}));
  playground(m,world,32.5,27.9);paving(m,32.5,25.8,1.3,.66);world.nodes.push(N('sports',32.5,25.65,'Parquinho infantil','🛝','lesson',{height:.6,bonus:14,minLevel:5}));
  building(m,5,27,5.8,3.8,2.3,'#d499a7');world.blocks.push(R(5,27,5.9,3.9));world.nodes.push(N('community',5,29.5,'Centro de atividades','🎨','lesson',{height:2.3,labelX:5,labelZ:28,bonus:22,minLevel:8}));
  for(let [x,z] of [[21,1.5],[34.7,1.5],[34.5,17],[21.6,19],[2,22],[2,30.3],[10,30.5],[13,21.1],[23.5,29.9],[34.2,30.5]]){tree(m,x,z,.85);world.blocks.push(R(x,z,.6,.6))}

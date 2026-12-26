@@ -135,3 +135,10 @@ A exportação pública contém os atlas WebP usados pelo jogo; os três PNGs an
 - Restaurados os seis ícones coloridos anteriores da navegação.
 - Grade de HUD sem sobreposição de câmera, ação e barra.
 - Posicionamento de rótulos evita controles e bordas, com validação geométrica e cinco resoluções de navegador.
+
+## v8.3.2 — Força do Amor
+
+- Rafael sentado na praça, com camiseta rosa e bermuda jeans.
+- Encontro de cinco segundos, corações e bônus temporário de velocidade sem multiplicar recompensas.
+- Prazos persistentes, sprites multidirecionais e cache offline.
+- Testes de duração, recarga, salvamento e navegação até a praça.
