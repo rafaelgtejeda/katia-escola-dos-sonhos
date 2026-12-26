@@ -33,12 +33,17 @@ try{
  await page.locator('[data-act="withdraw:food"]').click();
  snapshot=await page.evaluate(()=>JSON.parse(localStorage.getItem('katia-school-v3')));
  assert.equal(snapshot.food,2);assert.equal(snapshot.schoolStock.municipal.items.food,12);
+ await page.locator('[data-act="depositAll:food"]').click();snapshot=await page.evaluate(()=>JSON.parse(localStorage.getItem('katia-school-v3')));assert.equal(snapshot.food,0);assert.equal(snapshot.schoolStock.municipal.items.food,14);
+ await page.locator('[data-act="withdrawAll:food"]').click();snapshot=await page.evaluate(()=>JSON.parse(localStorage.getItem('katia-school-v3')));assert.equal(snapshot.food,5);assert.equal(snapshot.schoolStock.municipal.items.food,9);
+ await page.locator('[data-act="depositAll:food"]').click();await page.locator('[data-act="withdraw:food"]').click();await page.locator('[data-act="withdraw:food"]').click();
  await page.locator('[data-act="school"]').click();
  await page.locator('[data-act="projects"]').click();
  assert.match(await page.locator('#panel-body').innerText(),/Cozinha em atividade/);
  assert.equal(await page.locator('[data-act^="project:"]').count(),4);
  await page.locator('#close').click();
  await page.locator('#settings').click();
+ await page.locator('[data-act="compactHUD"]').click();assert(await page.locator('#game').evaluate(el=>el.classList.contains('compact-hud')));
+ await page.locator('[data-act="compactHUD"]').click();assert(!(await page.locator('#game').evaluate(el=>el.classList.contains('compact-hud'))));
  await page.locator('[data-act="resumeAudio"]').click();
  await page.waitForFunction(()=>document.querySelector('#audio-status')?.textContent.includes('Áudio do jogo ativo'),null,{timeout:30000});
  await page.locator('#close').click();
@@ -138,7 +143,14 @@ try{
  assert.match(await foodPage.locator('#panel-body').innerText(),/Colha na horta/);
  assert.match(await foodPage.locator('#panel-body').innerText(),/Distribua no refeitório/);
  assert.equal(await foodPage.locator('[data-act="gotoIngredients"]').count(),1);
+ await foodPage.locator('[data-act="gotoCanteen"]').click();
+ await foodPage.waitForFunction(()=>document.querySelector('#action-title').textContent.startsWith('Indo:'));
+ await foodPage.locator('#action').click();assert(!(await foodPage.locator('#action-title').innerText()).startsWith('Indo:'));
+ await foodPage.locator('[data-panel="tasks"]').click();await foodPage.locator('[data-act="gotoCanteen"]').click();
+ await foodPage.waitForFunction(()=>JSON.parse(localStorage.getItem('katia-school-v3')).served===1,null,{timeout:60000});
+ assert.match(await foodPage.locator('#world-title').innerText(),/REFEITÓRIO/i);
+ assert.equal(await foodPage.evaluate(()=>JSON.parse(localStorage.getItem('katia-school-v3')).meal),0);
  assert.deepEqual(foodErrors,[]);await foodContext.close();
+ console.log('PASS: cancellable guided route from kitchen through campus into canteen, automatic serving once.');
  console.log('PASS: mobile kitchen does not duplicate harvest or serving after construction, cooking works, and food guide points to the garden and canteen.');
 }finally{await browser?.close();server.close()}
-

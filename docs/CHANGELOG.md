@@ -178,3 +178,14 @@ A exportação pública contém os atlas WebP usados pelo jogo; os três PNGs an
 - Banco, decoração e árvore redistribuídos; papel deslocado ao sul da avenida.
 - Praça romântica, fontes, missões e salvamento preservados.
 - Teste de regressão do corredor livre e dos pontos de interação em todos os estados de construção.
+
+
+## v8.5.0 — Escola viva
+
+- Rotas de missão encadeadas, com cancelamento explícito e chegada à estação interna.
+- Nove objetivos permanentes após campanha, aproveitando progresso já acumulado.
+- Cadência de trabalho compartilhada de 75 minutos escolares, prevenção de duplicação e recuperação gradual de motivação.
+- Transferências de estoque em lote, interface compacta opcional e desafios centralizados.
+- Textos contextuais do encontro romântico; sem alteração do multiplicador ou dos sprites.
+- Testes de navegação entre ambientes, economia por 30 dias, estoque e persistência.
+- Mapa com destino da missão destacado e trajeto do segmento atual.

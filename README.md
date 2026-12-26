@@ -2,7 +2,7 @@
 
 **Um jogo 3D original de gerenciamento escolar e evolução de uma comunidade, ambientado na cidade fictícia de DobraCity.**
 
-**Versão 8.4.2 — Pátio da biblioteca** · Português brasileiro · JavaScript ES Modules · WebGL · PWA · Node.js para desenvolvimento
+**Versão 8.5.0 — Escola viva** · Português brasileiro · JavaScript ES Modules · WebGL · PWA · Node.js para desenvolvimento
 
 ## Sobre o jogo
 
@@ -76,7 +76,7 @@ A edição web estática usa os arquivos gerados por `npm run build:pages`. A br
 
 Jogue online: https://rafaelgtejeda.github.io/katia-escola-dos-sonhos/
 
-Acesso direto à versão 8.4.2: https://rafaelgtejeda.github.io/katia-escola-dos-sonhos/v8.4.2.html
+Acesso direto à versão 8.5.0: https://rafaelgtejeda.github.io/katia-escola-dos-sonhos/v8.5.0.html
 
 GitHub Pages não executa o Worker nem a API de nuvem. A edição estática mantém o progresso no navegador e permite exportar/importar JSON. Para transferir o progresso de outro domínio, exporte o backup na origem e importe no destino. Não há sincronização automática.
 
@@ -176,3 +176,14 @@ HUD superior organizado em grade de fluxo, respeitando recortes e áreas seguras
 ### Pátio da biblioteca (8.4.2)
 
 O campus municipal tem um acesso mais amplo à biblioteca, sem pérgola ou mobiliário atravessando a circulação. O banco e a árvore ficam na área periférica, e a coleta de papel foi deslocada para o lado sul da avenida. A praça de Rafael e os demais pontos interativos foram preservados.
+
+
+### Escola viva (8.5.0)
+
+- Navegação de missão com itinerário entre salas, saída pelo ponto de porta, chegada ao prédio e estação interna; cancelamento pelo botão de ação, toque ou joystick.
+- Nove metas permanentes após a campanha, com progresso cumulativo e recompensas únicas.
+- Cadência de trabalho comum por funcionário (75 minutos escolares) em cenas visíveis e remotas, persistida e sem recompensa duplicada. Pausas de autocuidado e recuperação no fim do expediente.
+- Estoque com transferência em lote e interface compacta opcional; desafios semanais centralizados em Missões.
+- Encontro com Rafael com etapas de texto durante a animação, mantendo duração e bônus existentes.
+- Regressão de jornadas entre salas, 30 dias de economia/folha, conservação de objetos, persistência e recompensas.
+- Mapa destaca o próximo destino da missão e traça o segmento navegável no ambiente atual.

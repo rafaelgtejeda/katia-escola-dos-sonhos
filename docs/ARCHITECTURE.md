@@ -78,3 +78,8 @@ Sprites sentados possuem uma âncora no assento e dois segmentos de UV/profundid
 ### HUD superior e tela cheia (8.4.1)
 
 O contêiner `hud-top` usa uma grade de fluxo para manter o cabeçalho e a linha de missão/relógio separados, sem coordenadas verticais fixas. As áreas seguras são aplicadas ao contêiner. O evento fullscreenchange sincroniza estado acessível, ícone, medidas do HUD e agendamento do próximo quadro; o redimensionamento do canvas é tratado pelo renderer existente.
+
+
+### Jornada, evolução e ciclo de trabalho (8.5.0)
+
+`journey.mjs` resolve cada etapa contra os nós do cenário atual, mantendo o controlador responsável por movimento, entrada, cancelamento e interação. `career.mjs` avalia objetivos cumulativos e reivindicações idempotentes. `work-cycle.mjs` usa intervalos do relógio escolar compartilhados pelas simulações visível e remota; os registros por funcionário persistem no save, sem reset após troca de sala. Estoque continua transacional, com as mesmas funções de transferência para uma unidade ou lotes. A classe opcional `compact-hud` reduz dimensões no modo retrato sem alterar a grade e as áreas seguras.

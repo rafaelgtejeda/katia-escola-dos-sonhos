@@ -39,7 +39,7 @@ function buildGuide(s,id){
 }
 const fullGuide=s=>recyclingValue(s)?route('Ir à cooperativa','gotoRecycle','A mochila está cheia. Recicle para liberar espaço.'):route('Abrir mochila','bag','Libere espaço guardando, usando ou descartando um item.');
 export function missionGuide(s){
- if(!QUESTS[s.quest])return route('Ver projetos','projects','A campanha foi concluída. Continue desenvolvendo a rede.');
+ if(!QUESTS[s.quest])return route('Metas de evolução','career','A campanha foi concluída. Continue desenvolvendo a rede.');
  if(s.quest===0||s.quest===1){
   if(s.quest===1&&recyclingValue(s))return route('Ir à cooperativa','gotoRecycle','Troque os recicláveis por verba e progresso.');
   return total(s)>=s.capacity?fullGuide(s):route('Coletar papel','gotoCollect','Toque no ponto de papel para coletar materiais.');

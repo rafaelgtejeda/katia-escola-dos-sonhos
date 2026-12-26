@@ -18,7 +18,7 @@ assert.equal(missionGuide(s).action,'gotoBooks');addItem(s,'book',5);assert.equa
 for(const u of UPGRADES.filter(u=>!s.built.includes(u.id))){while(s.cash<u.cost){addItem(s,'paper',12);recycle(s)}assert(buy(s,u.id))}
 check(7);assert.equal(missionGuide(s).action,'gotoClass');
 for(let i=0;i<5;i++)assert(recordLesson(s,'classroom',{kind:'lesson'},100000+i*5000));check(8);
-assert.equal(rewards.length,QUESTS.length);assert.equal(new Set(rewards.map(q=>q.title)).size,QUESTS.length);assert.equal(missionGuide(s).action,'projects');
+assert.equal(rewards.length,QUESTS.length);assert.equal(new Set(rewards.map(q=>q.title)).size,QUESTS.length);assert.equal(missionGuide(s).action,'career');
 assert.equal(recordLesson(s,'classroom',{kind:'lesson'},120001),0);assert.equal(recordLesson(s,'classroom',{kind:'collect'},130000),0);
 // Full inventory recovery: avoid impossible collect instructions and preserve paid capacity.
 const full=DEFAULT();full.quest=4;full.book=12;assert.equal(missionGuide(full).action,'bag');assert(discardItem(full,'book'));assert.equal(full.book,11);assert(!discardItem(full,'__proto__'));assert.equal(addItem(full,'food',NaN),0);
