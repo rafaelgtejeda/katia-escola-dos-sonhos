@@ -2,7 +2,7 @@
 
 **Um jogo 3D original de gerenciamento escolar e evolução de uma comunidade, ambientado na cidade fictícia de DobraCity.**
 
-**Versão 9.0.0 — Fluidez e qualidade visual** · Português brasileiro · JavaScript ES Modules · WebGL · PWA · Node.js para desenvolvimento
+**Versão 9.0.1 — Estabilidade visual** · Português brasileiro · JavaScript ES Modules · WebGL · PWA · Node.js para desenvolvimento
 
 ## Sobre o jogo
 
@@ -230,3 +230,7 @@ O campus municipal tem um acesso mais amplo à biblioteca, sem pérgola ou mobil
 - Filtro de sprites WebGL limitado ao quadro do atlas. Iluminação completa e estável durante o movimento no renderizador CPU, preservando o cache de terreno à noite.
 - Configurações → Cenário limpo: opção para ocultar nomes distantes, mantendo destinos ativos, marcadores e mapa; desativada inicialmente para preservar a interface.
 - A meta de FPS segue dependente do dispositivo. A RAKA Engine não é uma dependência desta versão.
+
+
+### Correção 9.0.1 — Estabilidade durante a caminhada
+Profundidades separadas para pavimentos, toldos, bandeiras e escorregador; desempate estável na rasterização CPU; etiquetas com histerese temporal e pés e sombras sobre pisos elevados. Mantém as funcionalidades da 9.0.0 e as versões PWA anteriores.

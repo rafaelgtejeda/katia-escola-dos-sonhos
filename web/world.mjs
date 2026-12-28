@@ -27,7 +27,11 @@ function lawn(m,w,d){
  }
 }
 function paving(m,x,z,w,d,style='sand'){
- let y=.089+(m.pavingLayers=(m.pavingLayers||0)+1)*.0023;
+ // Elevate only intersecting paths, keeping terrain flat elsewhere. Each base,
+ // tile and border has a meaningful depth separation, even on 16-bit GPUs.
+ const regions=m.pavingRegions??=[];let y=.094;
+ for(const r of regions)if(Math.abs(x-r.x)<(w+r.w)/2&&Math.abs(z-r.z)<(d+r.d)/2)y=Math.max(y,r.y+.008);
+ regions.push({x,z,w,d,y});
  (m.mapSurfaces??=[]).push({x,z,w,d,y:y+.002,type:style==='plaza'?'plaza':'path'});
  let base=style==='plaza'?'#c6bca0':'#b9b4a0',pal=style==='plaza'?['#e2c9ad','#e6d1b4','#d5bda1','#e0c7a9']:['#dfd6bd','#e4dbc4','#d8ceb2','#dbd2b8'];
  m.box(x,y-.052,z,w,.098,d,base);
@@ -38,7 +42,8 @@ function paving(m,x,z,w,d,style='sand'){
   m.plane(x+(l+r)/2,y,z-d/2+(j+.5)*dz,r-l-.023,dz-.022,col)
  }
  // Fine stone border delineates the path from the lawn.
- for(let side of [-1,1]){m.plane(x+side*(w/2-.055),y+.001,z,.11,d,'#c9c2a9');m.plane(x,y+.001,z+side*(d/2-.055),w,.11,'#c9c2a9')}
+ for(let side of [-1,1]){m.plane(x+side*(w/2-.055),y+.001,z,.11,d,'#c9c2a9');m.plane(x,y+.002,z+side*(d/2-.055),w,.11,'#c9c2a9')}
+ return y;
 }
 function raisedBed(m,world,x,z,w,d,seed=0){
  m.box(x,.12,z,w,.24,d,'#b4ad83');m.box(x,.245,z,w-.13,.045,d-.13,'#806940');
@@ -52,7 +57,7 @@ function pathLamp(m,world,x,z){
  world.blocks.push(R(x,z,.30,.30))
 }
 function pergola(m,world,x,z,w=3.6,d=2.3){
- paving(m,x,z,w+.55,d+.55,'plaza');
+ const pavingY=paving(m,x,z,w+.55,d+.55,'plaza');
  for(let a of [-1,1])for(let b of [-1,1]){
   let px=x+a*(w/2-.18),pz=z+b*(d/2-.18);m.box(px,.12,pz,.46,.24,.46,'#c0bda3');
   m.box(px,1.43,pz,.16,2.63,.16,'#8f7759');world.blocks.push(R(px,pz,.46,.46))
@@ -60,7 +65,7 @@ function pergola(m,world,x,z,w=3.6,d=2.3){
  for(let a of [-1,1])m.box(x,2.72,z+a*(d/2-.18),w+.2,.18,.16,'#a37f56');
  for(let j=0;j<9;j++)m.box(x-w/2+.12+j*(w-.24)/8,2.86,z,.13,.12,d+.22,'#c39b6c');
  // Open slats cast bands of shade without an opaque roof covering the character.
- for(let j=0;j<9;j++)m.plane(x-w/2+.39+j*(w-.24)/8,.091+(m.pavingLayers||0)*.0023,z+.35,.13,d,'#c3b896');
+ for(let j=0;j<9;j++)m.plane(x-w/2+.39+j*(w-.24)/8,pavingY+.004,z+.35,.13,d,'#c3b896');
 }
 function noticeboard(m,world,x,z){
  for(let side of [-1,1])m.box(x+side*.64,.74,z,.10,1.45,.12,'#758a77');
@@ -75,7 +80,7 @@ const rh=.82;let roofY=h+.25;m.roof(x,roofY,z,w+.34,d+.4,rh,roofColor);for(let i
 // Original stylized exterior inspired by the two street-view references supplied by Rafael.
 // The facade uses geometry (not a photograph pasted into the scene) and works in both renderers.
 function hipRoof(m,x,y,z,w,d,h){
- const a=[x-w/2,y,z-d/2],b=[x+w/2,y,z-d/2],c=[x+w/2,y,z+d/2],e=[x-w/2,y,z+d/2],r=[x-w/2+d*.36,y+h,z],t=[x+w/2-d*.36,y+h,z];
+ const a=[x-w/2,y,z-d/2],b=[x+w/2,y,z-d/2],c=[x+w/2,y,z+d/2],e=[x-w/2,y,z+d/2],r=[x-w/2+Math.min(d*.36,w*.49),y+h,z],t=[x+w/2-Math.min(d*.36,w*.49),y+h,z];
  const mix=(a,b,u)=>a.map((v,i)=>v+(b[i]-v)*u), faces=[[a,b,r,t],[e,c,r,t],[a,e,r,r],[b,c,t,t]];
  for(let f of faces){let [l,k,u,v]=f;
  // Tiled roof: small alternating terracotta tiles on the slope.
@@ -93,7 +98,7 @@ function hipRoof(m,x,y,z,w,d,h){
 }
 function greenAwning(m,x,y,z,w){
  const l=[x-w/2,y,z],r=[x+w/2,y,z],f=[x+w/2,y-.31,z+.42],g=[x-w/2,y-.31,z+.42];
- m.surface(l,g,f,r,'#367c63');m.surface(r,f,g,l,'#34765e');
+ m.doubleSidedSurface(l,g,f,r,'#367c63','#34765e');
  m.box(x,y-.37,z+.42,w,.12,.055,'#33755b');
  for(let k=0;k<=4;k++){let xx=x-w/2+k*w/4;m.limb([xx,y+.015,z],[xx,y-.30,z+.42],.018,'#55a184',5)}
 }
@@ -152,12 +157,12 @@ function fountain(m,x,z){
  shadow(m,x,z,1.35,1.03);m.cylinder(x,.10,z,1.10,1.21,.20,'#839a93',24);
  m.cylinder(x,.25,z,1.08,1.10,.13,'#d5d1bc',24);
  m.cylinder(x,.33,z,.92,.92,.06,'#5baab3',24);
- m.ellipse(x,.369,z,.72,.72,'#73c1c6',24);m.ellipse(x,.371,z,.57,.57,'#65b6bd',24);
- for(let i=0;i<12;i++){let a=i*Math.PI/6;m.ellipse(x+Math.cos(a)*.76,.373,z+Math.sin(a)*.76,.075,.033,'#b6dfe0',8)}
+ m.ellipse(x,.372,z,.72,.72,'#73c1c6',24);m.ellipse(x,.378,z,.57,.57,'#65b6bd',24);
+ for(let i=0;i<12;i++){let a=i*Math.PI/6;m.ellipse(x+Math.cos(a)*.76,.383,z+Math.sin(a)*.76,.075,.033,'#b6dfe0',8)}
  m.cylinder(x,.62,z,.14,.21,.49,'#d8d9c0',12);m.cylinder(x,.87,z,.34,.17,.13,'#dbdfc8',12);m.ellipse(x,.94,z,.27,.27,'#8bd0cf',16);
  m.sphere(x,1.045,z,.105,.19,.105,'#c8eeeb',9,6);
 }
-export function wavingFlag(m,x,z,t){let wave=u=>Math.sin(t*2.2-u*7)*.085*u,pt=(u,v)=>[x+.03+u*1.12,3.42-v*.65,z+wave(u)];for(let i=0;i<8;i++){let u=i/8,v=(i+1)/8;for(let j=0;j<5;j++){let a=j/5,b=(j+1)/5,mid=(u+v)/2,h=(a+b)/2,diamond=Math.abs(mid-.5)/.345+Math.abs(h-.5)/.36;let c=diamond<1?(Math.hypot((mid-.5)*1.7,h-.5)<.20?'#456ca9':'#f2d160'):'#3f9b5e';let points=[pt(u,a),pt(v,a),pt(v,b),pt(u,b)];m.surface(...points,c);m.surface(...points.slice().reverse(),c)}}}
+export function wavingFlag(m,x,z,t){let wave=u=>Math.sin(t*2.2-u*7)*.085*u,pt=(u,v)=>[x+.03+u*1.12,3.42-v*.65,z+wave(u)];for(let i=0;i<8;i++){let u=i/8,v=(i+1)/8;for(let j=0;j<5;j++){let a=j/5,b=(j+1)/5,mid=(u+v)/2,h=(a+b)/2,diamond=Math.abs(mid-.5)/.345+Math.abs(h-.5)/.36;let c=diamond<1?(Math.hypot((mid-.5)*1.7,h-.5)<.20?'#456ca9':'#f2d160'):'#3f9b5e';let points=[pt(u,a),pt(v,a),pt(v,b),pt(u,b)];m.doubleSidedSurface(...points,c,c)}}}
 function flag(m,x,z){m.cylinder(x,.14,z,.22,.3,.28,'#ddd9b8');m.cylinder(x,1.8,z,.035,.04,3.5,'#e4ecd9');m.sphere(x,3.58,z,.08,.08,.08,'#f6d66b',8,6);(m.flags??=[]).push({x,z})}
 function fence(m,x,z,w,d){for(let a=-w/2;a<=w/2+.01;a+=.7){for(let b of [-d/2,d/2]){if(b>0&&Math.abs(a)<1.5)continue;m.box(x+a,.31,z+b,.09,.62,.09,'#e9efd5');if(a<w/2-.65&&!(b>0&&Math.abs(a+.7)<1.5))m.box(x+a+.35,.43,z+b,.70,.07,.06,'#dbe8c8')}}for(let b=-d/2;b<=d/2;b+=.7)for(let a of [-w/2,w/2]){m.box(x+a,.31,z+b,.09,.62,.09,'#e9efd5');if(b<d/2-.65)m.box(x+a,.43,z+b+.35,.06,.07,.70,'#dbe8c8')}}
 function plot(m,u,built){let {x,z,w,d}=u;(m.mapSites??=[]).push({...R(x,z,w,d),id:u.id,label:u.name,type:!built?'plot':u.id==='court'?'court':u.id==='garden'?'garden':'building'});if(built&&u.id==='court')(m.mapSurfaces??=[]).push({x,z,w,d,y:.264,type:'court'});if(!built){m.box(x,.03,z,w,.08,d,'#b8d78e');for(let a=-w/2;a<w/2;a+=.42){m.box(x+a+.1,.09,z-d/2,.22,.025,.055,'#e9f2cc');m.box(x+a+.1,.09,z+d/2,.22,.025,.055,'#e9f2cc')}for(let a=-d/2;a<d/2;a+=.42){m.box(x-w/2,.09,z+a+.1,.055,.025,.22,'#e9f2cc');m.box(x+w/2,.09,z+a+.1,.055,.025,.22,'#e9f2cc')}m.box(x,.12,z,.65,.19,.65,'#dce5b6');return}
@@ -185,7 +190,7 @@ function playground(m,world,x,z){
  for(let j=0;j<5;j++){let t=j/5;m.box(px,.30+t*1.3,pz-.95+t*.61,.62,.06,.15,'#edd08a')}
  // Bright slide ramp with raised edges, open on both faces.
  let pts=[[px-.30,1.59,pz+.39],[px+.30,1.59,pz+.39],[px+.30,.27,pz+1.53],[px-.30,.27,pz+1.53]];
- m.surface(...pts,'#e5b753');m.surface(...pts.slice().reverse(),'#cda04b');
+ m.doubleSidedSurface(...pts,'#e5b753','#cda04b');
  for(let a of [-.31,.31])m.limb([px+a,1.64,pz+.39],[px+a,.34,pz+1.53],.05,'#edca6a',6);
  world.blocks.push(R(px,pz+.28,.94,2.5));
  // Two swings on a compact metal A-frame.
@@ -296,8 +301,8 @@ export function makeWorld(s,area='campus'){
  dobradaSchool(m,world);
  // Landscaped entrance garden and morning meeting space, adjacent to (not over) the gate.
  paving(m,10.5,6.05,8.8,.77);
- m.ellipse(10,.108,9.1,1.68,1.50,'#d2bc9f',32);
- m.ellipse(10,.110,9.1,1.42,1.27,'#ead9b9',32);(m.mapSurfaces??=[]).push({x:10,z:9.1,w:3.36,d:3,y:.11,type:'plaza'});
+ m.ellipse(10,.130,9.1,1.68,1.50,'#d2bc9f',32);
+ m.ellipse(10,.136,9.1,1.42,1.27,'#ead9b9',32);(m.mapSurfaces??=[]).push({x:10,z:9.1,w:3.36,d:3,y:.136,type:'plaza'});
  flag(m,14.2,5.4);world.blocks.push(R(14.2,5.4,.48,.48));fountain(m,10,9.1);world.blocks.push(R(10,9.1,1.85,1.85));bench(m,14.6,11.85);world.blocks.push(R(14.6,11.85,1.5,.55));cooperative(m,12.8,7.0);world.blocks.push(R(12.8,7,1.85,1.5));world.nodes.push(N('recycle',12.8,8.37,'Cooperativa','♻️','recycle',{labelX:12.8,labelZ:7.2,height:1.9}));
  papers(m,8.0,14.5);plastics(m,13.1,10.6);if(ingredientSource(s)==='supplies')for(let i=0;i<3;i++)crate(m,8.1+i*.52,6.7,.24,'#c9ab72');world.nodes.push(N('paper',8.0,15.42,'Papel','📦','collect',{item:'paper',height:1.25,labelZ:14.5}),N('plastic',13.1,11.48,'Plástico','♻️','collect',{item:'plastic',height:1.25,labelZ:10.6}));if(ingredientSource(s)==='supplies')world.nodes.push(N('supplies',8.6,7.48,'Receber ingredientes','🥕','collect',{item:'food',height:1.1,labelZ:6.7}));
  for(let u of UPGRADES){let built=s.built.includes(u.id);plot(m,u,built);if(u.id==='library'){paving(m,u.x,u.z+u.d/2+1.08,2.25,2.25)}if(u.id==='lab'){paving(m,u.x,21.75,4.0,3.4,'plaza');paving(m,25.15,22.0,3.9,1.8);paving(m,u.x,23.1,2.75,1.6)}if(!built){world.nodes.push(N(u.id,u.x,u.z+u.d/2+.65,u.name,'🔒','build',{cost:u.cost,height:.65,labelX:u.x,labelZ:u.z}))}else if(u.id==='garden'){world.blocks.push(R(u.x,u.z,2.98,u.d-.45));world.nodes.push(N(u.id,u.x,u.z+u.d/2+.4,'Colher horta','🌱','collect',{item:'food',height:1.05,labelX:u.x,labelZ:u.z}))}
@@ -340,3 +345,4 @@ export function character(m,x,z,angle,t,walking,opts={}){let main=opts.main??fal
  S(0,.80,0,.31,.35,.22,shirt);B(0,1.01,.185,.23,.1,.05,'#fff2d6');B(0,.87,.207,.12,.09,.035,'#f5eee0');for(let side of [-1,1]){L([side*.25,.99,0],[side*.35,.68,-side*stride*.60],.07,skin);S(side*.35,.67,-side*stride*.60,.082,.083,.08,skin)}
  S(0,1.28,-.02,.29,.31,.26,hair);if(main){S(-.19,1.20,-.06,.13,.32,.17,hair);S(.20,1.19,-.07,.13,.30,.16,hair)}S(0,1.29,.08,.247,.26,.232,skin);S(-.07,1.49,.045,.245,.12,.208,hair);S(-.19,1.38,.13,.09,.17,.13,hair);for(let side of [-1,1]){S(side*.24,1.26,.06,.072,.09,.072,skin);S(side*.091,1.30,.284,.026,.036,.02,'#42362f');S(side*.083,1.312,.30,.010,.011,.007,'#fff6df');if(main)S(side*.246,1.20,.105,.027,.03,.027,'#f8d77b')}S(0,1.245,.303,.039,.036,.035,skin);S(0,opts.mood<35?1.157:1.17,.286,.057,.018,.02,'#b16c5b');if(opts.mood>=70){S(-.042,1.188,.284,.016,.016,.014,'#b16c5b');S(.042,1.188,.284,.016,.016,.014,'#b16c5b')}if(main&&opts.carry){B(.36,.72,.16,.27,.36,.30,'#dabb83');B(.36,.72,.32,.055,.36,.025,'#f6df9c')}
 }
+

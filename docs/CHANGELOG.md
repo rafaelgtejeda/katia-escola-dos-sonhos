@@ -237,3 +237,10 @@ A exportação pública contém os atlas WebP usados pelo jogo; os três PNGs an
 - Atlas WebGL sem amostragem de poses vizinhas e cache noturno CPU independente da posição da câmera.
 - Preferência Cenário limpo, compatível com salvamentos anteriores.
 - Regressão a 30–144 Hz, iluminação, profundidade, filtros de atlas, persistência e interface.
+
+
+## v9.0.1 — Correção de cintilação
+- Corrige faces coplanares e pavimentação em cruzamentos, cumeeiras estreitas e detalhes da fonte.
+- WebGL usa profundidade estrita e atributos compatíveis com sprites sentados; CPU mantém o primeiro fragmento em empate.
+- Etiquetas conservam posição válida e têm atraso de 130 ms para reaparecer; personagens seguem altura das superfícies sem alterar colisões.
+- Cache e release estática renovados; regressões adicionais para estabilidade visual.
