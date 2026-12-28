@@ -29,7 +29,7 @@ try{
   const sprite={x:0,z:0,height:2.48,image,cols:1,rows:1,col:0,row:0},gl=r.gl,rect=spriteProjection(r,sprite);
   const x=Math.floor((rect.left+rect.right)/2*c.width/r.width),y=c.height-1-Math.floor((rect.top+rect.bottom)/2*c.height/r.height);
   function draw(depth){gl.clearColor(0,0,0,1);gl.clearDepth(depth);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);r.drawSprite(sprite);const pixel=new Uint8Array(4);gl.readPixels(x,y,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);return pixel[0]}
-  const result=[draw(0),draw(0),draw(1),gl.getParameter(gl.DEPTH_FUNC)===gl.LEQUAL];c.remove();return result;
+  const result=[draw(0),draw(0),draw(1),gl.getParameter(gl.DEPTH_FUNC)===gl.LESS];c.remove();return result;
  });assert.equal(visibility[0],0);assert.equal(visibility[1],0);assert.equal(visibility[2],255);assert.equal(visibility[3],true);
  console.log('PASS: WebGL natural occlusion, full visible opacity, depth state.');
 
@@ -65,7 +65,7 @@ try{
  assert.match(await page.locator('#panel-body').innerText(),/pessoas em atividade/);
  await page.locator('#close').click();
  await page.locator('#settings').click();
- assert.match(await page.locator('#panel-title').innerText(),/9\.0\.0/);
+ assert.match(await page.locator('#panel-title').innerText(),/9\.0\.1/);
  assert.equal(await page.locator('[data-act="checkUpdate"]').count(),1);
  await page.locator('[data-act="compactHUD"]').click();assert(await page.locator('#game').evaluate(el=>el.classList.contains('compact-hud')));
  await page.locator('[data-act="compactHUD"]').click();assert(!(await page.locator('#game').evaluate(el=>el.classList.contains('compact-hud'))));
