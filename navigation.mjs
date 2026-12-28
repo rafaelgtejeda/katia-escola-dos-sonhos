@@ -53,3 +53,13 @@ export function planWalk(start,end,solid,bounds){
  }
  return result;
 }
+
+
+// The rendered foot follows the top surface, without changing navigation or collisions.
+export function groundOffset(world,pos){
+ let y=.05;
+ for(const tile of world.mesh.mapSurfaces||[]){
+  if(Math.abs(pos.x-tile.x)<=tile.w/2&&Math.abs(pos.z-tile.z)<=tile.d/2)y=Math.max(y,tile.y);
+ }
+ return y-.05;
+}

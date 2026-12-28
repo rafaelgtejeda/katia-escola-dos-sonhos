@@ -15,3 +15,20 @@ export function labelPosition(point,w,h,viewport,blocked,steps=2){
 export function showWorldLabel(node,position,{focused=false,nearId=null,targetId=null,journeyId=null}={}){
  return !focused||node.id===nearId||node.id===targetId||node.id===journeyId||Math.hypot(node.x-position.x,node.z-position.z)<=4.5;
 }
+
+
+// Keep an existing valid slot; a hidden label needs a stable free position
+// before it reappears. Never keep a label over the HUD or another label.
+export function stableLabelPosition(point,w,h,viewport,blocked,now,previous=null,steps=2){
+ const candidate=(slot,pad)=>{
+  const y=point.y-slot*(h+3),box=labelBox(point.x,y,w,h);
+  return box.x>=pad&&box.y>=pad&&box.x+box.w<=viewport.width-pad&&box.y+box.h<=viewport.height-pad&&!blocked.some(r=>overlaps(box,r,pad))?{x:point.x,y,box}:null;
+ };
+ if(previous?.slot!=null){const pos=candidate(previous.slot,4);if(pos)return {pos,state:{slot:previous.slot,pending:null,since:now}}}
+ let slot=null,pos=null;for(let i=0;i<=steps;i++){pos=candidate(i,8);if(pos){slot=i;break}}
+ if(slot==null)return {pos:null,state:{slot:null,pending:null,since:now}};
+ if(!previous)return {pos,state:{slot,pending:null,since:now}};
+ if(previous.pending!==slot)return {pos:null,state:{slot:null,pending:slot,since:now}};
+ if(now-previous.since<130)return {pos:null,state:previous};
+ return {pos,state:{slot,pending:null,since:now}};
+}
