@@ -13,3 +13,16 @@ export function encounterFrame(state){
 }
 export function stepEncounter(state,dt){state.elapsed+=Math.max(0,Math.min(.25,dt));return encounterFrame(state)}
 export const ease=t=>t*t*(3-2*t);
+
+// the edge of the interaction radius. The atlas poses remain eight-directional.
+export function advanceBenchGaze(state,player,bench,dt,encounter=false){
+ if(!bench)return {looking:false,elapsed:0};
+ const d=Math.hypot(player.x-bench.x,player.z-bench.z);
+ const freeSide=player.x>=bench.benchX-.12&&player.z>=bench.benchZ-.08;
+ const was=!!state?.looking;
+ const wanted=encounter||(freeSide&&d<(was?1.65:1.15));
+ if(encounter)return {looking:true,elapsed:0};
+ if(wanted===was)return {looking:was,elapsed:0};
+ const elapsed=(state?.elapsed||0)+Math.max(0,Math.min(.25,dt));
+ return elapsed>=.12?{looking:wanted,elapsed:0}:{looking:was,elapsed};
+}

@@ -2,7 +2,7 @@ import {DEFAULT,loadGame} from './model.mjs';
 export function validateSnapshot(value){
  if(!value||typeof value!=='object'||Array.isArray(value)||!Number.isFinite(value.cash)||!Number.isFinite(value.xp)||!Number.isInteger(value.day)||value.day<1||!Array.isArray(value.staff)||!Array.isArray(value.built)||JSON.stringify(value).length>220000)throw Error('Arquivo de progresso inválido.');
  // Reuse validated migration without offline earnings from imports.
- const snapshot={...DEFAULT(),...value,lastSaved:Date.now()};
+ const snapshot={...DEFAULT(),...value,lastSaved:Date.now()};if(!value.city)delete snapshot.city;
  return loadGame({getItem:key=>key==='katia-school-v3'?JSON.stringify(snapshot):null},snapshot.lastSaved)
 }
 export function downloadSnapshot(state){let blob=new Blob([JSON.stringify({...state,lastSaved:Date.now()},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='katia-escola-save.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
