@@ -6,6 +6,7 @@ Jogo original de gerenciamento escolar, em português brasileiro.
 - Ruas, faixas e calçadas no mapa; travessias pedestres com colisão nas áreas de tráfego e conservação das rotas de ida e volta.
 - Atalhos da cidade e missões pessoais seguem toda a rota até o balcão da boutique, esteira ou guarda-roupa, mesmo partindo da escola.
 - Treinos de caminhada e funcional são atividades simuladas no cenário com preparação, exercício e retorno ao ponto seguro. Cancelamento e recarga não cobram; sessão concluída cobra uma vez e aplica o bônus existente.
+- Relógio do HUD é sincronizado no momento da abertura dos menus, sem avançar após a pausa.
 - Miniaturas de vestidos respeitam o layout dos cartões e não interceptam o toque nos controles da boutique e do guarda-roupa.
 - HUD urbano acompanha missões pessoais, carteira mostra o estado do expediente, e salário pendente é recuperado no carregamento sem duplicar. Mantidos preços, trajes adquiridos, regras e economia escolar.
 
