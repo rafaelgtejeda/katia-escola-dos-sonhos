@@ -245,3 +245,10 @@
 .bus-travel-card{width:min(85vw,320px);padding:26px 22px;text-align:center;border:1px solid #e3efce80;border-radius:22px;background:#234e47b8;box-shadow:0 12px 36px #17393444;display:grid;gap:10px;justify-items:center}
 .bus-travel-card strong{font-size:22px;line-height:1.15}.bus-travel-card span{font-size:14px}.bus-travel-icon{font-size:42px}.bus-travel-track{height:6px;border-radius:9px;background:#cce8d244;width:100%;overflow:hidden;margin-top:7px}.bus-travel-track i{display:block;background:#b8e791;width:42%;height:100%;border-radius:9px;animation:bus-progress 1.2s ease-in-out infinite alternate}@keyframes bus-progress{from{transform:translateX(-10%)}to{transform:translateX(150%)}}
 @media(prefers-reduced-motion:reduce){.bus-travel-track i{animation:none;width:100%}}
+
+/* City street map and active gym session. The street collision is not a building. */
+.plan-crosswalk,.key-crosswalk{background:repeating-linear-gradient(0deg,#f5f1df 0 10%,#697778 10% 20%);border:1px solid #dfd5bb}
+.in-workout .dock,.in-workout #settings,.in-workout #profile-btn,.in-workout #mission-guide{pointer-events:none;opacity:.65}
+.in-workout .action{background:#e1f1cf;border-color:#e8f7d7;color:#205b4e}
+.in-workout .action:disabled{opacity:1;color:#315c50}
+.in-workout #zoom-in,.in-workout #zoom-out,.in-workout #fit{pointer-events:none;opacity:.62}

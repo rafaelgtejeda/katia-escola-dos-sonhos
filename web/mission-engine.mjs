@@ -109,3 +109,10 @@ export function pinMission(s,id){if(!journal(s).some(x=>x.id===id))return false;
 export function romance(s){let m=missionState(s);if(boosted(s))return false;if(m.lastRomanceDay!==s.day){m.lastRomanceDay=s.day;missionEvent(s,'romance')}m.boostUntil=s.day*1440+s.minutes+120;return true}
 export const boosted=s=>missionState(s).boostUntil>s.day*1440+s.minutes;
 export function missionTitle(id){if(id==='city:interiors')return 'Conhecendo a cidade por dentro';if(id==='city:first-visit')return 'Um passeio em TaquaCity';if(id==='style:first-outfit')return 'Um vestido dos sonhos';if(id==='fitness:first-training')return 'Um momento para si';if(id.startsWith('season:'))return SEASONS[+id.split(':')[1]]?.[0]||'Temporada';return ({recycle:'Pátio sustentável',lesson:'Uma aula que transforma',meal:'Merenda para todos',library:'Leitura que aproxima',rain:'Pátio protegido',repair:'Cuidar do que é nosso',supply:'Despensa vazia',welcome:'Ninguém fica para trás',community:'Um dia em comunidade',romance:'Um momento para nós',absence:'Equipe em ação',special:'Dia de celebração',secret:'Laços que inspiram'})[id.split(':')[0]]||'Missão'}
+
+// City HUD follows the explicitly pinned personal mission, then a payable reward,
+// then the next personal objective, without erasing a pinned school mission.
+export function personalMissionFocus(s){
+ const list=journal(s).filter(v=>v.personal),pin=missionState(s).pinned;
+ return list.find(v=>v.id===pin)||list.find(v=>v.ready)||list[0]||null
+}

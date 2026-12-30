@@ -1,6 +1,13 @@
 # Kátia: Escola dos Sonhos — histórico
 Jogo original de gerenciamento escolar, em português brasileiro.
 
+## 10.0.0-beta.8 — Vida pessoal e mobilidade em TaquaCity
+
+- Ruas, faixas e calçadas no mapa; travessias pedestres com colisão nas áreas de tráfego e conservação das rotas de ida e volta.
+- Atalhos da cidade e missões pessoais seguem toda a rota até o balcão da boutique, esteira ou guarda-roupa, mesmo partindo da escola.
+- Treinos de caminhada e funcional são atividades simuladas no cenário com preparação, exercício e retorno ao ponto seguro. Cancelamento e recarga não cobram; sessão concluída cobra uma vez e aplica o bônus existente.
+- HUD urbano acompanha missões pessoais, carteira mostra o estado do expediente, e salário pendente é recuperado no carregamento sem duplicar. Mantidos preços, trajes adquiridos, regras e economia escolar.
+
 ## 10.0.0-beta.7 — Medida do campus
 
 - A área física externa do ponto de ônibus não entra no cálculo exibido do terreno escolar.

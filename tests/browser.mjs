@@ -8,6 +8,7 @@ const {chromium}=createRequire(import.meta.url)('playwright');
 const version=JSON.parse(await readFile(new URL('../package.json',import.meta.url),'utf8')).version;
 import {DEFAULT} from '../web/model.mjs';
 import {makeWorld} from '../web/world.mjs';
+import {CITY_RULES,visitCity} from '../web/city.mjs';
 const root=resolve('pages-dist'),types={'.html':'text/html','.mjs':'text/javascript','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.mp3':'audio/mpeg','.webmanifest':'application/manifest+json'};
 const server=createServer(async(req,res)=>{try{const pathname=new URL(req.url,'http://localhost').pathname;const file=resolve(root,'.'+(pathname==='/'?'/index.html':pathname));if(!file.startsWith(root+sep))throw Error('bad path');res.setHeader('Content-Type',types[extname(file)]||'application/octet-stream');res.end(await readFile(file));}catch{res.statusCode=404;res.end()}});
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
@@ -264,4 +265,37 @@ try{
  assert.equal(busSave.city.location,'school');assert.equal(busSave.city.visits,1);assert.equal(busSave.cash,321);assert.equal(busSave.city.balance,150);
  assert.deepEqual(busErrors,[]);await busContext.close();
  console.log('PASS: relocated bus stop map pins, arriving and boarding phases, locked movement, persistent city arrival and free animated return to school.');
+ // End-to-end city activities on an isolated save, using the same mobile UI.
+ const cityCtx=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});
+ const town=await cityCtx.newPage(),townErrors=[];town.on('pageerror',e=>townErrors.push(e.message));
+ const townSeed={...DEFAULT(),cash:321,sound:false,minutes:CITY_RULES.shiftEnd,graphics:'auto'};
+ townSeed.city.workActions=CITY_RULES.workGoal;townSeed.city.workDay=townSeed.day;visitCity(townSeed);
+ await town.addInitScript(state=>{if(!localStorage.getItem('katia-school-v3'))localStorage.setItem('katia-school-v3',JSON.stringify(state))},townSeed);
+ const townSave=()=>town.evaluate(()=>JSON.parse(localStorage.getItem('katia-school-v3')));
+ const action=async name=>{await town.locator('[data-act="'+name+'"]').click({timeout:60000})};
+ const cityMenu=async id=>{await town.locator('[data-panel="cityGuide"]').click();await action(id)};
+ const modalTitle=async title=>{await town.waitForFunction(t=>!document.querySelector('#modal').hidden&&document.querySelector('#panel-title').textContent===t,title,{timeout:90000})};
+ const workoutPhase=async phase=>town.waitForFunction(v=>document.querySelector('#game').dataset.workoutPhase===v,phase,{timeout:30000});
+ const workoutEnd=async()=>town.waitForFunction(()=>!document.querySelector('#game').dataset.workoutPhase,null,{timeout:30000});
+ await town.goto(url,{waitUntil:'domcontentloaded'});await town.waitForSelector('#loading',{state:'hidden',timeout:60000});
+ let ts=await townSave();assert.equal(ts.city.balance,215);assert.equal(ts.city.lastSalaryDay,ts.day);assert.equal(ts.cash,321);
+ assert.match(await town.locator('#quest-title').innerText(),/passeio em TaquaCity/i);
+ await town.locator('[data-panel="wallet"]').click();assert.match(await town.locator('#panel-body').innerText(),/Recebido hoje/);await town.locator('#close').click();
+ await town.locator('[data-panel="map"]').click();assert.equal(await town.locator('.plan-crosswalk').count(),2);assert.equal(await town.locator('.plan-road').count(),1);await town.locator('#close').click();
+ await cityMenu('gotoBoutique');await modalTitle('Boutique dos Vestidos');assert.equal(await town.locator('.dress-card').count(),4);
+ await action('purchaseDress:rose');ts=await townSave();assert.equal(ts.city.balance,143);assert.deepEqual(ts.city.owned,['rose']);assert.equal(ts.city.outfit,'rose');assert.equal(ts.cash,321);
+ await town.locator('#close').click();await town.locator('[data-panel="tasks"]').click();await action('missionClaim:style:first-outfit');ts=await townSave();assert.equal(ts.city.balance,163);assert.equal(ts.cash,321);await town.locator('#close').click();
+ await cityMenu('gotoGym');await modalTitle('Academia Movimento');await action('startGym');await workoutPhase('exercise');assert.match(await town.locator('#action-title').innerText(),/Treino de caminhada/);
+ await town.locator('#action').click();await workoutEnd();ts=await townSave();assert.equal(ts.city.balance,163);assert.equal(ts.city.training,0);
+ await town.locator('[data-panel="map"]').click();await action('local:gym-strength');await modalTitle('Academia Movimento');assert.match(await town.locator('#panel-body').innerText(),/Treino funcional/);
+ await action('startGym');await workoutPhase('exercise');await town.reload({waitUntil:'domcontentloaded'});await town.waitForSelector('#loading',{state:'hidden',timeout:60000});
+ ts=await townSave();assert.equal(ts.city.balance,163);assert.equal(ts.city.training,0);assert.equal(ts.city.room,'city-gym');assert.match(await town.locator('#action-title').innerText(),/Treino funcional/);
+ await town.locator('#action').click();await modalTitle('Academia Movimento');await action('startGym');await workoutPhase('exercise');await workoutEnd();
+ ts=await townSave();assert.equal(ts.city.training,1);assert.equal(ts.city.balance,145);assert.equal(ts.cash,321);assert(ts.city.fitUntil>ts.day*1440+ts.minutes);
+ await town.locator('#action').click();await modalTitle('Academia Movimento');assert(await town.locator('[data-act="startGym"]').isDisabled());await town.locator('#close').click();
+ await cityMenu('gotoHome');await modalTitle('Guarda-roupa da Kátia');await action('equipDress:default');assert.equal((await townSave()).city.outfit,null);
+ await action('equipDress:rose');ts=await townSave();assert.equal(ts.city.outfit,'rose');assert.equal(ts.city.room,'city-home');assert.equal(ts.city.places.length,3);assert.equal(ts.city.balance,145);assert.equal(ts.cash,321);
+ assert.deepEqual(townErrors,[]);await cityCtx.close();
+ console.log('PASS: real mobile TaquaCity crosswalks, salary on reload, direct boutique/academy/home routes, purchase and personal reward, cardio cancellation, functional reload safety and one completed workout, wardrobe.');
+
 }finally{await browser?.close();server.close()}

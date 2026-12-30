@@ -250,3 +250,11 @@ As regras de coleta e apresentação compartilham o mesmo estado de movimento: a
 
 ### Transporte animado (10.0.0-beta.6)
 A parada foi transferida para uma nova faixa pública de 5,2 unidades junto à saída dos campi; os prédios anteriores não foram deslocados. O transporte gratuito utiliza um ônibus cartoon original, buzina integrada ao volume de efeitos, abertura de portas, caminhada de embarque, subida no degrau, partida, transição, chegada e desembarque. A viagem bloqueia controles de locomoção e ações duplicadas até terminar. Em caso de fechamento do jogo, o progresso é salvo na parada segura mais recente, não dentro do veículo. Rotas para lojas e escola continuam depois do desembarque.
+
+
+### TaquaCity integrada (10.0.0-beta.8)
+- Os trechos de asfalto fora das duas faixas são colisões de pedestres, não edifícios; o transporte mantém a sua simulação independente.
+- O itinerário da vida pessoal resolve o local e a estação ao longo de campus, ônibus, cidade e interior. O HUD prioriza missões pessoais em TaquaCity sem descartar a missão escolar fixada.
+- `web/workout.mjs` oferece fases determinísticas e posição segura. O treino não existe no save até concluir; fechar/recarregar restaura a estação e não debita. A animação reutiliza os sprites de movimento existentes, com elevação da esteira, passos e deslocamento funcional.
+- `salaryStatus` descreve o expediente sem alterar o salário; o recebimento vencido no mesmo dia é acertado na inicialização.
+- Exercite o fluxo em `tests/city-v10.mjs` e `tests/browser.mjs`.
