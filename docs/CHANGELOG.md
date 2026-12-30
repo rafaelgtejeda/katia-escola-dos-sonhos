@@ -1,6 +1,10 @@
 # Kátia: Escola dos Sonhos — histórico
 Jogo original de gerenciamento escolar, em português brasileiro.
 
+## 10.0.0-beta.7 — Medida do campus
+
+- A área física externa do ponto de ônibus não entra no cálculo exibido do terreno escolar.
+
 ## 10.0.0-beta.6 — Ônibus animado e embarque
 
 - Paradas escolares transferidas para o lado de fora do portão sul, com calçada, faixa exclusiva de ônibus e acesso de pedestres; a geometria escolar anterior e os salvamentos permanecem válidos.
