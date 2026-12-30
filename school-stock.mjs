@@ -1,3 +1,4 @@
+import {missionEvent} from './mission-engine.mjs';
 import {changeCash} from './management.mjs';
 /** School inventory and project domain. Separate from the player's bag and isolated by campus. */
 export const SUPPLIES=Object.freeze({
@@ -46,7 +47,7 @@ export function withdrawSupply(s,key,quantity=1){
  const spec=Object.hasOwn(SUPPLIES,key)?SUPPLIES[key]:null;if(!spec)return 0;
  const v=schoolStock(s),occupied=['paper','plastic','food','meal','book','wood','metal'].reduce((a,k)=>a+integer(s[k]),0);
  const n=Math.min(integer(quantity),v.items[key],Math.max(0,integer(s.capacity)-occupied));if(!n)return 0;
- v.items[key]-=n;s[key]=integer(s[key])+n;return n;
+ v.items[key]-=n;s[key]=integer(s[key])+n;if(key==='food')missionEvent(s,'harvest',n);return n;
 }
 export function orderSupply(s,key){
  const spec=Object.hasOwn(SUPPLIES,key)?SUPPLIES[key]:null;if(!spec?.pack||s.cash<spec.price)return false;
@@ -76,11 +77,11 @@ export function staffBlockReason(s,id){
 export function produceStaffOutput(s,id){
  if(staffBlockReason(s,id))return false;
  const v=schoolStock(s).items;
- if(id==='kitchen'){const count=Math.min(2,Math.floor(v.food/2),SUPPLIES.meal.capacity-v.meal);v.food-=count*2;v.meal+=count;recordSchoolActivity(s,'meals',count)}
+ if(id==='kitchen'){const count=Math.min(2,Math.floor(v.food/2),SUPPLIES.meal.capacity-v.meal);v.food-=count*2;v.meal+=count;missionEvent(s,'cook',count);recordSchoolActivity(s,'meals',count)}
  if(id==='intern'){if(s.built.includes('library')){v.book--;s.organized++;recordSchoolActivity(s,'books')}else{v.paper--;s.lessons++;recordSchoolActivity(s,'lessons')}}
  if(id==='teaching'){v.paper--;s.lessons++;recordSchoolActivity(s,'lessons')}
  if(id==='coordinator'){s.lessons++;recordSchoolActivity(s,'lessons')}
- if(['cleaning','inspector','deputy'].includes(id))recordSchoolActivity(s,'care');
+ if(['cleaning','inspector','deputy'].includes(id)){recordSchoolActivity(s,'care');missionEvent(s,id==='cleaning'?'clean':'care');}
  return true;
 }
 export function serveSchoolMeal(s,person,stats,student){

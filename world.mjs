@@ -287,7 +287,7 @@ function makeJardim(s){
  world.npcs=[{x:6.3,z:12.4,role:'Aluno',color:'#85b7c7',way:[[6.3,12.4],[8.1,12.0],[7.5,13.5],[5.0,12.7]]},{x:10,z:8.6,role:'Professora',color:'#dc919b',way:[[10,8.6],[9.7,6.8],[14.8,6.8],[14.4,11.9]]},{x:18,z:11,role:'Aluno',color:'#e0af6c',way:[[18,11],[20,11],[20,13.1],[17.8,13.5]]},{x:12.5,z:16,role:'Aluno',color:'#96c280',way:[[12.5,16],[13.8,14.9],[14,18.4],[11,18.5]]},{x:5.0,z:12.9,role:'Aluno',color:'#a8a0d1',way:[[5,12.9],[6.7,11.4],[7.1,13.5],[4.8,13.3]]}];
  if(s.helpers)world.npcs.push({x:10,z:15,role:'Equipe',color:'#5ab893',way:[[10,15],[10.1,14],[11.1,14.8],[11.2,16]]});world.blocks.push(R(10.3,14,.95,.75),R(17,12.8,1.1,.8));expandedSector(m,world,s);return world
 }
-export function makeWorld(s,area='campus'){
+export function makeWorld(s,area='campus',opts={}){
  if(area==='campus'&&s.campus==='jardim')return finalizeWorld(makeJardim(s));
  let m=new Mesh(typeof innerWidth!=='undefined'&&innerWidth<700?.71:1),world={mesh:m,blocks:[],nodes:[],npcs:[],bounds:campusBounds(s),area,title:'Escola de DobraCity · SP'};
  if(area!=='campus'){
@@ -328,7 +328,7 @@ export function makeWorld(s,area='campus'){
  world.nodes.push(N('woodstock',23.5,14.7,'Madeira reutilizável','🪵','collect',{item:'wood',height:1.1}));
  for(let i=0;i<5;i++){m.box(31.2+i*.36,.35,13.9,.27,.58,.62,'#91a4a3');m.box(31.2+i*.36,.65,13.9,.31,.1,.67,'#c5d2c5')}
  world.nodes.push(N('metalstock',32.1,14.7,'Metal reutilizável','🔩','collect',{item:'metal',height:1.1}));
- paving(m,18,27.7,8,5.2,'plaza');pergola(m,world,21,27.4,2.7,2.15);fountain(m,18,27.8);world.blocks.push(R(18,27.8,1.85,1.85));world.romanceBench=LOVE_BENCH;bench(m,LOVE_BENCH.x,LOVE_BENCH.z,LOVE_BENCH.width);bench(m,21,27.5);world.blocks.push(R(LOVE_BENCH.x,LOVE_BENCH.z,LOVE_BENCH.width,.55),R(21,27.5,1.5,.55));world.nodes.push(N('rafael',15.2,28.55,'Rafael','❤️','romance',{height:1.95,labelX:LOVE_BENCH.rafael.x,labelZ:LOVE_BENCH.rafael.z}),N('rest',18,25.9,'Praça de convivência','🌳','lesson',{height:.5,bonus:8,minLevel:3}));
+ paving(m,18,27.7,8,5.2,'plaza');pergola(m,world,21,27.4,2.7,2.15);fountain(m,18,27.8);world.blocks.push(R(18,27.8,1.85,1.85));world.romanceBench=LOVE_BENCH;if(!opts.coupleArt)bench(m,LOVE_BENCH.x,LOVE_BENCH.z,LOVE_BENCH.width);else shadow(m,LOVE_BENCH.x,LOVE_BENCH.z,1.15,.3);bench(m,21,27.5);world.blocks.push(R(LOVE_BENCH.x,LOVE_BENCH.z,LOVE_BENCH.width,.55),R(21,27.5,1.5,.55));world.nodes.push(N('rafael',15.2,28.55,'Rafael','❤️','romance',{height:1.95,labelX:LOVE_BENCH.rafael.x,labelZ:LOVE_BENCH.rafael.z}),N('rest',18,25.9,'Praça de convivência','🌳','lesson',{height:.5,bonus:8,minLevel:3}));
  playground(m,world,32.5,27.9);paving(m,32.5,25.8,1.3,.66);world.nodes.push(N('sports',32.5,25.65,'Parquinho infantil','🛝','lesson',{height:.6,bonus:14,minLevel:5}));
  building(m,5,27,5.8,3.8,2.3,'#d499a7');world.blocks.push(R(5,27,5.9,3.9));world.nodes.push(N('community',5,29.5,'Centro de atividades','🎨','lesson',{height:2.3,labelX:5,labelZ:28,bonus:22,minLevel:8}));
  for(let [x,z] of [[21,1.5],[34.7,1.5],[34.5,17],[20.8,12.2],[2,22],[2,30.3],[10,30.5],[13,21.1],[23.5,29.9],[34.2,30.5]]){tree(m,x,z,.85);world.blocks.push(R(x,z,.6,.6))}
