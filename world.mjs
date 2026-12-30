@@ -1,3 +1,4 @@
+import {TRANSIT_APRON_DEPTH,transitStopSpec} from './transit.mjs';
 import {CITY_BOUNDS,CITY_SPAWN,CITY_ROOMS} from './city.mjs';
 import {campusBounds,expansionStatus,expansionPlots} from './expansion.mjs';
 import {LOVE_BENCH} from './romance.mjs';
@@ -325,11 +326,11 @@ function streetShop(m,w,x,z,width,depth,accent,kind){
 // Shared transit stop: face the boarding direction, with a clear platform outside
 // the shelter footprint. Campus boarding points stay fixed; older city saves
 // retain their saved position, and new arrivals use the roadside platform.
-function busStop(world,{x,z,turn=false,reverse=false,boarding,destination,id}){
+function busStop(world,{x,z,turn=false,reverse=false,boarding,destination,id,apron=false,laneZ,heading=0}){
  const m=world.mesh,angle=turn?Math.PI/2:reverse?Math.PI:0,point=(a,b)=>turn?{x:x+b,z:z-a}:reverse?{x:x-a,z:z-b}:{x:x+a,z:z+b};
  const B=(a,y,b,width,height,depth,color)=>{const q=point(a,b);m.box(q.x,y,q.z,width,height,depth,color,angle)};
  const bounds=(a,b,width,depth)=>{const q=point(a,b);return R(q.x,q.z,turn?depth:width,turn?width:depth)};
- const pad=bounds(0,.70,2.98,3.20),base=paving(m,pad.x,pad.z,pad.w,pad.d,'plaza')+.015;
+ const pad=bounds(0,apron?.27:.70,2.98,apron?2.08:3.20),base=paving(m,pad.x,pad.z,pad.w,pad.d,'plaza')+.015;
  const top=base+2.24,frame='#325d66',accent='#287da1',panel='#b4d5da',cream='#f8f5e7';
  // Low curb, tactile boarding strip and the sheltered waiting bench.
  B(0,base+.025,.02,2.48,.05,1.22,'#afb9b5');
@@ -362,12 +363,27 @@ function busStop(world,{x,z,turn=false,reverse=false,boarding,destination,id}){
  const footprint=bounds(0,0,2.47,1.30);
  world.blocks.push(footprint,R(sign.x,sign.z,.18,.18));
  (world.lights??=[]).push({x,y:top-.14,z,r:4.3});
- world.busStop={footprint,platform:pad,boarding:{...boarding},destination,id};
+ world.busStop={footprint,platform:pad,boarding:{...boarding},destination,id,...transitStopSpec(boarding,{laneZ,heading,approach:10.5,departure:10.5})};
  return {height:top+.32,labelX:x,labelZ:z};
 }
 function cityDeparture(w,s){
- const boarding=s.campus==='jardim'?{x:12.5,z:22.2}:{x:10,z:17.65};
- const label=busStop(w,{x:boarding.x-1.5,z:boarding.z,turn:true,boarding,destination:'TaquaCity',id:'city-gate'});
+ // The stop now lives outside the south gate in a dedicated pedestrian apron.
+ // Old campus buildings and save coordinates are untouched. The road is reserved
+ // for scripted vehicle movement; the fence has a real, accessible gate gap.
+ const m=w.mesh,width=w.bounds.w,core=w.bounds.d-TRANSIT_APRON_DEPTH,gateX=width/2,boarding={x:gateX,z:core+1.02},laneZ=core+3.28;
+ m.box(width/2,-.37,core+TRANSIT_APRON_DEPTH/2,width+.65,.70,TRANSIT_APRON_DEPTH+.08,'#728d70');
+ m.box(width/2,-.035,core+TRANSIT_APRON_DEPTH/2,width,.13,TRANSIT_APRON_DEPTH,'#a6bf90');
+ paving(m,gateX,core+1.02,width-.3,2.04,'plaza');
+ m.plane(width/2,.068,core+3.50,width+.9,2.60,'#5e666a');
+ (m.mapSurfaces??=[]).push({x:width/2,z:core+3.50,w:width,d:2.6,y:.068,type:'road'});
+ m.plane(width/2,.073,core+2.22,width,.085,'#e9dfb4');m.plane(width/2,.073,core+4.78,width,.085,'#e9dfb4');
+ for(let x=.7;x<width;x+=1.65)m.plane(x,.076,core+4.15,.78,.07,'#f6d98b');
+ // Yellow curb marks the boarding bay. No vehicle crosses the school courtyard.
+ m.plane(gateX,.102,core+2.01,6.0,.15,'#e7bd6d');
+ for(let x=gateX-2.8;x<gateX+2.8;x+=.46)m.plane(x,.105,core+1.99,.26,.055,'#f8e5a1');
+ const fenceL=(gateX-1.55),fenceR=width-gateX-1.55;
+ w.blocks.push(R(fenceL/2,core+.02,fenceL,.16),R(gateX+1.55+fenceR/2,core+.02,fenceR,.16),R(width/2,core+3.68,width+1,3.05));
+ const label=busStop(w,{x:gateX-2.42,z:core+.78,boarding,destination:'TaquaCity',id:'city-gate',apron:true,laneZ,heading:0});
  w.nodes.push(N('city-gate',boarding.x,boarding.z,'Ponto de ônibus · TaquaCity','🚌','cityTravel',label));return w
 }
 export function makeTaquaCity(){
@@ -388,7 +404,7 @@ export function makeTaquaCity(){
  for(let [x,z] of [[1.3,1.4],[9,1.1],[17.4,1.4],[24.6,1.4],[1.2,16.2],[25,16.2],[7.5,20.7],[18.4,20.7],[25,20.8]]){tree(m,x,z,.84);w.blocks.push(R(x,z,.55,.55))}
  for(const x of [2.1,9.7,16.6,24]){pathLamp(m,w,x,8.9);pathLamp(m,w,x,14.05)}
  raisedBed(m,w,10.4,16.0,1.7,.65,1);raisedBed(m,w,15.6,16.0,1.7,.65,2);
- const stopLabel=busStop(w,{x:CITY_SPAWN.x,z:CITY_SPAWN.z+1.5,reverse:true,boarding:CITY_SPAWN,destination:'DobraCity',id:'city-return'});
+ const stopLabel=busStop(w,{x:CITY_SPAWN.x,z:CITY_SPAWN.z+1.5,reverse:true,boarding:CITY_SPAWN,destination:'DobraCity',id:'city-return',laneZ:12.82,heading:Math.PI});
  // Home wardrobe building, accessible without spending school money.
  building(m,22.3,18.1,4.55,3.25,2.35,'#d3a38f','#a8694c');w.blocks.push(R(22.3,18.1,4.85,3.55));
  w.nodes.push(
