@@ -287,7 +287,7 @@ try{
  await town.locator('#close').click();await town.locator('[data-panel="tasks"]').click();await action('missionClaim:style:first-outfit');ts=await townSave();assert.equal(ts.city.balance,163);assert.equal(ts.cash,321);await town.locator('#close').click();
  await cityMenu('gotoGym');await modalTitle('Academia Movimento');await action('startGym');await workoutPhase('exercise');assert.match(await town.locator('#action-title').innerText(),/Treino de caminhada/);
  await town.locator('#action').click();await workoutEnd();ts=await townSave();assert.equal(ts.city.balance,163);assert.equal(ts.city.training,0);
- await town.locator('[data-panel="map"]').click();await action('local:gym-strength');await modalTitle('Academia Movimento');assert.match(await town.locator('#panel-body').innerText(),/Treino funcional/);
+ await town.locator('[data-panel="map"]').click();await town.locator('.plan-pin[data-act="local:gym-strength"]').click();await modalTitle('Academia Movimento');assert.match(await town.locator('#panel-body').innerText(),/Treino funcional/);
  await action('startGym');await workoutPhase('exercise');await town.reload({waitUntil:'domcontentloaded'});await town.waitForSelector('#loading',{state:'hidden',timeout:60000});
  ts=await townSave();assert.equal(ts.city.balance,163);assert.equal(ts.city.training,0);assert.equal(ts.city.room,'city-gym');assert.match(await town.locator('#action-title').innerText(),/Treino funcional/);
  await town.locator('#action').click();await modalTitle('Academia Movimento');await action('startGym');await workoutPhase('exercise');await workoutEnd();
