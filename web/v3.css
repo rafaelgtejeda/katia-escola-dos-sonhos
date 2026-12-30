@@ -233,3 +233,6 @@
 
 /* Transit stops use a distinct map overlay without changing the map's hit targets. */
 .plan-shape.plan-transit{background:#3988a8;border:1px solid #21566f;box-shadow:inset 0 2px #a4d3e3}.plan-pin.plan-transit-pin{background:#e9f7ff;border-color:#2b7895;box-shadow:0 2px 4px #2b789544}
+
+/* No leftover activity text after cancellation; actual gains are animated explicitly. */
+.gain:not(.pop){visibility:hidden}

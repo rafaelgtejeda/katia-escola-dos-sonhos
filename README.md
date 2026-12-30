@@ -244,3 +244,6 @@ Profundidades separadas para pavimentos, toldos, bandeiras e escorregador; desem
 ### Versão 9.2.0
 A campanha original continua disponível no diário de missões. O novo motor de objetivos mantém estado serializável e oferece temporadas, missões contextuais, histórico, atribuição à equipe e recompensas registradas no relatório financeiro. O banco do casal usa atlas de oito direções e etapas de encontro, mantendo o sistema de relacionamento e o bônus original.
 Para atualizar a PWA, abra Configurações → Verificar; se houver atualização, toque em Atualizar. Não apague o armazenamento. A distribuição estática usa módulos imutáveis por versão e o cache antigo permanece disponível durante a transição.
+
+### Coleta e indicadores (10.0.0-beta.5)
+As regras de coleta e apresentação compartilham o mesmo estado de movimento: ao caminhar, frear, usar teclado/joystick, entrar em encontro ou abrir menu, a notificação local de coleta é encerrada. A ação por proximidade só reaparece após 160 ms parada. Os locais continuam identificados pelos nomes, e renda passiva é indicada separadamente.

@@ -1,6 +1,12 @@
 # Kátia: Escola dos Sonhos — histórico
 Jogo original de gerenciamento escolar, em português brasileiro.
 
+## 10.0.0-beta.5 — Coleta sem falso indicador
+
+- Movimento por rota, teclado, joystick (inclusive pequenos deslocamentos e frenagem), encontro, menu e pausa interrompem a coleta e o efeito correspondente. O indicador de ação e o destaque do recurso só voltam após 160 ms parada; a ação expressa de chegada permanece disponível.
+- Nomes dos recursos no mapa são referências fixas, sem ícone de coleta; o ícone aparece na ação contextual e no ganho real. Renda de funcionários e horta permanece separada como verba, sem indicar coleta da Kátia.
+- Testes de lógica em quatro frequências e cenário de interação no navegador; a homologação em Android físico permanece pendente.
+
 ## 10.0.0-beta.4 — Pontos de ônibus
 
 - Paradas cobertas nos dois campi de DobraCity e em TaquaCity, com banco, placa de transporte, faixa tátil, iluminação e área de embarque.

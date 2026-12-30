@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {collectionReady,stationaryTime} from '../web/collection.mjs';
+import {collectionReady,stationaryTime,collectionMovement,collectionBlocked,collectionContext,COLLECTION_SETTLE_SECONDS} from '../web/collection.mjs';
 import {advanceBenchGaze} from '../web/couple-animation.mjs';
 import {journeyGoal,journeyStep} from '../web/journey.mjs';
 import {makeWorld} from '../web/world.mjs';
@@ -16,3 +16,25 @@ goal=journeyGoal('classroom','lesson');for(const [area,id,final] of [['city-gym'
 goal=journeyGoal('home');assert.equal(journeyStep(goal,'city-boutique',scene('city-boutique')).node.id,'city-exit');assert.equal(journeyStep(goal,'city',scene('city')).node.id,'home');
 for(const [area,r] of Object.entries(CITY_ROOMS)){const w=makeWorld(s,area),solid=spatialCollision(w.blocks,w.bounds);for(const a of w.nodes)for(const b of w.nodes)if(a!==b)assert(planWalk(a,b,solid,w.bounds).length,area+' '+a.id+' → '+b.id)}
 console.log('PASS: intentional collection, gaze, multi-scene journeys and room route clearance.');
+
+// The movement predicate is shared by the player, the contextual HUD and feedback.
+for(const intent of [{pathLength:1},{keys:{ArrowLeft:true,ArrowRight:true}},{joy:{x:.001,z:0}},{pointerActive:true},{velocity:{x:.04,z:0}}]){
+ assert(collectionMovement(intent));
+ const state={...base,moving:collectionMovement(intent)};
+ assert(!collectionReady(state));assert(!collectionReady({...state,manual:true}));assert.equal(collectionContext(near,state),null);assert(collectionBlocked(state));
+}
+for(const blocked of [{walking:true},{modal:true},{paused:true},{encounter:true}]){
+ assert(!collectionReady({...base,...blocked}));assert.equal(collectionContext(near,{...base,...blocked}),null);
+}
+assert(!collectionMovement({velocity:{x:.001,z:0}}));
+assert.equal(collectionContext(near,{...base,stationary:.08}),null);
+assert.equal(collectionContext(near,base),near);
+assert.equal(collectionContext({kind:'enter'},{moving:true}).kind,'enter');
+for(const hz of [12,30,60,120]){
+ let steady=COLLECTION_SETTLE_SECONDS,awards=0;
+ for(let i=0;i<hz*2;i++){const moving=collectionMovement({joy:{x:.005,z:0}});steady=stationaryTime(steady,1/hz,false,moving);if(collectionReady({...base,stationary:steady,moving}))awards++}
+ assert.equal(awards,0);assert.equal(steady,0);
+ for(let i=0;i<hz;i++)steady=stationaryTime(steady,1/hz,false,false);
+ assert(collectionReady({...base,stationary:steady}));
+}
+console.log('PASS: slow joystick, braking, path, opposing keys, paused/modal/encounter, intentional collection HUD at 12/30/60/120 Hz.');

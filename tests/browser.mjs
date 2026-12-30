@@ -7,6 +7,7 @@ import {createRequire} from 'node:module';
 const {chromium}=createRequire(import.meta.url)('playwright');
 const version=JSON.parse(await readFile(new URL('../package.json',import.meta.url),'utf8')).version;
 import {DEFAULT} from '../web/model.mjs';
+import {makeWorld} from '../web/world.mjs';
 const root=resolve('pages-dist'),types={'.html':'text/html','.mjs':'text/javascript','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.mp3':'audio/mpeg','.webmanifest':'application/manifest+json'};
 const server=createServer(async(req,res)=>{try{const pathname=new URL(req.url,'http://localhost').pathname;const file=resolve(root,'.'+(pathname==='/'?'/index.html':pathname));if(!file.startsWith(root+sep))throw Error('bad path');res.setHeader('Content-Type',types[extname(file)]||'application/octet-stream');res.end(await readFile(file));}catch{res.statusCode=404;res.end()}});
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
@@ -148,6 +149,24 @@ try{
  console.log('PASS: Chromium mobile, CPU quality modes without reload, touch sizing, position/cash persistence, offline reload, audio cache, school stock transfers and four projects.');
  if(process.env.KATIA_SCREENSHOT)await page.screenshot({path:process.env.KATIA_SCREENSHOT});
  await ctx.close();
+ // Resource proximity is a location, not a collection animation while moving.
+ const collectContext=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
+ const collectPage=await collectContext.newPage(),collectErrors=[];collectPage.on('pageerror',e=>collectErrors.push(e.message));
+ const collectSeed={...DEFAULT(),graphics:'cpu',sound:false,autoCollect:false};
+ const paperNode=makeWorld(collectSeed,'campus').nodes.find(n=>n.id==='paper');
+ collectSeed.location={campus:'municipal',area:'campus',x:paperNode.x,z:paperNode.z};
+ await collectPage.addInitScript(state=>{if(!localStorage.getItem('katia-school-v3'))localStorage.setItem('katia-school-v3',JSON.stringify(state))},collectSeed);
+ await collectPage.goto(url,{waitUntil:'domcontentloaded'});await collectPage.waitForSelector('#loading',{state:'hidden',timeout:60000});
+ await collectPage.waitForFunction(()=>document.querySelector('#action-title').textContent.includes('Coletar papel'),null,{timeout:15000});
+ await collectPage.locator('#action').click();
+ await collectPage.waitForFunction(()=>document.querySelector('#gain').dataset.kind==='collection',null,{timeout:5000});
+ await collectPage.keyboard.down('ArrowLeft');await collectPage.keyboard.down('ArrowRight');
+ await collectPage.waitForFunction(()=>!document.querySelector('#action-title').textContent.includes('Coletar')&&document.querySelector('#gain').dataset.kind!=='collection',null,{timeout:5000});
+ assert(await collectPage.locator('#action').isDisabled());assert.equal(await collectPage.locator('[data-node="paper"].near').count(),0);
+ await collectPage.keyboard.up('ArrowLeft');await collectPage.keyboard.up('ArrowRight');
+ await collectPage.waitForFunction(()=>document.querySelector('#action-title').textContent.includes('Coletar papel'),null,{timeout:15000});
+ assert.deepEqual(collectErrors,[]);await collectContext.close();
+ console.log('PASS: active resource prompt and collection gain cancel on movement input; prompt returns only after stopping.');
  // Full romance encounter on the municipal plaza, then a reload during the active boost.
  const loveContext=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});
  const lovePage=await loveContext.newPage(),loveErrors=[];
