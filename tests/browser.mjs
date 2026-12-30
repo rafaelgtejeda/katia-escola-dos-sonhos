@@ -65,7 +65,7 @@ try{
  assert.match(await page.locator('#panel-body').innerText(),/pessoas em atividade/);
  await page.locator('#close').click();
  await page.locator('#settings').click();
- assert.match(await page.locator('#panel-title').innerText(),/9\.0\.1/);
+ assert.match(await page.locator('#panel-title').innerText(),/9\.2\.0/);
  assert.equal(await page.locator('[data-act="checkUpdate"]').count(),1);
  await page.locator('[data-act="compactHUD"]').click();assert(await page.locator('#game').evaluate(el=>el.classList.contains('compact-hud')));
  await page.locator('[data-act="compactHUD"]').click();assert(!(await page.locator('#game').evaluate(el=>el.classList.contains('compact-hud'))));

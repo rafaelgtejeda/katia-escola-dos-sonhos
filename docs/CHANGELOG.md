@@ -244,3 +244,11 @@ A exportação pública contém os atlas WebP usados pelo jogo; os três PNGs an
 - WebGL usa profundidade estrita e atributos compatíveis com sprites sentados; CPU mantém o primeiro fragmento em empate.
 - Etiquetas conservam posição válida e têm atraso de 130 ms para reaparecer; personagens seguem altura das superfícies sem alterar colisões.
 - Cache e release estática renovados; regressões adicionais para estabilidade visual.
+
+## 9.2.0 — Sincronização GitHub Pages e evolução das missões
+
+- Base preservada: todos os sistemas da versão 9.0.1 (campanha, estoque, fluxo escolar, gestão, expansão, relacionamento, salvamento, renderização e PWA).
+- Diário com missões simultâneas, objetivos contextuais, sete temporadas, histórico, fixação, delegação e recompensas contabilizadas na gestão. As missões não substituem a campanha original. As missões completas do dia são liquidadas antes do fechamento do relatório.
+- Banco do casal com quatro atlas de oito ângulos e transição de aproximação, sentar e carinho; sprites e geometria anteriores permanecem como fallback. Preservados os diálogos, memórias, multiplicador e cooldown da versão 9.0.1.
+- Página e módulos com versão imutável; cache PWA 9.2.0 e verificação do service worker sem cache HTTP. Dados locais permanecem no mesmo armazenamento.
+- TaquaCity e economia pessoal são uma expansão futura, não incluída nesta versão.

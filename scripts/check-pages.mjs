@@ -12,6 +12,7 @@ for(const path of assets)assert(existsSync(join(root,path==='/'?'index.html':pat
 const manifest=JSON.parse(readFileSync(join(root,'manifest.webmanifest'),'utf8'));
 for(const icon of manifest.icons)assert(existsSync(join(root,icon.src)),icon.src);
 for(const module of readdirSync(join(root,release)).filter(n=>n.endsWith('.mjs'))){
+ assert(assets.includes('/'+release+'/'+module),module+' not cached in release');
  const text=readFileSync(join(root,release,module),'utf8');
  for(const [,dependency] of text.matchAll(/from\s*['"]\.\/([^'"]+)['"]/g))assert(existsSync(join(root,release,dependency)),module+' imports missing '+dependency);
 }
