@@ -5,6 +5,7 @@ import {readFile} from 'node:fs/promises';
 import {extname,resolve,sep} from 'node:path';
 import {createRequire} from 'node:module';
 const {chromium}=createRequire(import.meta.url)('playwright');
+const version=JSON.parse(await readFile(new URL('../package.json',import.meta.url),'utf8')).version;
 import {DEFAULT} from '../web/model.mjs';
 const root=resolve('pages-dist'),types={'.html':'text/html','.mjs':'text/javascript','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.mp3':'audio/mpeg','.webmanifest':'application/manifest+json'};
 const server=createServer(async(req,res)=>{try{const pathname=new URL(req.url,'http://localhost').pathname;const file=resolve(root,'.'+(pathname==='/'?'/index.html':pathname));if(!file.startsWith(root+sep))throw Error('bad path');res.setHeader('Content-Type',types[extname(file)]||'application/octet-stream');res.end(await readFile(file));}catch{res.statusCode=404;res.end()}});
@@ -65,7 +66,7 @@ try{
  assert.match(await page.locator('#panel-body').innerText(),/pessoas em atividade/);
  await page.locator('#close').click();
  await page.locator('#settings').click();
- assert.match(await page.locator('#panel-title').innerText(),/9\.2\.0/);
+ assert.equal(await page.locator('#panel-title').innerText(),'Configurações · '+version);
  assert.equal(await page.locator('[data-act="checkUpdate"]').count(),1);
  await page.locator('[data-act="compactHUD"]').click();assert(await page.locator('#game').evaluate(el=>el.classList.contains('compact-hud')));
  await page.locator('[data-act="compactHUD"]').click();assert(!(await page.locator('#game').evaluate(el=>el.classList.contains('compact-hud'))));
