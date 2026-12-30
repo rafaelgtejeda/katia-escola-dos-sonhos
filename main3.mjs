@@ -1,10 +1,10 @@
 import {APPAREL_ATLASES,SPORTSWEAR,apparelFrame} from './apparel.mjs';
-import {WORKOUTS,startWorkout,advanceWorkout,workoutFrame,cancelWorkout,workoutStatus} from './workout.mjs';
+import {WORKOUTS,startWorkout,advanceWorkout,workoutFrame,cancelWorkout,workoutStatus,settleWorkout} from './workout.mjs';
 import {startBusTrip,advanceBusTrip,setBusDestination,busFrame,busStatus,busPhase,TRANSIT_APRON_DEPTH} from './transit.mjs';
 import {drawBus} from './bus-art.mjs';
 import {CITY_RULES,CITY_SPAWN,CITY_ROOMS,DRESSES,cityState,cityScene,isCityScene,enterCityRoom,exitCityRoom,visitCity,leaveCity,rememberCityPosition,workCredit,settlePersonalSalary,purchaseDress,equipDress,activeDress,cityTrain,fitnessActive,personalLedgerLabel,salaryStatus} from './city.mjs';
 import {collectionReady,stationaryTime,collectionMovement,collectionBlocked,collectionContext} from './collection.mjs';
-import {GAME_VERSION,RELEASE_DESCRIPTION} from './version.mjs';
+import {GAME_VERSION,RELEASE_DESCRIPTION,isNewerVersion} from './version.mjs';
 import {journal,missionState,syncMissions,pinnedMission,personalMissionFocus,pinMission,claimMission,delegateMission,eligibleWorkers,missionTitle,SEASONS,missionEvent} from './mission-engine.mjs';
 import {beginEncounter,stepEncounter,encounterFrame,ease,advanceBenchGaze} from './couple-animation.mjs';
 import {EXPANSION,EXPANSION_ROOMS,expansionStatus,campusBounds,hasExpansionRoom,canExpand,expandCampus,canBuildExpansion,buildExpansionRoom,expansionComplete,claimExpansion} from './expansion.mjs';
@@ -155,14 +155,17 @@ function beginGym(){
  $('game').classList.add('in-workout');persist();nearest();return true;
 }
 function finishGym(){
- const session=gymSession;if(!session)return;const ok=session.completed&&!session.cancelled&&cityTrain(s);
+ const session=gymSession;if(!session)return;const ok=session.rewarded===true;
  p={...session.spec.safe};gymSession=null;gymVisual=null;follow=gymView?.follow??false;zoom=gymView?.zoom??1;gymView=null;
  $('game').classList.remove('in-workout');delete $('game').dataset.workoutPhase;clearMove();stationary=0;dirty=true;persist();nearest();
  if(ok){sfx('reward');toast('Treino concluído! +10% de ritmo por 2 horas do jogo.');gain('−'+CITY_RULES.gymCost+' 👛 · Academia')}
  else toast('Treino encerrado sem cobrança.');
 }
 function tickGym(dt){
- if(!gymSession)return;if(advanceWorkout(gymSession,dt)){finishGym();return}
+ if(!gymSession)return;const done=advanceWorkout(gymSession,dt);
+ // Persist at the exercise boundary, not after the cosmetic dismount.
+ if(settleWorkout(gymSession,()=>cityTrain(s))){dirty=true;persist()}
+ if(done){finishGym();return}
  const before=p;gymVisual=workoutFrame(gymSession);p={...gymVisual.player};walking=gymVisual.walking;angle=gymVisual.angle;
  if(walking)gait=advanceGait(gait,Math.max(dist(before,p),gymVisual.stride*dt));
  $('game').dataset.workoutPhase=gymVisual.phase;nearest();
@@ -308,7 +311,7 @@ function configureQuality(){quality=makeQuality(mobile(),!!renderer?.software,s.
 function simulate(dt){motion.begin(p);if(busTrip)tickTransit(dt);else if(gymSession)tickGym(dt);else{tickLove(dt);move(dt)}updateNPC(dt);const bench=world.romanceBench,node=world.nodes.find(n=>n.kind==='romance');benchGaze=advanceBenchGaze(benchGaze,p,bench&&node?{...node,benchX:bench.x,benchZ:bench.z}:null,dt,!!loveScene);clockCarry+=dt*4;while(clockCarry>=1){s.minutes++;clockCarry--;const earned=settlePersonalSalary(s);if(earned){dirty=true;persist();gain('+'+earned+' 👛 · Salário da Kátia','income');toast('Salário recebido na carteira pessoal!')}if(s.minutes>=1440){let expiring=settleExpiringRewards(s);for(let v of journal(s))if(v.ready&&!v.personal&&v.season===undefined&&v.id!=='secret:heart'){let r=claimMission(s,v.id);if(r){expiring.claims++;expiring.amount+=r.cash}}closeReport(s);s.minutes=0;s.day++;startReport(s);supplyNetwork(s);ensureDaily();weekly(s);eventProgress(s);let pay=settleDay(s);dirty=true;toast('Novo dia: '+currentEvent().name+' '+currentEvent().icon+(pay?.pay?' · Folha 🪙 '+pay.pay:'')+(expiring.amount?' · Recompensas +'+expiring.amount:''));if(expiring.claims)persist()}}
  let minute=s.day*1440+s.minutes;if(previousMinute!==minute){previousMinute=minute;backgroundActivities();if(tickOperations(s))dirty=true}}
 function frame(now){let startedAt=performance.now(),dt=Math.max(0,Math.min(.20,(now-last)/1000));last=now;if(!paused){
- if(!modal){t+=dt;stepper.advance(dt,simulate)}else{stepper.reset();snapMotion();if(modal==='fitting'&&fittingWalking&&now-fittingLast>=120){fittingGait=(fittingGait+1)%4;fittingLast=now;renderDressPreviews()}}
+ if(!modal){t+=dt;stepper.advance(dt,simulate)}else{stepper.reset();snapMotion();if(modal==='fitting'&&fittingWalking&&now-fittingLast>=120){const steps=Math.floor((now-fittingLast)/120);fittingGait=(fittingGait+steps)%4;fittingLast+=steps*120;renderDressPreviews()}}
  let ms=Date.now();if(now>=nextBookkeeping){nextBookkeeping=now+250;syncLoveHUD();let income=gardenIncome(s,ms-lastGarden);lastGarden=ms;if(income){dirty=true;gain('+'+income+' 🪙 · Verba escolar: horta','income')}}
  if(dirty&&now>=nextHud){refresh();nextHud=now+100}if(modal==='settings'&&now>=nextHud){let el=$('audio-status');if(el)el.textContent=gameAudio.status+' · '+gameAudio.buffers.size+'/6 efeitos carregados';nextHud=now+350}
  if(ms-lastSave>10000)persist();
@@ -352,11 +355,12 @@ function renderDressPreviews(){for(const el of document.querySelectorAll('[data-
  if(art.outfit){const pixels=ctx.getImageData(0,0,el.width,el.height);for(let i=0;i<pixels.data.length;i+=4){if(pixels.data[i+3]<10)continue;const v=uniformTint(pixels.data[i]/255,pixels.data[i+1]/255,pixels.data[i+2]/255,art.outfit);for(let j=0;j<3;j++)pixels.data[i+j]=Math.round(Math.max(0,Math.min(1,v[j]))*255)}ctx.putImageData(pixels,0,0)}
  el.dataset.angle=String(fit?fittingAngle:0);el.dataset.pose=pose;el.dataset.frame=String(art.row);
 }}
+const fittingDirections=['Frente','Frente esquerda','Esquerda','Costas esquerda','Costas','Costas direita','Direita','Frente direita'];
 function fittingPanel(){const d=fittingDress(fittingId);if(!d)return primary('Voltar','fitBack');
  const c=cityState(s),sport=d.id===SPORTSWEAR.id,owned=c.owned.includes(d.id),selected=c.outfit===d.id,atCounter=nearbyCityNode('boutique-counter');
- const action=sport?'<p>Conjunto gratuito, usado automaticamente durante o treino. A roupa anterior retorna no fim.</p>':owned?primary(selected?'✓ Selecionado':'Vestir agora','equipDress:'+d.id,selected||!isCityScene(area)):atCounter?primary('Comprar · 👛 '+d.price,'purchaseDress:'+d.id,!dressArtReady(d)||c.balance<d.price):primary('Ir ao caixa · 👛 '+d.price,'gotoBoutique');
- const dirs=['Frente','Frente esquerda','Esquerda','Costas esquerda','Costas','Costas direita','Direita','Frente direita'];
- return '<div class="fitting-stage"><canvas width="240" height="240" data-dress-preview="'+d.id+'" data-fitting-preview aria-label="'+d.name+'"></canvas><div class="fit-angle"><button class="btn" data-act="fitLeft" aria-label="Girar para esquerda">↶</button><span>'+dirs[fittingAngle]+'</span><button class="btn" data-act="fitRight" aria-label="Girar para direita">↷</button></div></div><h3>'+d.name+'</h3><p>'+d.desc+'</p>'+primary(fittingWalking?'Parar demonstração':'Ver caminhando','fitWalk')+action+primary('Voltar','fitBack');
+ const action=sport?'<p>Conjunto gratuito, usado automaticamente durante o treino. A roupa anterior retorna no fim.</p>':owned?primary(selected?'✓ Selecionado':'Vestir agora','equipDress:'+d.id,selected):atCounter?primary('Comprar · 👛 '+d.price,'purchaseDress:'+d.id,!dressArtReady(d)||c.balance<d.price):primary('Ir ao caixa · 👛 '+d.price,'gotoBoutique');
+
+ return '<div class="fitting-stage"><canvas width="240" height="240" data-dress-preview="'+d.id+'" data-fitting-preview aria-label="'+d.name+'"></canvas><div class="fit-angle"><button class="btn" data-act="fitLeft" aria-label="Girar para esquerda">↶</button><span id="fit-direction" aria-live="polite">'+fittingDirections[fittingAngle]+'</span><button class="btn" data-act="fitRight" aria-label="Girar para direita">↷</button></div></div><h3>'+d.name+'</h3><p>'+d.desc+'</p>'+primary(fittingWalking?'Parar demonstração':'Ver caminhando','fitWalk')+action+primary('Voltar','fitBack');
 }
 
 function showPanel(mode,focus){if(busTrip||gymSession)return;journey=null;hold=false;stationary=0;clearCollectionFeedback();profileRenderer=null;floating?.cancel();clearMove();joy={x:0,z:0};keys={};let previous=modal;modal=mode;frameStats.interrupt();syncLoop();updateClock();document.querySelectorAll('.dock button').forEach(b=>b.setAttribute('aria-expanded',String(b.dataset.panel===mode)));let title='',body='';
@@ -447,7 +451,7 @@ function act(a){
  if(a==='gotoReturn'){if(isCityScene(area))goCityNode('city-return');return}
  if(a==='gotoCityExit'){if(Object.hasOwn(CITY_ROOMS,area))goCityNode('city-exit');return}
  if(a.startsWith('tryDress:')){const d=fittingDress(a.slice(9));if(d&&dressArtReady(d)){fittingId=d.id;fittingSource=['boutique','wardrobe','fittingCatalog','gym'].includes(modal)?modal:'boutique';fittingAngle=0;fittingWalking=false;fittingGait=0;showPanel('fitting')}return}
- if(modal==='fitting'&&['fitLeft','fitRight','fitWalk','fitBack'].includes(a)){if(a==='fitBack'){showPanel(fittingSource);return}if(a==='fitLeft')fittingAngle=(fittingAngle+7)%8;if(a==='fitRight')fittingAngle=(fittingAngle+1)%8;if(a==='fitWalk'){fittingWalking=!fittingWalking;fittingGait=0;fittingLast=performance.now()}showPanel('fitting');return}
+ if(modal==='fitting'&&['fitLeft','fitRight','fitWalk','fitBack'].includes(a)){if(a==='fitBack'){showPanel(fittingSource);return}if(a==='fitLeft')fittingAngle=(fittingAngle+7)%8;if(a==='fitRight')fittingAngle=(fittingAngle+1)%8;if(a==='fitWalk'){fittingWalking=!fittingWalking;fittingGait=0;fittingLast=performance.now()}$('fit-direction').textContent=fittingDirections[fittingAngle];document.querySelector('[data-act="fitWalk"]').textContent=fittingWalking?'Parar demonstração':'Ver caminhando';renderDressPreviews();return}
  if(a.startsWith('purchaseDress:')){const d=DRESSES.find(v=>v.id===a.slice(14));if(d&&nearbyCityNode('boutique-counter')&&dressArtReady(d)&&purchaseDress(s,d.id)){dirty=true;persist();showPanel(modal==='fitting'?'fitting':'boutique');sfx('reward');toast('Vestido comprado e selecionado! 👗')}else toast('Aproxime-se do balcão ou confira o saldo.');return}
  if(a.startsWith('equipDress:')){const id=a.slice(11);if(equipDress(s,id==='default'?null:id)){dirty=true;persist();showPanel(['boutique','fitting','fittingCatalog'].includes(modal)?modal:'wardrobe');toast('Roupa selecionada!')}return}
  if(a==='startGym'){beginGym();return}
@@ -530,7 +534,7 @@ async function boot(){
 }
 let pendingUpdate=null,updateRegistration=null;
 async function checkUpdate(manual=false){
- if(manual){try{let res=await fetch(new URL('version.json',location.href),{cache:'no-store'});if(res.ok){let published=(await res.json()).version;if(typeof published==='string'&&published!==GAME_VERSION&&confirm('Versão publicada: '+published+'. Salvar progresso e atualizar agora?')){persist();if(!saveRepository.save(s)){toast('Não foi possível salvar. Atualização cancelada.');return}try{await updateRegistration?.update()}catch{}let url=new URL('./',location.href);url.searchParams.set('_v',published);location.href=url.href;return}}}catch{}}
+ if(manual){try{let res=await fetch(new URL('version.json',location.href),{cache:'no-store'});if(res.ok){let published=(await res.json()).version;if(isNewerVersion(published,GAME_VERSION)){if(!confirm('Versão publicada: '+published+'. Salvar progresso e atualizar agora?'))return;persist();if(!saveRepository.save(s)){toast('Não foi possível salvar. Atualização cancelada.');return}try{await updateRegistration?.update()}catch{}let url=new URL('./',location.href);url.searchParams.set('_v',published);location.href=url.href;return}}}catch{}}
  if(!updateRegistration){if(manual)toast('Atualização indisponível neste navegador.');return}
  try{await updateRegistration.update();if(manual){if(updateRegistration.waiting||pendingUpdate)toast('Nova versão disponível. Abra Configurações para atualizar.');else if(updateRegistration.installing)toast('Baixando nova versão…');else toast('Nenhuma atualização disponível neste endereço.')}}catch{if(manual)toast('Não foi possível verificar. Confira a conexão.')}
 }
