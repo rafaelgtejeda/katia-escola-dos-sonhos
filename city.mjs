@@ -1,7 +1,7 @@
 // TaquaCity's personal economy: deliberately independent of school cash/payroll.
 // All amounts are fictional in-game coins. Ledger is bounded for cloud saves.
 export const CITY_RULES=Object.freeze({initialSavings:150,salary:65,workGoal:3,shiftStart:360,shiftEnd:1110,gymCost:18,gymDuration:120,fitnessBoost:1.10});
-export const CITY_SPAWN=Object.freeze({x:3.1,z:18.6});
+export const CITY_SPAWN=Object.freeze({x:3.1,z:15.1});
 export const CITY_BOUNDS=Object.freeze({w:26,d:22});
 // Every room has a fixed, validated entrance and exterior return point.
 export const CITY_ROOMS=Object.freeze({
