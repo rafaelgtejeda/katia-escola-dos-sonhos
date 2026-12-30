@@ -1,6 +1,13 @@
 # Kátia: Escola dos Sonhos — histórico
 Jogo original de gerenciamento escolar, em português brasileiro.
 
+## 10.0.0-beta.6 — Ônibus animado e embarque
+
+- Paradas escolares transferidas para o lado de fora do portão sul, com calçada, faixa exclusiva de ônibus e acesso de pedestres; a geometria escolar anterior e os salvamentos permanecem válidos.
+- Ônibus cartoon verde-claro, modelo original com geometria de baixo custo integrada à câmera e iluminação, rodas em movimento, faróis, luz de freio, portas deslizantes e buzina de dois toques no mixer do jogo.
+- Viagem com 11 etapas de simulação, embarque e desembarque pelos degraus, transição entre cenas, bloqueio de ações duplicadas e continuidade de rotas guiadas. Salvar/fechar no percurso guarda a última parada segura, sem cobrança ou viagem duplicada.
+- Testes de geometria, colisões, várias frequências, estado da máquina e regressão de navegação em navegador; homologação em Android físico pendente.
+
 ## 10.0.0-beta.5 — Coleta sem falso indicador
 
 - Movimento por rota, teclado, joystick (inclusive pequenos deslocamentos e frenagem), encontro, menu e pausa interrompem a coleta e o efeito correspondente. O indicador de ação e o destaque do recurso só voltam após 160 ms parada; a ação expressa de chegada permanece disponível.

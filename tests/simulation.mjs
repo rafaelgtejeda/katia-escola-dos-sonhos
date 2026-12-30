@@ -12,7 +12,7 @@ let network=DEFAULT();assert.equal(unlockCampus(network,'jardim'),false);network
 console.log('PASS: multi-campus unlock and isolated construction, automated staff and migration.');
 import {createNPCs,tickNPC,npcStats,motivateNPC,STUDENTS} from '../web/npc.mjs';
 import {resourceAvailable,completeStaffTask,canHire} from '../web/model.mjs';
-let v5=DEFAULT();let map=makeWorld(v5);assert.deepEqual(map.bounds,{w:36,d:32});assert.equal(createNPCs(v5,map,p=>p).length,0);assert.equal(resourceAvailable(v5,'wood'),false);assert.equal(canHire(v5,'recycling'),false);
+let v5=DEFAULT();let map=makeWorld(v5);assert.deepEqual(map.bounds,{w:36,d:37.2});assert.equal(createNPCs(v5,map,p=>p).length,0);assert.equal(resourceAvailable(v5,'wood'),false);assert.equal(canHire(v5,'recycling'),false);
 v5.level=8;v5.xp=315;v5.cash=5000;assert.ok(hireStaff(v5,'recycling'));assert.ok(hireStaff(v5,'kitchen'));assert.ok(hireStaff(v5,'teaching'));assert.equal(resourceAvailable(v5,'wood'),true);assert.ok(resourceAvailable(v5,'metal'));assert.ok(!canHire(v5,'deputy'));
 const solidMap=(x,z,r=.17)=>x<.35+r||z<.35+r||x>map.bounds.w-.35-r||z>map.bounds.d-.35-r||map.blocks.some(o=>Math.abs(x-o.x)<o.w/2+r&&Math.abs(z-o.z)<o.d/2+r);
 const findFree=(pos)=>{if(!solidMap(pos.x,pos.z))return pos;for(let r=.3;r<8;r+=.3)for(let i=0;i<24;i++){let a=i*Math.PI/12,q={x:pos.x+r*Math.cos(a),z:pos.z+r*Math.sin(a)};if(!solidMap(q.x,q.z))return q}return {x:9,z:12}};

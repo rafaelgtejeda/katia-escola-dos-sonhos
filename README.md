@@ -247,3 +247,6 @@ Para atualizar a PWA, abra Configurações → Verificar; se houver atualizaçã
 
 ### Coleta e indicadores (10.0.0-beta.5)
 As regras de coleta e apresentação compartilham o mesmo estado de movimento: ao caminhar, frear, usar teclado/joystick, entrar em encontro ou abrir menu, a notificação local de coleta é encerrada. A ação por proximidade só reaparece após 160 ms parada. Os locais continuam identificados pelos nomes, e renda passiva é indicada separadamente.
+
+### Transporte animado (10.0.0-beta.6)
+A parada foi transferida para uma nova faixa pública de 5,2 unidades junto à saída dos campi; os prédios anteriores não foram deslocados. O transporte gratuito utiliza um ônibus cartoon original, buzina integrada ao volume de efeitos, abertura de portas, caminhada de embarque, subida no degrau, partida, transição, chegada e desembarque. A viagem bloqueia controles de locomoção e ações duplicadas até terminar. Em caso de fechamento do jogo, o progresso é salvo na parada segura mais recente, não dentro do veículo. Rotas para lojas e escola continuam depois do desembarque.

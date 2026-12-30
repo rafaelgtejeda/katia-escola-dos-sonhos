@@ -13,7 +13,7 @@ import {journeyGoal,journeyStep} from '../web/journey.mjs';
 const old=DEFAULT();assert(!expandCampus(old));assert(!buildExpansionRoom(old,'arts'));assert(!upgradeRoom(old,'music'));assert.equal(old.cash,50);
 assert.equal(UPGRADES.length,5);assert.equal(QUESTS.length,8);
 const state={...DEFAULT(),cash:5000,xp:855,level:20,built:UPGRADES.map(r=>r.id),unlockedCampuses:['municipal','jardim'],campusData:{municipal:{built:[]},jardim:{built:['garden','library','court']}}};startReport(state);
-assert(expandCampus(state));assert(!expandCampus(state));assert.equal(state.cash,4640);assert.deepEqual(campusBounds(state),{w:50,d:32});
+assert(expandCampus(state));assert(!expandCampus(state));assert.equal(state.cash,4640);assert.deepEqual(campusBounds(state),{w:50,d:37.2});
 assert(buildExpansionRoom(state,'arts'));assert(!buildExpansionRoom(state,'arts'));assert(buildExpansionRoom(state,'music'));assert.equal(state.cash,3960);assert.equal(state.built.length,5);
 assert(upgradeRoom(state,'arts'));assert.equal(roomRank(state,'arts'),1);assert.equal(state.cash,3870);
 assert(!claimExpansion(state));
@@ -34,7 +34,7 @@ for(const campus of ['municipal','jardim']){
  for(const rooms of [[],['arts'],['music'],['arts','music']]){
   const s={...base,expansion:{[campus]:{opened:true,rooms}}},w=makeWorld(s),solid=spatialCollision(w.blocks,w.bounds);
   assert.equal(w.bounds.w,original.bounds.w+14);
-  for(const n of original.nodes){let actual=w.nodes.find(a=>a.id===n.id);assert.equal(actual.x,n.x);assert.equal(actual.z,n.z)}
+  for(const n of original.nodes){if(n.id==='city-gate')continue; /* Transit stop follows the expanded south gate. */let actual=w.nodes.find(a=>a.id===n.id);assert.equal(actual.x,n.x);assert.equal(actual.z,n.z)}
   for(const r of EXPANSION_ROOMS){
    const node=w.nodes.find(n=>n.id===r.id);assert.equal(node.kind,rooms.includes(r.id)?'enter':'build');
    assert(node.x>original.bounds.w);assert(!solid(node.x,node.z,.46));assert(markerHeight(w,node)>.05);

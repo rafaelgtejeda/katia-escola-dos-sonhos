@@ -128,9 +128,18 @@ export class GameAudio{
   this.updateSession();this.statusText();
  }
  resumeFromGame(){this.systemPaused=false;this.resumePending=false;this.resumeEpoch++;this.lastResumeAttempt=0;for(const ch of Object.values(this.channels)){if(ch.failed&&(!ch.media||ch.media.paused)){ch.failed=false;ch.failedAt=0;ch.pending=false}}this.unlock()}
+ // Original two-tone bus horn, made in the existing game mixer. No background
+ // track or extra media element; mute, volume and Android lifecycle are respected.
+ busHorn(now,volume){
+  try{const ctx=this.ctx,g=ctx.createGain();g.connect(ctx.destination);const peak=Math.max(.002,.13*volume);
+   g.gain.setValueAtTime(.001,now);g.gain.exponentialRampToValueAtTime(peak,now+.035);g.gain.exponentialRampToValueAtTime(.001,now+.21);g.gain.setValueAtTime(.001,now+.27);g.gain.exponentialRampToValueAtTime(peak*.85,now+.30);g.gain.exponentialRampToValueAtTime(.001,now+.53);
+   let remaining=2;for(const [type,freq] of [['triangle',285],['square',381]]){const osc=ctx.createOscillator();osc.type=type;osc.frequency.setValueAtTime(freq,now);osc.frequency.exponentialRampToValueAtTime(freq*.97,now+.48);osc.connect(g);this.activeEffects.add(osc);osc.onended=()=>{this.activeEffects.delete(osc);try{osc.disconnect();if(--remaining===0)g.disconnect()}catch{}};osc.start(now);osc.stop(now+.55)}return true
+  }catch{return false}
+ }
  effect(cue='collect'){
   const s=audioSettings(this.state());if(!this.active||!s.sound||!this.ctx||this.ctx.state!=='running'||s.effectsVolume<=0)return false;
   const now=this.ctx.currentTime,prev=this.lastCue.get(cue)??-10,min=cue==='step'?.33:cue==='click'?.09:.13;if(now-prev<min)return false;this.lastCue.set(cue,now);
+  if(cue==='busHorn')return this.busHorn(now,s.effectsVolume);
   try{
    const b=this.buffers.get(cue),g=this.ctx.createGain();g.connect(this.ctx.destination);
    if(b){const src=this.ctx.createBufferSource();src.buffer=b;g.gain.value=s.effectsVolume*(cue==='step'?.24:cue==='click'?.40:.78);src.connect(g);this.activeEffects.add(src);src.onended=()=>{this.activeEffects.delete(src);src.disconnect();g.disconnect()};src.start();return true}

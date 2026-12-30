@@ -1,4 +1,5 @@
 // Optional campus expansion, independent of the five original campaign buildings.
+import {TRANSIT_APRON_DEPTH} from './transit.mjs';
 import {changeCash} from './management.mjs';
 export const EXPANSION=Object.freeze({cost:360,minLevel:8,minBuilt:3,width:14,reward:180,activityGoal:3});
 export const EXPANSION_ROOMS=Object.freeze([
@@ -17,7 +18,7 @@ export function expansionStatus(s,campus=s.campus){return record(validCampus(cam
 function write(s,value){if(!validCampus(s.campus))return false;if(!s.expansion||typeof s.expansion!=='object'||Array.isArray(s.expansion))s.expansion={};s.expansion[s.campus]=value;return true}
 export function sanitizeExpansion(s){s.expansion=Object.fromEntries((s.unlockedCampuses||['municipal']).filter(validCampus).map(id=>[id,expansionStatus(s,id)]));}
 export const hasExpansionRoom=(s,id,campus=s.campus)=>!!spec(id)&&expansionStatus(s,campus).rooms.includes(id);
-export function campusBounds(s,campus=s.campus){const jardim=campus==='jardim';return {w:(jardim?25:36)+(expansionStatus(s,campus).opened?EXPANSION.width:0),d:jardim?24:32}}
+export function campusBounds(s,campus=s.campus){const jardim=campus==='jardim';return {w:(jardim?25:36)+(expansionStatus(s,campus).opened?EXPANSION.width:0),d:(jardim?24:32)+TRANSIT_APRON_DEPTH}}
 export function canExpand(s){return validCampus(s.campus)&&!expansionStatus(s).opened&&s.level>=EXPANSION.minLevel&&s.built.length>=EXPANSION.minBuilt&&s.cash>=EXPANSION.cost}
 export function expandCampus(s){if(!canExpand(s))return false;changeCash(s,-EXPANSION.cost,'construction');write(s,{...expansionStatus(s),opened:true});s.xp+=25;return true}
 export function canBuildExpansion(s,id){const r=spec(id),e=expansionStatus(s);return !!r&&e.opened&&!e.rooms.includes(id)&&s.level>=r.minLevel&&s.cash>=r.cost}
