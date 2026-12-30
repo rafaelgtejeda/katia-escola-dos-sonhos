@@ -3,6 +3,8 @@ import {DEFAULT,loadGame,saveGame,UPGRADES} from '../web/model.mjs';
 import {CITY_RULES,CITY_SPAWN,CITY_ROOMS,DRESSES,cityState,cityScene,isCityScene,enterCityRoom,exitCityRoom,visitCity,leaveCity,rememberCityPosition,workCredit,settlePersonalSalary,purchaseDress,equipDress,activeDress,cityTrain,fitnessActive} from '../web/city.mjs';
 import {makeWorld} from '../web/world.mjs';
 import {route} from '../web/engine.mjs';
+import {planWalk,segmentFree} from '../web/navigation.mjs';
+import {mapHTML} from '../web/local-map.mjs';
 import {spatialCollision} from '../web/performance.mjs';
 import {journal,claimMission,syncMissions} from '../web/mission-engine.mjs';
 import {validateSnapshot} from '../web/save-tools.mjs';
@@ -33,6 +35,32 @@ for(const campus of ['municipal','jardim'])for(const built of [[],UPGRADES.map(x
 const w=makeWorld(DEFAULT(),'city'),solid=spatialCollision(w.blocks,w.bounds);
 assert.equal(w.area,'city');assert(!solid(CITY_SPAWN.x,CITY_SPAWN.z));assert.equal(w.nodes.length,5);
 for(const a of w.nodes)for(const b of w.nodes){assert(!solid(a.x,a.z),a.id);assert(route(a,b,solid,w.bounds,.35).length,a.id+' to '+b.id)}
+// Physical transit shelter and its separate boarding point. Keep every
+// destination reachable and the accessible path unobstructed in both campuses.
+for(const campus of ['municipal','jardim'])for(const built of [[],UPGRADES.map(x=>x.id)]){
+ const state={...DEFAULT(),campus,built,level:25};
+ const school=makeWorld(state),stop=school.busStop,gate=school.nodes.find(n=>n.id===stop.id),collision=spatialCollision(school.blocks,school.bounds);
+ assert.equal(stop.destination,'TaquaCity');assert.equal(stop.id,'city-gate');
+ assert.deepEqual({x:gate.x,z:gate.z},stop.boarding);assert(gate.label.includes('Ponto de ônibus'));
+ assert(school.blocks.includes(stop.footprint));assert(collision(stop.footprint.x,stop.footprint.z));
+ assert(!collision(gate.x,gate.z,.46));assert(!collision(gate.x,gate.z-.75,.46));
+ assert(segmentFree({x:gate.x,z:gate.z-.75},gate,collision));
+ const overlaps=(a,b)=>Math.abs(a.x-b.x)<(a.w+b.w)/2&&Math.abs(a.z-b.z)<(a.d+b.d)/2;
+ for(const b of school.blocks.slice(0,-2))assert(!overlaps(stop.footprint,b),'stop overlaps scenery');
+ assert(school.lights.some(l=>l.x===stop.footprint.x&&l.z===stop.footprint.z));
+ const map=mapHTML(school,gate,state,()=>0);assert(map.includes('plan-transit-pin'));assert(map.includes('plan-shape plan-transit'));assert(map.includes('Ir para Ponto de ônibus · TaquaCity'));
+ const from=campus==='municipal'?{x:9.6,z:12.3}:{x:12.2,z:14.3};assert(planWalk(from,gate,collision,school.bounds).length);
+}
+assert.equal(w.busStop.destination,'DobraCity');
+assert.deepEqual(w.busStop.boarding,CITY_SPAWN);assert(w.blocks.includes(w.busStop.footprint));
+assert(solid(w.busStop.footprint.x,w.busStop.footprint.z));assert(!solid(CITY_SPAWN.x,CITY_SPAWN.z,.46));
+assert(w.nodes.find(n=>n.id==='city-return').label.includes('Ponto de ônibus'));
+assert(mapHTML(w,CITY_SPAWN,DEFAULT(),()=>0).includes('Ir para Ponto de ônibus · DobraCity'));
+const oldArrival=validateSnapshot({...DEFAULT(),city:{...DEFAULT().city,location:'city',position:{x:3.1,z:18.6}}});
+assert.deepEqual(oldArrival.city.position,{x:3.1,z:18.6});assert(!solid(oldArrival.city.position.x,oldArrival.city.position.z));
+assert(planWalk(oldArrival.city.position,CITY_SPAWN,solid,w.bounds).length);
+assert.equal(makeWorld(DEFAULT(),'classroom').busStop,undefined);
+console.log('PASS: covered transit stops in both campuses and TaquaCity, physical collisions, lighting, map pins and clear boarding/arrival paths.');
 // Old beta.2 snapshots resume on the street, with the same outfit and funds.
 let legacy=DEFAULT();visitCity(legacy);legacy.city.owned=['teal'];legacy.city.outfit='teal';legacy.city.balance=92;delete legacy.city.room;delete legacy.city.places;
 legacy=validateSnapshot(legacy);assert.equal(cityScene(legacy),'city');assert.equal(legacy.city.balance,92);assert.equal(activeDress(legacy).id,'teal');assert.deepEqual(legacy.city.places,[]);

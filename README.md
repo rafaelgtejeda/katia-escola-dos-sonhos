@@ -2,7 +2,7 @@
 
 **Um jogo 3D original de gerenciamento escolar e evolução de uma comunidade, ambientado na cidade fictícia de DobraCity.**
 
-**Versão 10.0.0-beta.3 — TaquaCity e vida pessoal (prévia)** · Português brasileiro · JavaScript ES Modules · WebGL · PWA · Node.js para desenvolvimento
+**Versão 10.0.0-beta.4 — TaquaCity e vida pessoal (prévia)** · Português brasileiro · JavaScript ES Modules · WebGL · PWA · Node.js para desenvolvimento
 
 ## Sobre o jogo
 
@@ -15,7 +15,7 @@ Kátia começa com uma escola simples e transforma o campus coletando recursos, 
 - Trilha original, efeitos sonoros, volumes independentes e ajustes de desempenho.
 - Meta de 30 FPS no celular, limites WebGL de 30/60/120 FPS e monitor de desempenho em Configurações. O modo CPU tem meta máxima de 30 FPS e resolução adaptativa; o resultado real depende do hardware.
 - Salvamento automático local, backup JSON e instalação PWA quando suportada.
-- TaquaCity com viagens, boutique, academia e casa navegáveis; carteira pessoal e salário independentes da verba escolar, guarda-roupa e missões de exploração.
+- TaquaCity com viagens, boutique, academia e casa navegáveis; carteira pessoal e salário independentes da verba escolar, guarda-roupa e missões de exploração. Paradas de ônibus cobertas e integradas ao mapa permitem embarcar e retornar de graça.
 - Coleta por proximidade somente quando Kátia está parada; Rafael espera olhando para frente e volta o olhar para Kátia quando ela se aproxima.
 
 ## Publicação

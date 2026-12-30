@@ -219,4 +219,26 @@ try{
  assert.match(await expPage.locator('#world-title').innerText(),/SALA DE ARTES/i);
  assert.deepEqual(expErrors,[]);await expContext.close();
  console.log('PASS: mobile expansion purchase, construction, room upgrade, guided art activity and persisted room location.');
+ // The same real mobile UI handles boarding, return and save restoration, with
+ // no fare deducted and no second trip triggered just by spawning at the stop.
+ const busContext=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});
+ const busPage=await busContext.newPage(),busErrors=[];busPage.on('pageerror',e=>busErrors.push(e.message));
+ await busPage.addInitScript(state=>{if(!localStorage.getItem('katia-school-v3'))localStorage.setItem('katia-school-v3',JSON.stringify(state))},{...DEFAULT(),cash:321,graphics:'auto',sound:false,location:{campus:'municipal',area:'campus',x:10,z:17.65}});
+ await busPage.goto(url,{waitUntil:'domcontentloaded'});await busPage.waitForSelector('#loading',{state:'hidden',timeout:60000});
+ assert.match(await busPage.locator('#action-title').innerText(),/Embarcar para TaquaCity/);
+ await busPage.locator('[data-panel="map"]').click();
+ assert.equal(await busPage.locator('.plan-transit-pin[data-act="local:city-gate"]').count(),1);
+ await busPage.locator('#close').click();await busPage.locator('#action').click();
+ await busPage.waitForFunction(()=>/TAQUACITY/i.test(document.querySelector('#world-title').textContent));
+ let busSave=await busPage.evaluate(()=>JSON.parse(localStorage.getItem('katia-school-v3')));
+ assert.equal(busSave.city.visits,1);assert.equal(busSave.cash,321);assert.equal(busSave.city.balance,150);
+ await busPage.reload({waitUntil:'domcontentloaded'});await busPage.waitForSelector('#loading',{state:'hidden',timeout:60000});
+ assert.match(await busPage.locator('#action-title').innerText(),/Embarcar para DobraCity/);
+ await busPage.locator('[data-panel="map"]').click();assert.equal(await busPage.locator('.plan-transit-pin[data-act="local:city-return"]').count(),1);
+ await busPage.locator('#close').click();await busPage.locator('#action').click();
+ await busPage.waitForFunction(()=>/DOBRACITY/i.test(document.querySelector('#world-title').textContent));
+ busSave=await busPage.evaluate(()=>JSON.parse(localStorage.getItem('katia-school-v3')));
+ assert.equal(busSave.city.location,'school');assert.equal(busSave.city.visits,1);assert.equal(busSave.cash,321);assert.equal(busSave.city.balance,150);
+ assert.deepEqual(busErrors,[]);await busContext.close();
+ console.log('PASS: bus stop map pins, mobile outbound trip, persistent city arrival and free return to school.');
 }finally{await browser?.close();server.close()}

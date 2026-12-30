@@ -46,7 +46,9 @@ const a=new SoftwareRenderer(canvas()),b=new SoftwareRenderer(canvas()),legacy=n
 for(const r of [a,b,legacy]){r.setStatic(world.mesh);r.half=8.3;r.target=[8,.6,12];r.lights=r===legacy?sceneLights(world.lights,{x:8,z:12},false):world.lights;r.render(empty,1)}
 const selection=new Set();
 for(let i=0;i<16;i++){
- const cam={x:8+i*.65,z:12+i*.3};
+ // Include the eastern campus after adding the new transit light, so the
+ // legacy nearest-12 selection still crosses multiple boundaries.
+ const cam={x:8+i*1.1,z:12+i*.6};
  selection.add(sceneLights(world.lights,cam,false).map(l=>world.lights.indexOf(l)).sort((x,y)=>x-y).join(','));
  legacy.lights=sceneLights(world.lights,cam,false);legacy.target=[cam.x,.6,cam.z];legacy.basis();legacy.render(empty,1,null,true);
  a.lights=sceneLights(world.lights,cam,true);assert.equal(a.lights,world.lights);

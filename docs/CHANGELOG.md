@@ -1,6 +1,12 @@
 # Kátia: Escola dos Sonhos — histórico
 Jogo original de gerenciamento escolar, em português brasileiro.
 
+## 10.0.0-beta.4 — Pontos de ônibus
+
+- Paradas cobertas nos dois campi de DobraCity e em TaquaCity, com banco, placa de transporte, faixa tátil, iluminação e área de embarque.
+- Pontos de viagem dos campi mantidos; chegada e embarque em TaquaCity foram alinhados à calçada da rua, sem alterar posições salvas anteriormente. O mapa destaca as paradas e rotas continuam integradas às missões e aos interiores. Viagens continuam gratuitas e sem simulação de percurso do veículo.
+- Testes de colisão, acesso, rotas, mapa e viagem de ida/volta.
+
 ## 10.0.0-beta.3 — TaquaCity (prévia)
 
 - Integração sobre o código do GitHub, preservando a escola, estoque, carreira, expansão, rotinas, relacionamento e renderização existentes.
