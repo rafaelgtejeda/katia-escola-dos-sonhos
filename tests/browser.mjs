@@ -282,7 +282,7 @@ try{
  assert.match(await town.locator('#quest-title').innerText(),/passeio em TaquaCity/i);
  await town.locator('[data-panel="wallet"]').click();assert.match(await town.locator('#panel-body').innerText(),/Recebido hoje/);await town.locator('#close').click();
  await town.locator('[data-panel="map"]').click();assert.equal(await town.locator('.plan-crosswalk').count(),2);assert.equal(await town.locator('.plan-road').count(),1);await town.locator('#close').click();
- await cityMenu('gotoBoutique');await modalTitle('Boutique dos Vestidos');assert.equal(await town.locator('.dress-card').count(),4);
+ await cityMenu('gotoBoutique');await modalTitle('Boutique dos Vestidos');assert.equal(await town.locator('.dress-card').count(),4);assert(await town.locator('.dress-card canvas').evaluateAll(images=>images.every(c=>{const r=c.getBoundingClientRect(),p=c.closest('.dress-card').getBoundingClientRect();return getComputedStyle(c).position==='static'&&r.left>=p.left-.5&&r.right<=p.right+.5&&r.top>=p.top-.5&&r.bottom<=p.bottom+.5})));
  await action('purchaseDress:rose');ts=await townSave();assert.equal(ts.city.balance,143);assert.deepEqual(ts.city.owned,['rose']);assert.equal(ts.city.outfit,'rose');assert.equal(ts.cash,321);
  await town.locator('#close').click();await town.locator('[data-panel="tasks"]').click();await action('missionClaim:style:first-outfit');ts=await townSave();assert.equal(ts.city.balance,163);assert.equal(ts.cash,321);await town.locator('#close').click();
  await cityMenu('gotoGym');await modalTitle('Academia Movimento');await action('startGym');await workoutPhase('exercise');assert.match(await town.locator('#action-title').innerText(),/Treino de caminhada/);
