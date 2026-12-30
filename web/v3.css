@@ -220,3 +220,13 @@
 /* v8.9: relationship journal, nested within the existing people panel. */
 .couple-summary{display:flex;align-items:center;gap:14px;padding:14px;background:#f5eddd;border:1px solid #dbcbbb;border-radius:14px}.couple-summary strong,.couple-summary small{display:block}.couple-summary strong{font-size:18px;color:#28554c}.couple-summary small{font-weight:700;color:#7f5759}.couple-heart{display:grid;place-items:center;width:48px;height:48px;flex:none;border-radius:50%;background:#e9d7cb;color:#945865;font-size:28px}.actions .action small{overflow-wrap:anywhere}
 .mission-summary{display:grid;gap:5px;padding:15px;background:#e4f0e3;border-radius:13px;color:#285941}.mission-summary small{font-size:13px}.mission-tabs,.mission-tools{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.mission-card{border:1px solid #c6d9c6;background:#fffdf6;border-radius:14px;padding:14px;margin:10px 0;color:#294638}.mission-card h3{margin:6px 0;font-size:18px}.mission-card p{margin:7px 0;font-size:14px}.mission-card-top{display:flex;justify-content:space-between;align-items:center}.mission-card-top small{font-weight:800;color:#426a55}.mission-card ul{list-style:none;padding:0;margin:10px 0;display:grid;gap:7px}.mission-card li{display:flex;justify-content:space-between;gap:12px;font-size:14px}.mission-card li strong{white-space:nowrap}.mission-card .progress{height:8px}.mission-card .btn{min-height:40px;font-size:13px}.mission-card .progress>div{background:#3a9a67}
+
+.gain[data-kind=income]{top:24%;font-size:15px;white-space:nowrap}
+.city-wallet{background:linear-gradient(135deg,#275b59,#347b65);color:#fff9df;padding:18px;border-radius:14px;display:grid;gap:5px;margin:0 0 12px}
+.city-wallet strong{font-size:28px;line-height:1.1}.city-wallet small{color:#e4f3e8;font-size:12px}
+.dress-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.dress-card{border:1px solid #d9ddc8;background:#fffdf0;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.dress-card canvas{width:100%;height:auto;aspect-ratio:1;background:radial-gradient(ellipse at 50% 80%,#d9e8d6 0%,#f5efdc 72%);display:block}
+.dress-card>div{padding:10px;display:grid;gap:6px}.dress-card h3{font-size:15px;line-height:1.2;margin:0;color:#24483d}.dress-card small{font-size:11px;display:flex;align-items:center;gap:5px}.dress-card .btn{width:100%;margin-top:2px}
+.dress-swatch{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid #40594b55;flex-shrink:0}
+.gym-training{display:grid;gap:8px;padding:15px;border-radius:12px;background:#e2eedf;text-align:center}.gym-training progress{width:100%;accent-color:#448769;height:18px}

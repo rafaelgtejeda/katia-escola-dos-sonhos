@@ -1,3 +1,4 @@
+import {newCity,sanitizeCity,cityScene,cityState,isCityScene} from './city.mjs';
 import {missionEvent,missionState,sanitizeMissions} from './mission-engine.mjs';
 import {sanitizeRelationship} from './romance.mjs';
 import {campusBounds,hasExpansionRoom,sanitizeExpansion} from './expansion.mjs';
@@ -29,7 +30,7 @@ export const STAFF=[
 export function canHire(s,id){let a=STAFF.find(v=>v.id===id);return !!a&&!s.staff.includes(id)&&s.level>=a.minLevel&&s.cash>=a.cost}
 export const EVENTS=[{name:'Dia de aulas',icon:'☀️'},{name:'Feira de ciências',icon:'🔬'},{name:'Festa junina',icon:'🎊'},{name:'Dia de esporte',icon:'🏀'},{name:'Semana da leitura',icon:'📚'}];
 export const MAX_BAG=200;
-export const DEFAULT=()=>({cash:50,paper:0,plastic:0,food:0,meal:0,book:0,level:1,xp:0,collected:0,sold:0,quest:0,built:[],capacity:12,helpers:0,served:0,mealCare:0,organized:0,lessons:0,day:1,minutes:420,outfit:0,sound:true,autoCollect:true,graphics:'auto',frameRate:0,showFps:false,visited:[],daily:null,lastSaved:Date.now(),gardenTime:0,achievements:[],campus:'municipal',campusData:{municipal:{built:[]}},unlockedCampuses:['municipal'],staff:[],wood:0,metal:0,staffStats:{},version:5});
+export const DEFAULT=()=>({cash:50,paper:0,plastic:0,food:0,meal:0,book:0,level:1,xp:0,collected:0,sold:0,quest:0,built:[],capacity:12,helpers:0,served:0,mealCare:0,organized:0,lessons:0,day:1,minutes:420,outfit:0,sound:true,autoCollect:true,graphics:'auto',frameRate:0,showFps:false,visited:[],daily:null,lastSaved:Date.now(),gardenTime:0,achievements:[],campus:'municipal',campusData:{municipal:{built:[]}},unlockedCampuses:['municipal'],staff:[],wood:0,metal:0,staffStats:{},city:newCity(),version:5});
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const nonnegative=n=>Number.isFinite(+n)?Math.max(0,Math.floor(+n)):0;
 // Validate before migration so corrupt primary data cannot silently replace a good backup.
@@ -50,6 +51,7 @@ export function gardenIncome(s,elapsedMs){
  const income=Math.floor(total/20000)*5;changeCash(s,income,"garden");return income;
 }
 export function resumeLocation(s){
+ if(cityState(s).location==='city')return {area:cityScene(s),...cityState(s).position};
  const fallback={area:'campus',x:s.campus==='jardim'?12.2:9.6,z:s.campus==='jardim'?14.3:12.3};
  const l=s.location;
  if(!l||l.campus!==s.campus||!['campus','classroom','kitchen','admin','library','lab','canteen','arts','music'].includes(l.area)||!Number.isFinite(l.x)||!Number.isFinite(l.z)||l.x<0||l.z<0)return fallback;
@@ -61,14 +63,14 @@ export function resumeLocation(s){
  return {area:l.area,x:l.x,z:l.z};
 }
 function readSave(storage){for(const key of ['katia-school-v3','katia-school-backup','katia-school-v1']){try{let v=JSON.parse(storage.getItem(key)||'null');if(validSave(v))return v}catch{}}return null}
-export function loadGame(storage=globalThis.localStorage,now=Date.now()){let s=DEFAULT();try{let old=readSave(storage);if(old&&typeof old==='object'){s={...s,...old};for(let k of ['cash','paper','plastic','food','meal','book','xp','collected','sold','quest','capacity','helpers','served','mealCare','organized','lessons','day','minutes','outfit','gardenTime','wood','metal'])s[k]=nonnegative(s[k]);s.capacity=clamp(s.capacity,12,10000);s.quest=clamp(s.quest,0,QUESTS.length);s.day=Math.max(1,s.day);s.outfit=clamp(s.outfit,0,OUTFITS.length-1);s.built=Array.isArray(s.built)?[...new Set(s.built.filter(id=>UPGRADES.some(u=>u.id===id)))]:[];s.visited=Array.isArray(s.visited)?s.visited:[];s.achievements=Array.isArray(s.achievements)?s.achievements:[];s.level=1+Math.floor(s.xp/45);if((old.version||1)<3&&s.quest>4)s.quest=4;
+export function loadGame(storage=globalThis.localStorage,now=Date.now()){let s=DEFAULT();try{let old=readSave(storage);if(old&&typeof old==='object'){s={...s,...old};if(!old.city)delete s.city;for(let k of ['cash','paper','plastic','food','meal','book','xp','collected','sold','quest','capacity','helpers','served','mealCare','organized','lessons','day','minutes','outfit','gardenTime','wood','metal'])s[k]=nonnegative(s[k]);s.capacity=clamp(s.capacity,12,10000);s.quest=clamp(s.quest,0,QUESTS.length);s.day=Math.max(1,s.day);s.outfit=clamp(s.outfit,0,OUTFITS.length-1);s.built=Array.isArray(s.built)?[...new Set(s.built.filter(id=>UPGRADES.some(u=>u.id===id)))]:[];s.visited=Array.isArray(s.visited)?s.visited:[];s.achievements=Array.isArray(s.achievements)?s.achievements:[];s.level=1+Math.floor(s.xp/45);if((old.version||1)<3&&s.quest>4)s.quest=4;
 if(!Array.isArray(s.unlockedCampuses))s.unlockedCampuses=['municipal'];s.unlockedCampuses=['municipal',...new Set(s.unlockedCampuses.filter(i=>i==='jardim'))];if(!s.unlockedCampuses.includes(s.campus))s.campus='municipal';
 if(!s.campusData||typeof s.campusData!=='object')s.campusData={};
 for(let id of s.unlockedCampuses){let b=s.campusData[id]?.built;s.campusData[id]={built:Array.isArray(b)?[...new Set(b.filter(i=>UPGRADES.some(u=>u.id===i)))]:[]}}
 s.campusData[s.campus]={built:[...s.built]};
 s.minutes=Math.min(1439,s.minutes);startReport(s);s.offline=old.version>=3?gardenIncome(s,now-(old.lastSaved??now)):0;
 s.staff=Array.isArray(s.staff)?[...new Set(s.staff.filter(i=>STAFF.some(v=>v.id===i)))]:[];
-if(s.helpers&&!s.staff.includes('recycling'))s.staff.push('recycling');s.helpers=+s.staff.includes('recycling');s.graphics=['light','cpu'].includes(s.graphics)?s.graphics:'auto';s.frameRate=[0,30,60,120].includes(s.frameRate)?s.frameRate:0;s.showFps=s.showFps===true;s.staffStats=s.staffStats&&typeof s.staffStats==='object'&&!Array.isArray(s.staffStats)?s.staffStats:{};for(let id of s.staff){let st=s.staffStats[id];s.staffStats[id]={tasks:nonnegative(st?.tasks),earned:nonnegative(st?.earned),morale:clamp(Number.isFinite(st?.morale)?st.morale:100,0,100),energy:clamp(Number.isFinite(st?.energy)?st.energy:100,0,100)}}s.version=5}}catch{}supplyNetwork(s);sanitizeExpansion(s);sanitizeRelationship(s);sanitizeMissions(s);s.focusLabels=s.focusLabels===true;startReport(s);return s}
+if(s.helpers&&!s.staff.includes('recycling'))s.staff.push('recycling');s.helpers=+s.staff.includes('recycling');s.graphics=['light','cpu'].includes(s.graphics)?s.graphics:'auto';s.frameRate=[0,30,60,120].includes(s.frameRate)?s.frameRate:0;s.showFps=s.showFps===true;s.staffStats=s.staffStats&&typeof s.staffStats==='object'&&!Array.isArray(s.staffStats)?s.staffStats:{};for(let id of s.staff){let st=s.staffStats[id];s.staffStats[id]={tasks:nonnegative(st?.tasks),earned:nonnegative(st?.earned),morale:clamp(Number.isFinite(st?.morale)?st.morale:100,0,100),energy:clamp(Number.isFinite(st?.energy)?st.energy:100,0,100)}}s.version=5}}catch{}supplyNetwork(s);sanitizeExpansion(s);sanitizeRelationship(s);sanitizeCity(s);sanitizeMissions(s);s.focusLabels=s.focusLabels===true;startReport(s);return s}
 export function saveGame(s,storage=globalThis.localStorage){try{s.campusData[s.campus]={built:[...s.built]};let snapshot={...s,lastSaved:Date.now(),version:5};delete snapshot.offline;if(!validSave(snapshot))return false;let before=storage.getItem('katia-school-v3');if(before){try{if(validSave(JSON.parse(before)))storage.setItem('katia-school-backup',before)}catch{}}storage.setItem('katia-school-v3',JSON.stringify(snapshot));return true}catch{return false}}
 export const total=s=>Object.keys(ITEMS).reduce((n,k)=>n+s[k],0);
 export const money=n=>Math.floor(n).toLocaleString('pt-BR');

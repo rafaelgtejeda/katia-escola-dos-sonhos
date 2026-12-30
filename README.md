@@ -2,7 +2,7 @@
 
 **Um jogo 3D original de gerenciamento escolar e evolução de uma comunidade, ambientado na cidade fictícia de DobraCity.**
 
-**Versão 9.0.1 — Estabilidade visual** · Português brasileiro · JavaScript ES Modules · WebGL · PWA · Node.js para desenvolvimento
+**Versão 10.0.0-beta.3 — TaquaCity e vida pessoal (prévia)** · Português brasileiro · JavaScript ES Modules · WebGL · PWA · Node.js para desenvolvimento
 
 ## Sobre o jogo
 
@@ -15,6 +15,12 @@ Kátia começa com uma escola simples e transforma o campus coletando recursos, 
 - Trilha original, efeitos sonoros, volumes independentes e ajustes de desempenho.
 - Meta de 30 FPS no celular, limites WebGL de 30/60/120 FPS e monitor de desempenho em Configurações. O modo CPU tem meta máxima de 30 FPS e resolução adaptativa; o resultado real depende do hardware.
 - Salvamento automático local, backup JSON e instalação PWA quando suportada.
+- TaquaCity com viagens, boutique, academia e casa navegáveis; carteira pessoal e salário independentes da verba escolar, guarda-roupa e missões de exploração.
+- Coleta por proximidade somente quando Kátia está parada; Rafael espera olhando para frente e volta o olhar para Kátia quando ela se aproxima.
+
+## Publicação
+
+O código-fonte fica em `main`; a edição estática é gerada por `npm run build:pages`, validada por `node scripts/check-pages.mjs` e publicada em `gh-pages`. O [jogo no GitHub Pages](https://rafaelgtejeda.github.io/katia-escola-dos-sonhos/) permite instalação PWA e salvamento local, mas não dispõe da API de backup remoto do Worker. `version.json` informa a versão publicada e o Service Worker mantém os arquivos de cada versão isolados.
 
 ## Executar localmente
 
@@ -43,7 +49,7 @@ A aplicação adota **arquitetura modular em camadas**, inspirada em separação
 
 | Camada | Módulos principais | Responsabilidade |
 |---|---|---|
-| Domínio | `model.mjs`, `school.mjs`, `life.mjs` | Regras da escola, progressão, inventário, rotinas e economia |
+| Domínio | `model.mjs`, `school.mjs`, `life.mjs`, `city.mjs`, `collection.mjs`, `mission-engine.mjs` | Regras da escola, progressão, inventário, rotinas e economia |
 | Aplicação | `main3.mjs`, `npc.mjs` | Orquestração do jogo, ações, IA e loop de simulação |
 | Apresentação | `world.mjs`, `engine.mjs`, `animation.mjs`, `joystick.mjs`, HTML/CSS | Cenário, renderização, animação e interface |
 | Infraestrutura | `save-repository.mjs`, `save-tools.mjs`, `audio.mjs`, `deployment.mjs` | Persistência, áudio, configuração e adaptadores |

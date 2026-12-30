@@ -1,3 +1,4 @@
+import {CITY_BOUNDS,CITY_SPAWN,CITY_ROOMS} from './city.mjs';
 import {campusBounds,expansionStatus,expansionPlots} from './expansion.mjs';
 import {LOVE_BENCH} from './romance.mjs';
 import {finalizeWorld} from './navigation.mjs';
@@ -287,8 +288,164 @@ function makeJardim(s){
  world.npcs=[{x:6.3,z:12.4,role:'Aluno',color:'#85b7c7',way:[[6.3,12.4],[8.1,12.0],[7.5,13.5],[5.0,12.7]]},{x:10,z:8.6,role:'Professora',color:'#dc919b',way:[[10,8.6],[9.7,6.8],[14.8,6.8],[14.4,11.9]]},{x:18,z:11,role:'Aluno',color:'#e0af6c',way:[[18,11],[20,11],[20,13.1],[17.8,13.5]]},{x:12.5,z:16,role:'Aluno',color:'#96c280',way:[[12.5,16],[13.8,14.9],[14,18.4],[11,18.5]]},{x:5.0,z:12.9,role:'Aluno',color:'#a8a0d1',way:[[5,12.9],[6.7,11.4],[7.1,13.5],[4.8,13.3]]}];
  if(s.helpers)world.npcs.push({x:10,z:15,role:'Equipe',color:'#5ab893',way:[[10,15],[10.1,14],[11.1,14.8],[11.2,16]]});world.blocks.push(R(10.3,14,.95,.75),R(17,12.8,1.1,.8));expandedSector(m,world,s);return world
 }
+// Small walkable fictional city center. Street, shop fronts, public plaza and
+// bus shelter share the same mesh / collision / lighting pipeline as the school.
+function streetShop(m,w,x,z,width,depth,accent,kind){
+ const front=z+depth/2;
+ m.box(x,.13,z,width+.28,.25,depth+.28,'#c7c7b7');
+ m.box(x,1.48,z,width,2.7,depth,'#f1e8d8');
+ m.box(x,2.88,z,width+.23,.20,depth+.22,'#d7c4a9');
+ m.box(x,3.06,z,width+.35,.16,depth+.36,accent);
+ m.box(x,2.38,front+.085,width-.09,.52,.17,accent);
+ m.box(x,1.13,front+.085,.76,1.79,.15,'#375c65');
+ m.box(x+.28,1.13,front+.19,.035,1.52,.04,'#e6e7dd');
+ for(let a of [-1,1]){
+  let xx=x+a*width*.285;
+  m.box(xx,1.18,front+.11,width*.34,1.35,.14,'#405f68');
+  m.box(xx,1.22,front+.20,width*.31,1.17,.025,'#8abdc3');
+  m.box(xx,1.22,front+.23,.045,1.17,.035,'#f4ead7');
+  m.box(xx,.50,front+.24,width*.37,.12,.24,accent);
+  if(kind==='boutique'){
+   // Silhouettes in the display window make the store recognizable at play scale.
+   const c=a<0?'#d985a0':'#89a9cf';
+   m.sphere(xx,1.50,front+.265,.11,.12,.08,'#e8cfb1',8,5);
+   m.box(xx,1.30,front+.264,.19,.27,.055,c);
+   m.surface([xx-.10,1.21,front+.31],[xx+.10,1.21,front+.31],[xx+.23,.79,front+.31],[xx-.23,.79,front+.31],c);
+  }else if(kind==='gym'){
+   m.limb([xx-.24,1.30,front+.29],[xx+.24,1.30,front+.29],.035,'#394f5d',6);
+   for(let sign of [-1,1])m.box(xx+sign*.22,1.30,front+.28,.12,.23,.12,'#526b6d');
+  }
+ }
+ // Fabric awning, metal frames and flush sidewalk doorway.
+ const awningY=2.11;
+ for(let i=0;i<8;i++){let l=x-width/2+i*width/8,r=x-width/2+(i+1)*width/8;let c=i%2?accent:'#f8f0da';m.doubleSidedSurface([l,awningY,front+.12],[l,awningY-.24,front+.67],[r,awningY-.24,front+.67],[r,awningY,front+.12],c,c)}
+ m.box(x,1.84,front+.67,width,.11,.075,accent);
+ w.blocks.push(R(x,z,width+.3,depth+.3));w.lights.push({x,y:2.2,z:front+.35,r:4.5});
+}
+function busStop(m,w,x,z){
+ m.box(x,.12,z,2.2,.22,1.2,'#c5c8bc');
+ for(let a of [-.91,.91]){m.box(x+a,1.1,z-.44,.09,2.03,.09,'#4f7373');m.box(x+a,1.1,z+.40,.09,2.03,.09,'#4f7373')}
+ m.box(x,2.19,z,2.3,.14,1.23,'#40827d');m.box(x,1.25,z-.49,1.81,1.35,.06,'#accdd0');
+ m.box(x,.54,z-.24,1.53,.15,.42,'#bc986f');for(let a of [-.55,.55])m.box(x+a,.33,z-.24,.10,.5,.35,'#4e7373');
+ w.blocks.push(R(x,z,2.15,1.15));
+}
+function cityDeparture(w,s){
+ const m=w.mesh,x=s.campus==='jardim'?12.5:10,z=s.campus==='jardim'?22.2:17.65;
+ // Use a side-mounted stop sign so walkers can still pass down the central path.
+ const sx=x-1.55,sz=z+.15;
+ m.cylinder(sx,.88,sz,.045,.055,1.70,'#517673',8);m.box(sx,1.75,sz,.65,.46,.10,'#4c9f9d');m.box(sx,1.76,sz+.065,.45,.24,.025,'#f9eecf');
+ w.blocks.push(R(sx,sz,.2,.2));w.nodes.push(N('city-gate',x,z,'Viagem a TaquaCity','🚌','cityTravel',{height:1.3}));return w
+}
+export function makeTaquaCity(){
+ const {w:width,d:depth}=CITY_BOUNDS,m=new Mesh(typeof innerWidth!=='undefined'&&innerWidth<700?.71:1),w={mesh:m,blocks:[],nodes:[],npcs:[],bounds:{...CITY_BOUNDS},area:'city',title:'TaquaCity · Centro',lights:[]};
+ m.box(width/2,-.37,depth/2,width+.75,.7,depth+.75,'#78936d');m.box(width/2,-.03,depth/2,width,.13,depth,'#adc592');lawn(m,width,depth);
+ // Paved town blocks, two sidewalks, asphalt and painted pedestrian crossings.
+ m.plane(13,.065,11.55,26,4.5,'#555d64');
+ for(let i=0;i<23;i++){let x=1+i*1.08;if(Math.abs(x-6.5)>1.3&&Math.abs(x-20.0)>1.3)m.plane(x,.069,11.55,.53,.095,'#f1cf6c')}
+ for(const x of [6.5,20])for(let i=0;i<7;i++)m.plane(x,.074,9.65+i*.57,1.70,.26,'#f2f0df');
+ paving(m,13,8.5,25.6,1.7);paving(m,13,14.6,25.6,1.8);paving(m,13,6.95,25.6,1.0);paving(m,13,19.9,24.9,1.2);
+ // Four walkable destinations, diverse building fronts and broad central plaza.
+ streetShop(m,w,5.1,4.0,5.9,4.0,'#bd7997','boutique');
+ streetShop(m,w,13.0,4.1,6.4,4.2,'#5a9d99','gym');
+ building(m,21.3,4.2,5.6,4.0,2.55,'#c8ab83','#ab7655');w.blocks.push(R(21.3,4.2,5.9,4.3));
+ paving(m,13,17.5,11.4,4.45,'plaza');
+ fountain(m,13,17.4);w.blocks.push(R(13,17.4,1.85,1.85));
+ for(let [x,z] of [[9.8,18.5],[16.2,18.5]]){bench(m,x,z);w.blocks.push(R(x,z,1.55,.6))}
+ for(let [x,z] of [[1.3,1.4],[9,1.1],[17.4,1.4],[24.6,1.4],[1.2,16.2],[25,16.2],[7.5,20.7],[18.4,20.7],[25,20.8]]){tree(m,x,z,.84);w.blocks.push(R(x,z,.55,.55))}
+ for(const x of [2.1,9.7,16.6,24]){pathLamp(m,w,x,8.9);pathLamp(m,w,x,14.05)}
+ raisedBed(m,w,10.4,16.0,1.7,.65,1);raisedBed(m,w,15.6,16.0,1.7,.65,2);
+ busStop(m,w,3.1,17.1);
+ // Home wardrobe building, accessible without spending school money.
+ building(m,22.3,18.1,4.55,3.25,2.35,'#d3a38f','#a8694c');w.blocks.push(R(22.3,18.1,4.85,3.55));
+ w.nodes.push(
+  N('boutique',5.1,7.15,'Boutique dos Vestidos','👗','cityShop',{height:2.65,labelX:5.1,labelZ:6.0}),
+  N('gym',13,7.2,'Academia Movimento','🏋️','cityGym',{height:2.65,labelX:13,labelZ:6.2}),
+  N('city-square',13,19.0,'Praça de TaquaCity','🌳','citySquare',{height:.7}),
+  N('home',22.3,20.4,'Casa da Kátia','🏡','cityHome',{height:2.4,labelX:22.3,labelZ:19.5}),
+  N('city-return',CITY_SPAWN.x,CITY_SPAWN.z,'Voltar para DobraCity','🚌','cityReturn',{height:1.8,labelX:3.1,labelZ:17.1})
+ );
+ return w
+}
+
+// Cutaway interiors share the original isometric engine and real collision blocks.
+// Every interactable is placed in an open aisle, not inside its furniture.
+function roomBlock(w,x,z,width,depth){w.blocks.push(R(x,z,width,depth))}
+function roomPlant(m,w,x,z){m.ellipse(x,.055,z,.28,.24,'#c8b5a3');m.cylinder(x,.27,z,.26,.19,.48,'#bd826d',12);for(let i=0;i<5;i++){let a=i*1.256;m.limb([x,.49,z],[x+Math.cos(a)*.25,.92,z+Math.sin(a)*.25],.025,'#688664',6);m.sphere(x+Math.cos(a)*.24,.87,z+Math.sin(a)*.24,.17,.27,.12,'#76a278',9,5)}roomBlock(w,x,z,.56,.56)}
+function roomRug(m,x,z,width,depth,c,border){m.plane(x,.06,z,width,depth,border);m.plane(x,.061,z,width-.15,depth-.15,c)}
+function wallMirror(m,x,z,width=1.55){m.box(x,1.48,z,width+.15,2.10,.12,'#b99166');m.box(x,1.48,z+.071,width,1.95,.022,'#a5c9cf');m.doubleSidedSurface([x-width*.44,.58,z+.085],[x-width*.25,.58,z+.085],[x+width*.44,2.38,z+.085],[x+width*.22,2.38,z+.085],'#c9e2e4','#c9e2e4')}
+function hangingDress(m,x,y,z,c){
+ m.limb([x-.17,y+.12,z],[x,y+.22,z],.016,'#d2ae80',5);m.limb([x,y+.22,z],[x+.17,y+.12,z],.016,'#d2ae80',5);
+ m.box(x,y-.04,z,.21,.27,.10,c);
+ m.doubleSidedSurface([x-.105,y-.14,z+.055],[x+.105,y-.14,z+.055],[x+.28,y-.69,z+.055],[x-.28,y-.69,z+.055],c,c);m.box(x,y-.12,z,.23,.045,.12,'#e4caa5');
+ for(let k=0;k<3;k++)m.sphere(x+(k-1)*.10,y-.35-k*.1,z+.065,.027,.027,.015,'#fbefda',5,4)
+}
+function clothesRail(m,w,x,z,colors){
+ m.box(x,.10,z,2.85,.12,.73,'#cfaf86');for(let a of [-1.30,1.30]){m.box(x+a,.91,z,.09,1.75,.11,'#b08d63');m.box(x+a,.18,z,.13,.12,.82,'#b08d63')}
+ m.limb([x-1.35,1.79,z],[x+1.35,1.79,z],.055,'#d0aa72',8);
+ for(let i=0;i<colors.length;i++)hangingDress(m,x-1.03+i*.68,1.55,z+.02,colors[i]);
+ roomBlock(w,x,z,2.85,.83)
+}
+function checkout(m,w,x,z){
+ m.box(x,.52,z,2.55,.96,.9,'#b98778');m.box(x,1.04,z,2.68,.14,1.04,'#f3e1c7');for(let i=0;i<5;i++)m.box(x-1+i*.50,.51,z+.465,.035,.78,.025,'#d9afa0');
+ m.box(x+.72,1.26,z-.14,.56,.40,.13,'#4c6262');m.box(x+.72,1.26,z-.06,.45,.30,.03,'#8ab5a5');m.box(x+.72,1.10,z,.37,.07,.30,'#6e7771');
+ m.box(x-.72,1.16,z+.10,.39,.18,.25,'#efe0d0');roomBlock(w,x,z,2.68,1.04)
+}
+function paddedSeat(m,w,x,z,width=2.2){m.box(x,.32,z,width,.44,.85,'#b38983');m.box(x,.61,z,width,.22,.82,'#e3a9a6');m.box(x,.99,z-.36,width,.71,.24,'#d49396');for(let a of [-1,1])m.box(x+a*(width/2-.12),.72,z,.20,.30,.81,'#cb8c89');roomBlock(w,x,z,width,.9)}
+function treadmill(m,w,x,z){
+ m.box(x,.18,z,1.17,.26,2.3,'#4b595d');m.box(x,.32,z,1.00,.11,1.92,'#262e32');for(let i=0;i<9;i++)m.plane(x,.382,z-.79+i*.195,.94,.023,'#455258');
+ for(let a of [-1,1]){m.box(x+a*.49,.19,z,.13,.28,2.28,'#9ba5a4');m.limb([x+a*.45,.30,z-.88],[x+a*.45,1.39,z-.64],.075,'#718789',8)}
+ m.box(x,1.45,z-.66,1.04,.18,.49,'#53666a');m.box(x,1.56,z-.63,.44,.04,.27,'#5ea7a9');m.limb([x-.58,1.18,z-.18],[x+.58,1.18,z-.18],.055,'#a0b1ae',8);roomBlock(w,x,z,1.22,2.36)
+}
+function weightStation(m,w,x,z){
+ m.box(x,.19,z,2.65,.25,.75,'#728685');for(let a of [-1,1]){m.box(x+a*1.18,.85,z,.12,1.55,.16,'#6a787b');m.limb([x+a*1.18,.42,z-.22],[x+a*1.18,1.5,z],.055,'#4e6266',8)}
+ for(let j=0;j<2;j++){m.box(x,.66+j*.63,z,2.61,.13,.40,'#6f8487');for(let i=0;i<4;i++){const xx=x-1+i*.66,y=.86+j*.63;m.limb([xx-.18,y,z],[xx+.18,y,z],.04,'#b8c3bd',6);for(let a of [-1,1])m.box(xx+a*.19,y,z,.16,.30,.30,'#404c51')}}
+ roomBlock(w,x,z,2.72,.85)
+}
+function wardrobeFurniture(m,w,x,z){
+ m.box(x,1.22,z,2.8,2.44,.85,'#b48f6d');m.box(x,1.25,z+.44,1.30,2.28,.10,'#d6b797');m.box(x-.66,1.25,z+.51,.07,2.27,.035,'#b78f64');m.box(x+.66,1.25,z+.51,.07,2.27,.035,'#b78f64');for(let a of [-1,1])m.box(x+a*.14,1.2,z+.52,.055,.23,.08,'#826e57');roomBlock(w,x,z,2.86,.9)
+}
+function cityInterior(area){
+ const r=CITY_ROOMS[area],{w:width,d:depth}=r.bounds,m=new Mesh(typeof innerWidth!=='undefined'&&innerWidth<700?.71:1),w={mesh:m,blocks:[],nodes:[],npcs:[],bounds:{...r.bounds},area,title:r.title,lights:[]};
+ const gym=area==='city-gym',boutique=area==='city-boutique',accent=gym?'#5b8c90':boutique?'#b97a93':'#a8a189',floor=gym?['#d3dad5','#cbd2cf']:boutique?['#f1e5d9','#e7d6c9']:['#e1c9aa','#e9d4b7'];
+ m.box(6,-.24,5,width+.35,.46,depth+.35,'#9aada1');m.box(6,.006,5,width,.07,depth,'#dfcdb6');
+ for(let x=0;x<width;x++)for(let z=0;z<depth;z++)m.plane(x+.5,.046,z+.5,.985,.985,floor[gym?(x+z)%2:Math.floor((x+z)/2)%2]);
+ // Solid rear wall and low side walls keep the room visible from each camera angle.
+ m.box(6,1.25,.08,12,2.50,.17,'#f4e9df');m.box(6,.34,.18,12,.65,.10,accent);m.box(6,2.46,.15,12,.12,.18,accent);
+ for(let x of [.08,11.92]){m.box(x,.32,5,.16,.64,10,'#ead9cb');m.box(x,.66,5,.18,.10,10,accent)}
+ for(let x of [2.2,9.8])window(m,x,1.68,.19,1.65,.87);
+ roomRug(m,6,9.25,2.0,1.10,accent,'#cabba4');
+ w.nodes.push(N('city-exit',6,9.10,'Sair para TaquaCity','🚪','cityExit',{height:.30}));
+ w.lights.push({x:3.0,y:2.4,z:3.3,r:6},{x:9.0,y:2.4,z:6.8,r:6});
+ if(boutique){
+  roomRug(m,6,5.45,3.1,4.3,'#efe0da','#c28f9b');
+  checkout(m,w,6,1.45);w.nodes.push(N('boutique-counter',6,2.6,'Escolher e comprar vestidos','👗','cityCatalog',{height:1.7,labelX:6,labelZ:1.45}));
+  clothesRail(m,w,2.25,3.9,['#248b8e','#c97593','#a48ac7','#45986d']);clothesRail(m,w,9.75,3.9,['#45986d','#a48ac7','#c97593','#248b8e']);
+  // A single gallery/cashier action serves the collection; both fittings and wardrobe are independent.
+  wallMirror(m,9.9,.34,1.55);m.box(11.05,1.10,1.43,.14,2.1,2.5,'#c4a4b5');m.box(9.75,2.15,2.45,2.45,.12,.13,'#b58d6e');for(let i=0;i<6;i++)m.box(8.72+i*.18,1.22,2.45,.19,1.85,.11,i%2?'#c6a0ae':'#d5b4bf');roomBlock(w,10.85,1.43,.45,2.5);roomBlock(w,9.18,2.45,1.3,.19);
+  roomRug(m,9.85,6.55,2.1,1.7,'#e7c7d1','#b78497');wallMirror(m,9.85,5.42,1.45);roomBlock(w,9.85,5.42,1.65,.18);w.nodes.push(N('boutique-fitting',9.85,6.65,'Provador e guarda-roupa','🪞','cityWardrobe',{height:1.8,labelX:9.85,labelZ:5.42}));
+  paddedSeat(m,w,2.5,7.0);roomPlant(m,w,1,8.8);roomPlant(m,w,11.0,8.8);
+ }else if(gym){
+  roomRug(m,6,5.5,3.1,3.8,'#79999c','#b2c4be');
+  treadmill(m,w,2.1,2.85);treadmill(m,w,4.0,2.85);wallMirror(m,6,.32,2.65);
+  w.nodes.push(N('gym-cardio',3.1,4.7,'Treino de caminhada','🏃','cityWorkout',{height:1.55,labelX:3.1,labelZ:3.6,workout:'cardio'}));
+  weightStation(m,w,9.4,1.3);m.box(9.4,.37,3.45,.68,.62,1.67,'#506264');m.box(9.4,.72,3.45,.73,.16,1.62,'#738c8f');roomBlock(w,9.4,3.45,.80,1.70);
+  w.nodes.push(N('gym-strength',8.2,4.6,'Treino funcional','🏋️','cityWorkout',{height:1.4,labelX:9.0,labelZ:2.6,workout:'strength'}));
+  for(let i=0;i<2;i++){roomRug(m,2.4+i*7.2,6.75,1.20,2.0,'#798fba','#536e92');m.cylinder(1.55+i*7.2,.18,6.03,.16,.16,.33,'#65878b',9)}
+  checkout(m,w,2.4,9.0);roomPlant(m,w,11,8.8);
+ }else{
+  roomRug(m,6,5.5,4.0,4.0,'#c0c6a8','#b4a284');wardrobeFurniture(m,w,9.4,1.3);w.nodes.push(N('home-wardrobe',9.4,2.8,'Guarda-roupa da Kátia','👗','cityWardrobe',{height:1.9,labelX:9.4,labelZ:1.3}));wallMirror(m,6,.3,1.55);
+  // Bed, loveseat and small table: no new needs or money mechanics implied.
+  m.box(2.5,.33,2.0,2.15,.54,3.1,'#b49173');m.box(2.5,.72,2.0,2.09,.30,3.0,'#f8ebda');m.box(2.5,.92,2.34,2.11,.12,2.15,'#9cbea7');for(let a of [-.5,.5])m.box(2.5+a,.95,.91,.88,.22,.67,'#f5e2d9');m.box(2.5,1.22,.48,2.21,1.55,.17,'#b28b73');roomBlock(w,2.5,2.0,2.25,3.19);
+  paddedSeat(m,w,2.6,7.4,2.5);table(m,2.6,5.85,1.55,.85);roomBlock(w,2.6,5.85,1.58,.89);roomPlant(m,w,1,8.9);roomPlant(m,w,11,8.9);shelf(m,10.1,6.9,2.0);roomBlock(w,10.1,6.9,2.05,.75);
+ }
+ return w
+}
+
+
 export function makeWorld(s,area='campus',opts={}){
- if(area==='campus'&&s.campus==='jardim')return finalizeWorld(makeJardim(s));
+ if(area==='city')return finalizeWorld(makeTaquaCity());
+ if(Object.hasOwn(CITY_ROOMS,area))return finalizeWorld(cityInterior(area));
+ if(area==='campus'&&s.campus==='jardim')return finalizeWorld(cityDeparture(makeJardim(s),s));
  let m=new Mesh(typeof innerWidth!=='undefined'&&innerWidth<700?.71:1),world={mesh:m,blocks:[],nodes:[],npcs:[],bounds:campusBounds(s),area,title:'Escola de DobraCity · SP'};
  if(area!=='campus'){
  world.bounds={w:10,d:8};world.title=buildNames[area]||'Escola';let rank=roomRank(s,area),floor=rank>0?['#dfebe0','#eaf0e5']:area==='kitchen'||area==='canteen'?['#dce7d9','#e8eddf']:area==='lab'?['#d9e3e8','#e7edf0']:['#e9dfc4','#f1e5cc'];m.box(5,-.21,4,10.6,.38,8.6,'#9ba994');m.box(5,.005,4,10,.06,8,'#eadfc2');for(let i=0;i<10;i++)for(let j=0;j<8;j++)m.plane(i+.5,.045,j+.5,.97,.97,floor[(i+j)%2]);
@@ -338,7 +495,7 @@ export function makeWorld(s,area='campus',opts={}){
  noticeboard(m,world,23.1,7.6);
  bench(m,23.3,12.1);world.blocks.push(R(23.3,12.1,1.5,.55));flag(m,24,8.3);
  if(roomRank(s,'campus')>0){raisedBed(m,world,29.8,1.55,2.1,.7,2);pathLamp(m,world,20.1,25.9)}
- if(ingredientSource(s)==='supplies')world.blocks.push(R(8.62,6.7,1.52,.52));world.blocks.push(R(8,14.5,.95,.75),R(13.1,10.6,1.10,.8),R(23.2,14.0,2.1,.5),R(31.9,13.9,1.72,.68));expandedSector(m,world,s);return finalizeWorld(world)
+ if(ingredientSource(s)==='supplies')world.blocks.push(R(8.62,6.7,1.52,.52));world.blocks.push(R(8,14.5,.95,.75),R(13.1,10.6,1.10,.8),R(23.2,14.0,2.1,.5),R(31.9,13.9,1.72,.68));expandedSector(m,world,s);return finalizeWorld(cityDeparture(world,s))
 }
 export function character(m,x,z,angle,t,walking,opts={}){let main=opts.main??false,scale=opts.scale||1,shirt=opts.color||'#edb550',skin=opts.skin||'#ddad86',hair=opts.hair||'#634331';let bob=walking?Math.abs(Math.sin(t*7))*0.055:Math.sin(t*2)*.01,stride=walking?Math.sin(t*7)*.20:0;const p=(a,b,c)=>[x+(a*Math.cos(angle)+c*Math.sin(angle))*scale,(b+bob)*scale,z+(-a*Math.sin(angle)+c*Math.cos(angle))*scale];let B=(a,b,c,w,h,d,col)=>m.box(...p(a,b,c),w*scale,h*scale,d*scale,col,angle);let S=(a,b,c,rx,ry,rz,col)=>m.sphere(...p(a,b,c),rx*scale,ry*scale,rz*scale,col,9,6);let L=(a,b,r,col)=>m.limb(p(...a),p(...b),r*scale,col,8);
  m.ellipse(x,.07,z,.36*scale,.26*scale,'#789d67');for(let side of [-1,1]){L([side*.125,.66,0],[side*.15,.18,side*stride],.10,'#365e73');S(side*.15,.13,side*stride+.085,.13,.09,.18,'#253e44')}

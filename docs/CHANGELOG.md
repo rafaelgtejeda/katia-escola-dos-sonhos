@@ -1,5 +1,14 @@
-# Kátia: Escola dos Sonhos — v8.1
+# Kátia: Escola dos Sonhos — histórico
 Jogo original de gerenciamento escolar, em português brasileiro.
+
+## 10.0.0-beta.3 — TaquaCity (prévia)
+
+- Integração sobre o código do GitHub, preservando a escola, estoque, carreira, expansão, rotinas, relacionamento e renderização existentes.
+- Viagens entre DobraCity e TaquaCity, interiores navegáveis da boutique, academia e casa, rotas entre cenas e restauração da localização.
+- Carteira pessoal separada da verba escolar: salário fictício por turno, compra e uso de vestidos, sessão de academia limitada a uma por dia e recompensa de missão pessoal sem duplicação.
+- Rafael no banco olha para frente quando sozinho; aproximação de Kátia muda o olhar com histerese. Coleta manual e por proximidade exige que Kátia esteja parada; ganho da horta não exibe indicação de coleta em caminhada.
+- PWA com metadados de versão e atualização, suporte a versões beta no pacote estático e manutenção dos endereços de versões anteriores no GitHub Pages.
+- Testes de regressão do repositório e testes específicos de cidade, economia pessoal, coleta, olhar e navegação entre cenas. A homologação visual e de FPS em dispositivos físicos permanece pendente.
 
 ## Arquitetura
 - `web/model.mjs`: modelo de domínio, regras econômicas, migração do salvamento, missões e conquistas.
