@@ -252,3 +252,8 @@
 .in-workout .action{background:#e1f1cf;border-color:#e8f7d7;color:#205b4e}
 .in-workout .action:disabled{opacity:1;color:#315c50}
 .in-workout #zoom-in,.in-workout #zoom-out,.in-workout #fit{pointer-events:none;opacity:.62}
+/* The fitting preview lives inside the mobile panel, never over the scene. */
+.fitting-stage{max-width:310px;margin:0 auto 12px;border:1px solid #d9ddc8;border-radius:16px;overflow:hidden;background:radial-gradient(ellipse at 50% 80%,#d9e8d6 0%,#f5efdc 72%)}
+.fitting-stage canvas{position:static;inset:auto;pointer-events:none;touch-action:pan-y;width:100%;height:auto;max-height:270px;object-fit:contain;display:block}
+.fit-angle{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px;background:#fffdf0;color:#24483d;font-size:13px;font-weight:600}
+.fit-angle .btn{min-width:48px;font-size:20px;line-height:1}

@@ -15,7 +15,9 @@ export const DRESSES=Object.freeze([
  {id:'teal',name:'Vestido Jardim',desc:'Midi floral turquesa',price:58,color:'#248b8e',tint:null},
  {id:'rose',name:'Vestido Rosa Romântico',desc:'Midi floral rosa antigo',price:72,color:'#c97593',tint:'#d187a3'},
  {id:'lavender',name:'Vestido Lavanda',desc:'Midi floral lilás suave',price:78,color:'#a48ac7',tint:'#a994dc'},
- {id:'emerald',name:'Vestido Esmeralda',desc:'Midi floral verde',price:86,color:'#45986d',tint:'#65b57e'}
+ {id:'emerald',name:'Vestido Esmeralda',desc:'Midi floral verde',price:86,color:'#45986d',tint:'#65b57e'},
+ {id:'wrap-rose',name:'Vestido Rosé Transpassado',desc:'Modelo transpassado com laço lateral',price:96,color:'#ce8799',atlas:'wrap'},
+ {id:'summer-gingham',name:'Vestido Sol de Verão',desc:'Vestido longo amarelo xadrez em camadas',price:112,color:'#d7ad58',atlas:'summer'}
 ]);
 const n=(v,cap=10000000)=>Number.isFinite(v)?Math.min(cap,Math.max(0,Math.floor(v))):0;
 const dById=id=>DRESSES.find(d=>d.id===id);
