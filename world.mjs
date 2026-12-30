@@ -1,3 +1,4 @@
+import {WORKOUTS} from './workout.mjs';
 import {TRANSIT_APRON_DEPTH,transitStopSpec} from './transit.mjs';
 import {CITY_BOUNDS,CITY_SPAWN,CITY_ROOMS} from './city.mjs';
 import {campusBounds,expansionStatus,expansionPlots} from './expansion.mjs';
@@ -391,8 +392,16 @@ export function makeTaquaCity(){
  m.box(width/2,-.37,depth/2,width+.75,.7,depth+.75,'#78936d');m.box(width/2,-.03,depth/2,width,.13,depth,'#adc592');lawn(m,width,depth);
  // Paved town blocks, two sidewalks, asphalt and painted pedestrian crossings.
  m.plane(13,.065,11.55,26,4.5,'#555d64');
+ (m.mapSurfaces??=[]).push({x:13,z:11.55,w:26,d:4.5,y:.065,type:'road'});
+ // Walking routes cross the street only at the two marked pedestrian crossings.
+ // The collision-only road sections must not obscure the actual map surfaces.
+ for(const [a,b] of [[0,5.05],[7.95,18.55],[21.45,26]]){
+  w.blocks.push({...R((a+b)/2,11.55,b-a,4.34),mapHidden:true});
+  for(const z of [9.30,13.80])m.box((a+b)/2,.085,z,b-a,.13,.11,'#d3c8ae');
+ }
+ for(const x of [6.5,20])m.mapSurfaces.push({x,z:11.55,w:2.9,d:4.5,y:.074,type:'crosswalk'});
  for(let i=0;i<23;i++){let x=1+i*1.08;if(Math.abs(x-6.5)>1.3&&Math.abs(x-20.0)>1.3)m.plane(x,.069,11.55,.53,.095,'#f1cf6c')}
- for(const x of [6.5,20])for(let i=0;i<7;i++)m.plane(x,.074,9.65+i*.57,1.70,.26,'#f2f0df');
+ for(const x of [6.5,20])for(let i=0;i<8;i++)m.plane(x,.074,9.58+i*.56,2.42,.29,'#f2f0df');
  paving(m,13,8.5,25.6,1.7);paving(m,13,14.6,25.6,1.8);paving(m,13,6.95,25.6,1.0);paving(m,13,19.9,24.9,1.2);
  // Four walkable destinations, diverse building fronts and broad central plaza.
  streetShop(m,w,5.1,4.0,5.9,4.0,'#bd7997','boutique');
@@ -406,7 +415,7 @@ export function makeTaquaCity(){
  raisedBed(m,w,10.4,16.0,1.7,.65,1);raisedBed(m,w,15.6,16.0,1.7,.65,2);
  const stopLabel=busStop(w,{x:CITY_SPAWN.x,z:CITY_SPAWN.z+1.5,reverse:true,boarding:CITY_SPAWN,destination:'DobraCity',id:'city-return',laneZ:12.82,heading:Math.PI});
  // Home wardrobe building, accessible without spending school money.
- building(m,22.3,18.1,4.55,3.25,2.35,'#d3a38f','#a8694c');w.blocks.push(R(22.3,18.1,4.85,3.55));
+ building(m,22.3,18.1,4.55,3.25,2.35,'#d3a38f','#a8694c');w.blocks.push(R(22.3,18.1,4.85,3.55));paving(m,22.3,20.45,1.8,1.18);
  w.nodes.push(
   N('boutique',5.1,7.15,'Boutique dos Vestidos','👗','cityShop',{height:2.65,labelX:5.1,labelZ:6.0}),
   N('gym',13,7.2,'Academia Movimento','🏋️','cityGym',{height:2.65,labelX:13,labelZ:6.2}),
@@ -477,9 +486,9 @@ function cityInterior(area){
  }else if(gym){
   roomRug(m,6,5.5,3.1,3.8,'#79999c','#b2c4be');
   treadmill(m,w,2.1,2.85);treadmill(m,w,4.0,2.85);wallMirror(m,6,.32,2.65);
-  w.nodes.push(N('gym-cardio',3.1,4.7,'Treino de caminhada','🏃','cityWorkout',{height:1.55,labelX:3.1,labelZ:3.6,workout:'cardio'}));
+  w.nodes.push(N('gym-cardio',WORKOUTS.cardio.safe.x,WORKOUTS.cardio.safe.z,'Treino de caminhada','🏃','cityWorkout',{height:1.55,labelX:2.1,labelZ:3.6,workout:'cardio'}));
   weightStation(m,w,9.4,1.3);m.box(9.4,.37,3.45,.68,.62,1.67,'#506264');m.box(9.4,.72,3.45,.73,.16,1.62,'#738c8f');roomBlock(w,9.4,3.45,.80,1.70);
-  w.nodes.push(N('gym-strength',8.2,4.6,'Treino funcional','🏋️','cityWorkout',{height:1.4,labelX:9.0,labelZ:2.6,workout:'strength'}));
+  w.nodes.push(N('gym-strength',WORKOUTS.strength.safe.x,WORKOUTS.strength.safe.z,'Treino funcional','🏋️','cityWorkout',{height:1.4,labelX:9.6,labelZ:6.75,workout:'strength'}));
   for(let i=0;i<2;i++){roomRug(m,2.4+i*7.2,6.75,1.20,2.0,'#798fba','#536e92');m.cylinder(1.55+i*7.2,.18,6.03,.16,.16,.33,'#65878b',9)}
   checkout(m,w,2.4,9.0);roomPlant(m,w,11,8.8);
  }else{

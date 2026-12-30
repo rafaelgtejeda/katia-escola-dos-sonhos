@@ -73,3 +73,15 @@ export function cityTrain(s){
 export const fitnessActive=s=>cityState(s).fitUntil>s.day*1440+s.minutes;
 export const personalClaimed=(s,id)=>cityState(s).personalClaims.includes(id);
 export function personalMissionReward(s,amount,id){const c=cityState(s);if(!PERSONAL_MISSIONS.includes(id)||personalClaimed(s,id)||!Number.isInteger(amount)||amount<=0||amount>10000||!post(s,'mission',amount))return false;c.personalClaims.push(id);return true}
+
+// Read-only status for the wallet; no fabricated salary or changed payout policy.
+export function salaryStatus(s){
+ const c=cityState(s),work=c.workDay===s.day?c.workActions:0,total=CITY_RULES.workGoal;
+ let phase,label;
+ if(c.lastSalaryDay===s.day){phase='paid';label='Recebido hoje.'}
+ else if(s.minutes<CITY_RULES.shiftStart){phase='before';label='Expediente começa às 06:00 · '+work+'/'+total+' atividades.'}
+ else if(work>=total){phase='earned';label=s.minutes>=CITY_RULES.shiftEnd?'Pagamento disponível.':'Meta atingida · pagamento às 18:30.'}
+ else if(s.minutes>=CITY_RULES.shiftEnd){phase='closed';label='Expediente encerrado · '+work+'/'+total+' atividades. Nova oportunidade amanhã.'}
+ else {phase='working';label=work+'/'+total+' atividades úteis · pagamento às 18:30.'}
+ return {phase,work,label}
+}
