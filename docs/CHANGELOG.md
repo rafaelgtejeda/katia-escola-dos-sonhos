@@ -1,6 +1,13 @@
 # Kátia: Escola dos Sonhos — histórico
 Jogo original de gerenciamento escolar, em português brasileiro.
 
+## 10.0.0-beta.10 — Estabilidade e recuperação
+
+- Provador mantém o mesmo canvas e o foco dos controles ao girar ou demonstrar a caminhada; as poses avançam por tempo decorrido e a seleção de roupa fica disponível também na escola, sem alterar o uniforme escolar.
+- Treino concluído registra cobrança e bônus exatamente uma vez, antes de começar o desembarque do equipamento. Cancelar antes de terminar continua gratuito. Voltar ao jogo durante a recuperação conserva a recompensa e a posição segura; a esteira mantém a orientação no retorno.
+- Verificação manual distingue versões beta numericamente, rejeita metadados inválidos e não sugere downgrade. O Worker também distribui `version.json`.
+- Testes específicos de versão, cobrança, persistência e controles; validação física em Android continua necessária.
+
 ## 10.0.0-beta.9 — Moda e animações de treino
 
 - Dois modelos de vestido adicionais: Rosé Transpassado (96 moedas) e Sol de Verão (112 moedas). Preservados os quatro vestidos, preços, compras, extrato e seleção existentes.
