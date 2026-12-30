@@ -433,10 +433,12 @@ function roomPlant(m,w,x,z){m.ellipse(x,.055,z,.28,.24,'#c8b5a3');m.cylinder(x,.
 function roomRug(m,x,z,width,depth,c,border){m.plane(x,.06,z,width,depth,border);m.plane(x,.061,z,width-.15,depth-.15,c)}
 function wallMirror(m,x,z,width=1.55){m.box(x,1.48,z,width+.15,2.10,.12,'#b99166');m.box(x,1.48,z+.071,width,1.95,.022,'#a5c9cf');m.doubleSidedSurface([x-width*.44,.58,z+.085],[x-width*.25,.58,z+.085],[x+width*.44,2.38,z+.085],[x+width*.22,2.38,z+.085],'#c9e2e4','#c9e2e4')}
 function hangingDress(m,x,y,z,c){
+ const style=typeof c==='object'?c.style:'floral';if(typeof c==='object')c=c.color;
  m.limb([x-.17,y+.12,z],[x,y+.22,z],.016,'#d2ae80',5);m.limb([x,y+.22,z],[x+.17,y+.12,z],.016,'#d2ae80',5);
  m.box(x,y-.04,z,.21,.27,.10,c);
- m.doubleSidedSurface([x-.105,y-.14,z+.055],[x+.105,y-.14,z+.055],[x+.28,y-.69,z+.055],[x-.28,y-.69,z+.055],c,c);m.box(x,y-.12,z,.23,.045,.12,'#e4caa5');
- for(let k=0;k<3;k++)m.sphere(x+(k-1)*.10,y-.35-k*.1,z+.065,.027,.027,.015,'#fbefda',5,4)
+ const hem=style==='maxi'?-.95:-.69;
+ m.doubleSidedSurface([x-.105,y-.14,z+.055],[x+.105,y-.14,z+.055],[x+.28,y+hem,z+.055],[x-.28,y+hem,z+.055],c,c);m.box(x,y-.12,z,.23,.045,.12,'#e4caa5');
+ if(style==='wrap'){m.limb([x-.08,y+.04,z+.07],[x+.08,y-.13,z+.07],.014,'#f0c9bd',4);m.sphere(x+.12,y-.12,z+.08,.06,.03,.02,c,5,4)}else if(style==='maxi'){for(let k=0;k<3;k++)m.box(x,y-.37-k*.22,z+.063,.30+k*.05,.025,.012,'#f6deb3')}else for(let k=0;k<3;k++)m.sphere(x+(k-1)*.10,y-.35-k*.1,z+.065,.027,.027,.015,'#fbefda',5,4)
 }
 function clothesRail(m,w,x,z,colors){
  m.box(x,.10,z,2.85,.12,.73,'#cfaf86');for(let a of [-1.30,1.30]){m.box(x+a,.91,z,.09,1.75,.11,'#b08d63');m.box(x+a,.18,z,.13,.12,.82,'#b08d63')}
@@ -478,7 +480,7 @@ function cityInterior(area){
  if(boutique){
   roomRug(m,6,5.45,3.1,4.3,'#efe0da','#c28f9b');
   checkout(m,w,6,1.45);w.nodes.push(N('boutique-counter',6,2.6,'Escolher e comprar vestidos','👗','cityCatalog',{height:1.7,labelX:6,labelZ:1.45}));
-  clothesRail(m,w,2.25,3.9,['#248b8e','#c97593','#a48ac7','#45986d']);clothesRail(m,w,9.75,3.9,['#45986d','#a48ac7','#c97593','#248b8e']);
+  clothesRail(m,w,2.25,3.9,['#248b8e','#c97593','#a48ac7','#45986d']);clothesRail(m,w,9.75,3.9,['#45986d',{color:'#ce8799',style:'wrap'},{color:'#d7ad58',style:'maxi'},'#248b8e']);
   // A single gallery/cashier action serves the collection; both fittings and wardrobe are independent.
   wallMirror(m,9.9,.34,1.55);m.box(11.05,1.10,1.43,.14,2.1,2.5,'#c4a4b5');m.box(9.75,2.15,2.45,2.45,.12,.13,'#b58d6e');for(let i=0;i<6;i++)m.box(8.72+i*.18,1.22,2.45,.19,1.85,.11,i%2?'#c6a0ae':'#d5b4bf');roomBlock(w,10.85,1.43,.45,2.5);roomBlock(w,9.18,2.45,1.3,.19);
   roomRug(m,9.85,6.55,2.1,1.7,'#e7c7d1','#b78497');wallMirror(m,9.85,5.42,1.45);roomBlock(w,9.85,5.42,1.65,.18);w.nodes.push(N('boutique-fitting',9.85,6.65,'Provador e guarda-roupa','🪞','cityWardrobe',{height:1.8,labelX:9.85,labelZ:5.42}));

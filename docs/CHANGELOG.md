@@ -1,6 +1,14 @@
 # Kátia: Escola dos Sonhos — histórico
 Jogo original de gerenciamento escolar, em português brasileiro.
 
+## 10.0.0-beta.9 — Moda e animações de treino
+
+- Dois modelos de vestido adicionais: Rosé Transpassado (96 moedas) e Sol de Verão (112 moedas). Preservados os quatro vestidos, preços, compras, extrato e seleção existentes.
+- Provador com oito orientações, prévia de caminhada antes da compra e acesso pela boutique, espelho e guarda-roupa. Experimentar não muda o inventário nem cobra.
+- Conjunto Movimento gratuito durante a academia, incluindo a caminhada na esteira e três agachamentos no treino funcional. Retorno ao traje selecionado após a sessão e cancelamento; cobrança e bônus sem alterações.
+- Atlases WebP compactados, células de 256 px alinhadas pelos pés; passos alternados espelhados e vistas diagonais aproximadas. Assets e módulos novos incluídos no cache PWA.
+- Novos testes de enquadramento dos atlases, compatibilidade de salvamentos, poses e provador.
+
 ## 10.0.0-beta.8 — Vida pessoal e mobilidade em TaquaCity
 
 - Ruas, faixas e calçadas no mapa; travessias pedestres com colisão nas áreas de tráfego e conservação das rotas de ida e volta.
