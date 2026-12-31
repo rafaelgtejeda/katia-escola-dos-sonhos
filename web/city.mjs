@@ -3,11 +3,19 @@
 export const CITY_RULES=Object.freeze({initialSavings:150,salary:65,workGoal:3,shiftStart:360,shiftEnd:1110,gymCost:18,gymDuration:120,fitnessBoost:1.10});
 export const CITY_SPAWN=Object.freeze({x:3.1,z:15.1});
 export const CITY_BOUNDS=Object.freeze({w:26,d:22});
+// The house entrance, landing and interaction marker share one authored
+// footprint; the return point is on the same landing, away from the marker.
+export const HOME_ENTRANCE=Object.freeze({
+ building:Object.freeze({x:22.3,z:18.1,w:4.55,d:3.25}),
+ landing:Object.freeze({x:22.3,z:20.72,w:2.65,d:1.94}),
+ marker:Object.freeze({x:22.3,z:21.02}),
+ returnPoint:Object.freeze({x:21.66,z:21.02})
+});
 // Every room has a fixed, validated entrance and exterior return point.
 export const CITY_ROOMS=Object.freeze({
  'city-boutique':Object.freeze({title:'Boutique dos Vestidos',node:'boutique',bounds:{w:12,d:10},spawn:{x:6,z:8.25},exit:{x:5.1,z:7.65}}),
  'city-gym':Object.freeze({title:'Academia Movimento',node:'gym',bounds:{w:12,d:10},spawn:{x:6,z:8.25},exit:{x:13,z:7.7}}),
- 'city-home':Object.freeze({title:'Casa da Kátia',node:'home',bounds:{w:12,d:10},spawn:{x:6,z:8.25},exit:{x:22.3,z:20.8}})
+ 'city-home':Object.freeze({title:'Casa da Kátia',node:'home',bounds:{w:12,d:10},spawn:{x:6,z:8.25},exit:HOME_ENTRANCE.returnPoint})
 });
 export const isCityScene=area=>area==='city'||Object.hasOwn(CITY_ROOMS,area);
 export const cityScene=s=>cityState(s).location==='city'?(cityState(s).room||'city'):'campus';

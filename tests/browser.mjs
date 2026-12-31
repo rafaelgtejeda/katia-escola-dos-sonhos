@@ -8,7 +8,7 @@ const {chromium}=createRequire(import.meta.url)('playwright');
 const version=JSON.parse(await readFile(new URL('../package.json',import.meta.url),'utf8')).version;
 import {DEFAULT} from '../web/model.mjs';
 import {makeWorld} from '../web/world.mjs';
-import {CITY_RULES,visitCity} from '../web/city.mjs';
+import {CITY_RULES,CITY_ROOMS,visitCity} from '../web/city.mjs';
 const root=resolve('pages-dist'),types={'.html':'text/html','.mjs':'text/javascript','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.mp3':'audio/mpeg','.webmanifest':'application/manifest+json'};
 const server=createServer(async(req,res)=>{try{const pathname=new URL(req.url,'http://localhost').pathname;const file=resolve(root,'.'+(pathname==='/'?'/index.html':pathname));if(!file.startsWith(root+sep))throw Error('bad path');res.setHeader('Content-Type',types[extname(file)]||'application/octet-stream');res.end(await readFile(file));}catch{res.statusCode=404;res.end()}});
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
@@ -299,6 +299,16 @@ try{
  await town.locator('#action').click();await modalTitle('Academia Movimento');assert(await town.locator('[data-act="startGym"]').isDisabled());await town.locator('#close').click();
  await cityMenu('gotoHome');await modalTitle('Guarda-roupa da Kátia');await action('equipDress:default');assert.equal((await townSave()).city.outfit,null);
  await action('equipDress:rose');ts=await townSave();assert.equal(ts.city.outfit,'rose');assert.deepEqual(ts.city.owned,['rose','wrap-rose']);assert.equal(ts.city.room,'city-home');assert.equal(ts.city.places.length,3);assert.equal(ts.city.balance,49);assert.equal(ts.cash,321);
+ // Home exit uses the new unobstructed return point, not the old doorstep.
+ await town.locator('#close').click();await town.locator('[data-panel="map"]').click();await action('gotoCityExit');
+ await town.waitForFunction(()=>JSON.parse(localStorage.getItem('katia-school-v3')).city.room===null,null,{timeout:60000});
+ ts=await townSave();assert.deepEqual(ts.city.position,CITY_ROOMS['city-home'].exit);
+ assert.match(await town.locator('#action-title').innerText(),/Entrar em casa/);
+ await town.reload({waitUntil:'domcontentloaded'});await town.waitForSelector('#loading',{state:'hidden',timeout:60000});
+ assert.match(await town.locator('#action-title').innerText(),/Entrar em casa/);
+ await town.locator('#action').click();await town.waitForFunction(()=>JSON.parse(localStorage.getItem('katia-school-v3')).city.room==='city-home');
+ ts=await townSave();assert.equal(ts.city.balance,49);assert.equal(ts.city.outfit,'rose');assert.equal(ts.cash,321);
+ console.log('PASS: unobstructed home return, reload near the marker and re-entry without changing funds or outfit.');
  assert.deepEqual(townErrors,[]);await cityCtx.close();
  console.log('PASS: real mobile TaquaCity crosswalks, salary on reload, direct boutique/academy/home routes, purchase and personal reward, cardio cancellation, functional reload safety and one completed workout, wardrobe.');
 

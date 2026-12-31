@@ -5,10 +5,11 @@ import {DEFAULT,saveGame,loadGame} from '../web/model.mjs';
 import {visitCity,enterCityRoom,cityTrain,CITY_RULES} from '../web/city.mjs';
 import {WORKOUTS,startWorkout,advanceWorkout,workoutFrame,cancelWorkout,settleWorkout} from '../web/workout.mjs';
 assert(isNewerVersion('10.0.0-beta.10','10.0.0-beta.9'));
+assert(isNewerVersion(GAME_VERSION,'10.0.0-beta.10'));
 assert(isNewerVersion('10.0.0','10.0.0-beta.10'));
 assert(isNewerVersion('10.0.0-rc.1','10.0.0-beta.10'));
 assert(isNewerVersion('9.2.1','9.2.0'));
-for(const v of [null,42,'','banana','10.0.0-beta.9','10.0.0-beta.10','9.2.0','10.0.0-beta.01','10.0.0-beta.999999999999999999999'])assert(!isNewerVersion(v,GAME_VERSION),String(v));
+for(const v of [null,42,'','banana','10.0.0-beta.9','10.0.0-beta.10',GAME_VERSION,'9.2.0','10.0.0-beta.01','10.0.0-beta.999999999999999999999'])assert(!isNewerVersion(v,GAME_VERSION),String(v));
 assert.equal(JSON.parse(readFileSync('package.json')).version,GAME_VERSION);
 assert.equal(JSON.parse(readFileSync('web/version.json')).version,GAME_VERSION);
 for(const id of ['cardio','strength'])for(const hz of [12,30,60,120]){

@@ -1,6 +1,12 @@
 # Kátia: Escola dos Sonhos — histórico
 Jogo original de gerenciamento escolar, em português brasileiro.
 
+## 10.0.0-beta.11 — Entrada da casa em TaquaCity
+
+- Marquise substituída por moldura discreta junto à porta; soleira curta, calçada contínua e ponto de interação afastado da construção. Árvore lateral reposicionada para não encobrir o círculo.
+- Entrada, plataforma e retorno compartilham coordenadas centralizadas. Kátia sai em posição livre ao lado do marcador. Salvamentos Beta 10 próximos à entrada seguem válidos, sem alteração da carteira ou do guarda-roupa.
+- Testes de profundidade verificam personagem inteira e marcador completo em cinco ângulos frontais e laterais, no dia/noite, em retrato/paisagem. A oclusão pela casa em vistas de trás continua natural.
+
 ## 10.0.0-beta.10 — Estabilidade e recuperação
 
 - Provador mantém o mesmo canvas e o foco dos controles ao girar ou demonstrar a caminhada; as poses avançam por tempo decorrido e a seleção de roupa fica disponível também na escola, sem alterar o uniforme escolar.

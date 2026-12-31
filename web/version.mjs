@@ -1,5 +1,5 @@
-export const GAME_VERSION='10.0.0-beta.10';
-export const RELEASE_DESCRIPTION='Prévia da atualização 10: provador estável, recuperação segura dos treinos e atualização de versão.';
+export const GAME_VERSION='10.0.0-beta.11';
+export const RELEASE_DESCRIPTION='Prévia da atualização 10: entrada da casa com acesso livre, personagem e marcador sem cortes na frente e nas laterais.';
 
 // Releases use major.minor.patch and optional numbered alpha/beta/rc channels.
 // Invalid metadata and older builds must never prompt a downgrade.
