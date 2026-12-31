@@ -1,6 +1,6 @@
 import {WORKOUTS} from './workout.mjs';
 import {TRANSIT_APRON_DEPTH,transitStopSpec} from './transit.mjs';
-import {CITY_BOUNDS,CITY_SPAWN,CITY_ROOMS} from './city.mjs';
+import {CITY_BOUNDS,CITY_SPAWN,CITY_ROOMS,HOME_ENTRANCE} from './city.mjs';
 import {campusBounds,expansionStatus,expansionPlots} from './expansion.mjs';
 import {LOVE_BENCH} from './romance.mjs';
 import {finalizeWorld} from './navigation.mjs';
@@ -77,7 +77,13 @@ function noticeboard(m,world,x,z){
  m.roof(x,1.65,z,1.74,.42,.20,'#bb7354');world.blocks.push(R(x,z,1.55,.27))
 }
 function window(m,x,y,z,w=.9,h=.65){m.box(x,y,z,w+.13,h+.14,.10,'#fff8db');m.box(x,y,z+.07,w,h,.055,'#649aac');m.box(x-.11,y+.12,z+.105,w*.55,h*.53,.012,'#a3d8dd');m.box(x,y,z+.12,.045,h+.06,.06,'#e8f0d9');m.box(x,y-h/2-.09,z+.075,w+.24,.1,.24,'#c7d3ba')}
-function building(m,x,z,w,d,h=2.55,accent='#529b9a',roofColor='#c96b48',door=true){(m.mapBuildings??=[]).push(R(x,z,w,d));shadow(m,x,z,w*.61,d*.62);m.box(x,.1,z,w+.3,.2,d+.3,'#cecfb1');m.box(x,h/2+.16,z,w,h,d,'#f4ecd2');m.box(x,.55,z,w+.04,.75,d+.04,accent);m.box(x,h+.13,z,w+.16,.2,d+.16,'#b9d9bf');let front=z+d/2;for(let i=-w/2+.68;i<w/2-.4;i+=1.14){if(door&&Math.abs(i)<.85)continue;window(m,x+i,1.72,front+.015,.75,.72)}if(door){m.box(x,.96,front+.07,.88,1.66,.16,'#386c73');m.box(x-.03,1.09,front+.17,.065,1.48,.04,'#e9f0d8');m.box(x,.13,front+.35,1.26,.17,.64,'#d8d8bd');m.box(x,2.22,front+.38,1.55,.16,.85,accent);for(let a of [-.65,.65])m.box(x+a,1.17,front+.66,.09,2.05,.09,'#b0d4c3')}
+function building(m,x,z,w,d,h=2.55,accent='#529b9a',roofColor='#c96b48',door=true,entryStyle='porch'){(m.mapBuildings??=[]).push(R(x,z,w,d));shadow(m,x,z,w*.61,d*.62);m.box(x,.1,z,w+.3,.2,d+.3,'#cecfb1');m.box(x,h/2+.16,z,w,h,d,'#f4ecd2');m.box(x,.55,z,w+.04,.75,d+.04,accent);m.box(x,h+.13,z,w+.16,.2,d+.16,'#b9d9bf');let front=z+d/2;for(let i=-w/2+.68;i<w/2-.4;i+=1.14){if(door&&Math.abs(i)<.85)continue;window(m,x+i,1.72,front+.015,.75,.72)}if(door){m.box(x,.96,front+.07,.88,1.66,.16,'#386c73');m.box(x-.03,1.09,front+.17,.065,1.48,.04,'#e9f0d8');if(entryStyle==='flush'){
+ // Compact wall-mounted frame and shallow threshold: no columns or
+ // projecting canopy over the walkable landing or sprite.
+ m.box(x,.12,front+.16,1.26,.12,.30,'#d8d8bd');
+ m.box(x,2.06,front+.10,1.28,.14,.20,accent);
+ for(let a of [-.48,.48])m.box(x+a,1.04,front+.11,.09,1.77,.13,'#e9e4cf')
+ }else{m.box(x,.13,front+.35,1.26,.17,.64,'#d8d8bd');m.box(x,2.22,front+.38,1.55,.16,.85,accent);for(let a of [-.65,.65])m.box(x+a,1.17,front+.66,.09,2.05,.09,'#b0d4c3')}}
 for(let j=-d/2+.55;j<d/2-.3;j+=.87){m.box(x+w/2+.025,1.65,z+j,.07,.78,.73,'#fff7d9');m.box(x+w/2+.07,1.65,z+j,.045,.62,.58,'#7facb4');m.box(x+w/2+.11,1.65,z+j,.04,.66,.04,'#e5eddb')}
 const rh=.82;let roofY=h+.25;m.roof(x,roofY,z,w+.34,d+.4,rh,roofColor);for(let i=-w/2;i<=w/2;i+=.38){for(let side of [-1,1]){m.limb([x+i,roofY+rh+.025,z],[x+i,roofY+.02,z+side*(d+.35)/2],.024,'#ab5e43',5)}}m.limb([x-w/2-.18,roofY+rh+.03,z],[x+w/2+.18,roofY+rh+.03,z],.055,'#ef9b68',8);for(let j=1;j<5;j++){let a=j/5;for(let side of [-1,1])m.limb([x-w/2-.17,roofY+rh*(1-a)+.018,z+side*a*(d+.35)/2],[x+w/2+.17,roofY+rh*(1-a)+.018,z+side*a*(d+.35)/2],.018,'#e18b65',5)}}
 // Original stylized exterior inspired by the two street-view references supplied by Rafael.
@@ -410,17 +416,22 @@ export function makeTaquaCity(){
  paving(m,13,17.5,11.4,4.45,'plaza');
  fountain(m,13,17.4);w.blocks.push(R(13,17.4,1.85,1.85));
  for(let [x,z] of [[9.8,18.5],[16.2,18.5]]){bench(m,x,z);w.blocks.push(R(x,z,1.55,.6))}
- for(let [x,z] of [[1.3,1.4],[9,1.1],[17.4,1.4],[24.6,1.4],[1.2,16.2],[25,16.2],[7.5,20.7],[18.4,20.7],[25,20.8]]){tree(m,x,z,.84);w.blocks.push(R(x,z,.55,.55))}
+ for(let [x,z] of [[1.3,1.4],[9,1.1],[17.4,1.4],[24.6,1.4],[1.2,16.2],[25,16.2],[7.5,20.7],[18.4,20.7],[25,18.55]]){tree(m,x,z,.84);w.blocks.push(R(x,z,.55,.55))}
  for(const x of [2.1,9.7,16.6,24]){pathLamp(m,w,x,8.9);pathLamp(m,w,x,14.05)}
  raisedBed(m,w,10.4,16.0,1.7,.65,1);raisedBed(m,w,15.6,16.0,1.7,.65,2);
  const stopLabel=busStop(w,{x:CITY_SPAWN.x,z:CITY_SPAWN.z+1.5,reverse:true,boarding:CITY_SPAWN,destination:'DobraCity',id:'city-return',laneZ:12.82,heading:Math.PI});
  // Home wardrobe building, accessible without spending school money.
- building(m,22.3,18.1,4.55,3.25,2.35,'#d3a38f','#a8694c');w.blocks.push(R(22.3,18.1,4.85,3.55));paving(m,22.3,20.45,1.8,1.18);
+ const home=HOME_ENTRANCE,{building:house,landing,marker}=home;
+ building(m,house.x,house.z,house.w,house.d,2.35,'#d3a38f','#a8694c',true,'flush');
+ w.blocks.push(R(house.x,house.z,house.w+.30,house.d+.30));
+ // Extend the landing past the active marker's full radius on all sides;
+ // the marker height follows this continuous paved surface.
+ paving(m,landing.x,landing.z,landing.w,landing.d,'plaza');
  w.nodes.push(
   N('boutique',5.1,7.15,'Boutique dos Vestidos','👗','cityShop',{height:2.65,labelX:5.1,labelZ:6.0}),
   N('gym',13,7.2,'Academia Movimento','🏋️','cityGym',{height:2.65,labelX:13,labelZ:6.2}),
   N('city-square',13,19.0,'Praça de TaquaCity','🌳','citySquare',{height:.7}),
-  N('home',22.3,20.4,'Casa da Kátia','🏡','cityHome',{height:2.4,labelX:22.3,labelZ:19.5}),
+  N('home',marker.x,marker.z,'Casa da Kátia','🏡','cityHome',{height:2.4,labelX:house.x,labelZ:house.z+house.d/2-.225}),
   N('city-return',CITY_SPAWN.x,CITY_SPAWN.z,'Ponto de ônibus · DobraCity','🚌','cityReturn',stopLabel)
  );
  return w
