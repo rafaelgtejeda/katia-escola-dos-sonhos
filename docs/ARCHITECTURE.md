@@ -121,3 +121,13 @@ O terreno existente é mantido. O laboratório usa o lote leste (23.3, 18.3), co
 - `MotionTrack` em `performance.mjs` interpola a última posição física até a atual usando a fração do passo fixo; não altera o estado de jogo. Rebuild, cancelamento de entrada e suspensão reiniciam a interpolação.
 - `sceneLights` mantém todas as luzes do cenário na CPU, eliminando invalidações pelo conjunto das 12 luzes mais próximas. WebGL mantém o limite de uniforms. `atlasUVBounds` restringe a filtragem WebGL ao quadro atual.
 - `showWorldLabel` permite esconder apenas nomes distantes em modo Cenário limpo. Interação, rotas e mapa continuam independentes.
+
+### Interior Engine (Beta 15)
+
+`web/interior-engine.mjs` reúne o contrato dos 11 interiores: perfis de ambiente, pontos de trabalho, geometria de equipamentos, luzes, controles e estado persistente. O ambiente existente continua responsável por mesas, cadeiras, camas, estoque, decoração e pontos de missão; os novos controles são integrados após a finalização da navegação e não substituem interações existentes.
+
+- **Separação de responsabilidades:** o motor não altera dinheiro, estoque ou XP; interações anteriores continuam em seus módulos de domínio. O estado `interiors.schema=1` conserva apenas `lights` e `device`, por campus/sala ou local da cidade; migração descarta chaves desconhecidas.
+- **Circulação:** posições iniciais e destinos são separados. A reserva pertence ao ator e dura até completar seu passo, cancelar a rotina, sair do turno ou sofrer bloqueio. Pontos de trabalho e candidatos locais são filtrados pela malha de colisão e pelos outros destinos. A trajetória é verificada segmento a segmento; um bloqueio prolongado provoca nova tentativa escalonada. Reservas transitórias não são serializadas.
+- **Animação:** poses de trabalho são quantizadas e reaproveitam o cache de personagens. Equipamentos têm estados visuais próprios e animação simples sem recriar a malha estática. Luzes usam o renderizador já existente, também no modo CPU.
+- **Comércio:** atores da boutique e academia usam o mesmo motor, com horários e trajetos independentes. Não criam vínculos de funcionário escolar nem recompensas.
+- **Validação:** `node tests/interior-engine.mjs`, `npm run validate:release`, `npm run benchmark:interiors`. O orçamento de 30 FPS é 33,33 ms/quadro. O benchmark mede simulação e renderizador CPU em Node, sem custo real do navegador, DOM ou composição do sistema; não certifica o desempenho em dispositivos físicos.

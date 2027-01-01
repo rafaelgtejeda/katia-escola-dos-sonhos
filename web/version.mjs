@@ -1,5 +1,5 @@
-export const GAME_VERSION='10.0.0-beta.14';
-export const RELEASE_DESCRIPTION='Prévia da atualização 10: animação do casal interpolada, respiração suave e renderização noturna otimizada.';
+export const GAME_VERSION='10.0.0-beta.15';
+export const RELEASE_DESCRIPTION='Prévia da atualização 10: Interior Engine, pontos reservados para NPCs, móveis e luzes interativos nos 11 ambientes.';
 
 // Releases use major.minor.patch and optional numbered alpha/beta/rc channels.
 // Invalid metadata and older builds must never prompt a downgrade.

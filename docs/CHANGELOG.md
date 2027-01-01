@@ -1,6 +1,14 @@
 # Kátia: Escola dos Sonhos — histórico
 Jogo original de gerenciamento escolar, em português brasileiro.
 
+## 10.0.0-beta.15 — Interior Engine e circulação dos NPCs
+
+- 11 ambientes: 8 escolares, casa, boutique e academia. Iluminação e equipamentos próprios, novas peças integradas ao cenário isométrico e interações persistidas por campus/ambiente.
+- NPCs escolhem destinos reservados, respeitam separação física de 0,46 unidades, evitam entradas e obstáculos, recalculam caminhos em caso de bloqueio e liberam reservas ao trocar de turno ou tarefa.
+- Visitantes e atendentes da boutique e academia têm rotinas próprias sem interferência na carteira, merenda ou folha de pagamento escolar.
+- Animação de atividade dos funcionários/alunos, posicionamento inicial separado e preservação de missões, dormir, treino, compras e estoque.
+- Testes de regressão com ambientes decorados, aglomeração, horários, rotas, migração e economia. Benchmark de renderização sintética não substitui homologação em celulares reais.
+
 ## 10.0.0-beta.14 — Fluidez e desempenho do namoro e sono
 
 - Quadros intermediários calculados fora do jogo (66 amostras, aproximadamente 12 fps de animação), preservando as 14 poses aprovadas, duração, câmera e avanço do dia.
