@@ -5,6 +5,21 @@ export const BED_YAW=Math.PI/4;
 const STEP=Math.PI/4,TAU=Math.PI*2;
 export const SLEEP_ATLAS=Object.freeze({file:'rafael-bed-v13.webp',cols:4,rows:2});
 export const COUPLE_ATLAS=Object.freeze({file:'couple-bed-v13.webp',cols:4,rows:4,frames:14,frameSeconds:.42});
+// Motion-compensated offline in-betweens: 5 samples per approved pose
+// interval. The game never computes optical flow or decodes video per frame.
+export const COUPLE_MOTION=Object.freeze({files:['couple-motion-a-v14.webp','couple-motion-b-v14.webp'],cols:6,rows:6,frames:66,subdivisions:5,frameSeconds:.42/5});
+export function coupleMotionFrame(elapsed){
+ const index=clamp(Math.floor(Math.max(0,elapsed)/COUPLE_MOTION.frameSeconds+1e-7),0,COUPLE_MOTION.frames-1);
+ const perPage=COUPLE_MOTION.cols*COUPLE_MOTION.rows,cell=index%perPage;
+ return {index,page:Math.floor(index/perPage),cell};
+}
+export function restBreath(elapsed,reducedMotion=false){
+ if(reducedMotion)return 0;
+ const sleepStart=5.46,seconds=Math.max(0,elapsed-sleepStart);
+ // Gentle local blanket movement; taper away before dawn.
+ const fade=Math.min(1,seconds/.45,Math.max(0,(8.78-elapsed)/.45));
+ return Math.sin(seconds*2.2)*.006*Math.max(0,fade);
+}
 const marks=[
  [189,66,65,190],[128,64,126,201],[83,65,190,193],[44,111,215,131],
  [60,185,184,74],[121,195,121,67],[190,189,85,64],[218,110,37,130]
@@ -35,7 +50,7 @@ export function sleepingSprite(renderer,image,time=0,reducedMotion=false,bed=BED
  const i=bedFacing(renderer.yaw);
  return {x:bed.head.x,z:bed.head.z+1.0,image,cols:SLEEP_ATLAS.cols,rows:SLEEP_ATLAS.rows,col:i%4,row:Math.floor(i/4),rect:sleepingRect(renderer,time,reducedMotion,bed)};
 }
-export function coupleBedSprite(renderer,image,frame,bed=BED){
+export function coupleBedSprite(renderer,image,frame,bed=BED,atlas=COUPLE_ATLAS,breath=0){
  const p=renderer.project(bed.x,.95,bed.z),pixels=renderer.height/(2*renderer.half),size=3.90*pixels;
  const left=p.x-size/2,top=p.y-size/2;
  const rect=groundedRect(renderer,{left,right:left+size,top,bottom:top+size},bed.x,.98,bed.z);
@@ -43,7 +58,7 @@ export function coupleBedSprite(renderer,image,frame,bed=BED){
  // in front of the back wall, not on the horizontal mattress plane.
  rect.depthTop=renderer.project(bed.x,2.05,bed.z-.92).depth+.12;
  rect.depthBottom=Math.max(rect.depthBottom,rect.depthTop+.08);
- return {x:bed.x,z:bed.z,image,cols:COUPLE_ATLAS.cols,rows:COUPLE_ATLAS.rows,col:frame%4,row:Math.floor(frame/4),rect};
+ return {x:bed.x,z:bed.z,image,cols:atlas.cols,rows:atlas.rows,col:frame%atlas.cols,row:Math.floor(frame/atlas.cols),rect,breath};
 }
 export function restCamera(renderer,bed=BED){
  // Center the entire animated double bed even on narrow portrait screens.
