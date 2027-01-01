@@ -1,4 +1,4 @@
-export const GAME_VERSION='10.0.0-beta.15';
+export const GAME_VERSION='10.0.0-beta.16';
 export const RELEASE_DESCRIPTION='Prévia da atualização 10: Interior Engine, pontos reservados para NPCs, móveis e luzes interativos nos 11 ambientes.';
 
 // Releases use major.minor.patch and optional numbered alpha/beta/rc channels.
