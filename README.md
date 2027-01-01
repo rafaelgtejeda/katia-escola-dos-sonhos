@@ -2,7 +2,7 @@
 
 **Um jogo isométrico 2.5D original de gerenciamento escolar e evolução de uma comunidade, ambientado na cidade fictícia de DobraCity.**
 
-**Versão 10.0.0-beta.15 — Interior Engine (prévia)** · Português brasileiro · JavaScript ES Modules · WebGL · PWA · Node.js para desenvolvimento
+**Versão 10.0.0-beta.16 — Identidade visual da rotina noturna (prévia)** · Português brasileiro · JavaScript ES Modules · WebGL · PWA · Node.js para desenvolvimento
 
 ## Sobre o jogo
 

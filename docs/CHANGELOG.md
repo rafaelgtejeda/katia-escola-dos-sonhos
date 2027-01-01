@@ -1,6 +1,12 @@
 # Kátia: Escola dos Sonhos — histórico
 Jogo original de gerenciamento escolar, em português brasileiro.
 
+## 10.0.0-beta.16 — Identidade visual de Kátia no quarto
+
+- Nova folha de 14 poses aprovada por Rafael: Kátia mantém o rosto, cabelo loiro-acobreado e penteado cacheado da personagem principal durante o carinho e o sono.
+- Os 66 quadros de movimento foram regenerados a partir das mesmas poses; o fallback e o modo de movimento reduzido usam a nova identidade. Rafael, duração, câmera, roupas e avanço do dia permanecem iguais.
+- Atlas versionados e cache PWA renovado. A arte continua pré-calculada, sem interpolação custosa no celular.
+
 ## 10.0.0-beta.15 — Interior Engine e circulação dos NPCs
 
 - 11 ambientes: 8 escolares, casa, boutique e academia. Iluminação e equipamentos próprios, novas peças integradas ao cenário isométrico e interações persistidas por campus/ambiente.

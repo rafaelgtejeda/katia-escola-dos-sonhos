@@ -4,10 +4,10 @@ import {BED} from './night-routine.mjs';
 export const BED_YAW=Math.PI/4;
 const STEP=Math.PI/4,TAU=Math.PI*2;
 export const SLEEP_ATLAS=Object.freeze({file:'rafael-bed-v13.webp',cols:4,rows:2});
-export const COUPLE_ATLAS=Object.freeze({file:'couple-bed-v13.webp',cols:4,rows:4,frames:14,frameSeconds:.42});
+export const COUPLE_ATLAS=Object.freeze({file:'couple-bed-v16.webp',cols:4,rows:4,frames:14,frameSeconds:.42});
 // Motion-compensated offline in-betweens: 5 samples per approved pose
 // interval. The game never computes optical flow or decodes video per frame.
-export const COUPLE_MOTION=Object.freeze({files:['couple-motion-a-v14.webp','couple-motion-b-v14.webp'],cols:6,rows:6,frames:66,subdivisions:5,frameSeconds:.42/5});
+export const COUPLE_MOTION=Object.freeze({files:['couple-motion-a-v16.webp','couple-motion-b-v16.webp','couple-motion-c-v16.webp'],cols:5,rows:5,frames:66,subdivisions:5,frameSeconds:.42/5});
 export function coupleMotionFrame(elapsed){
  const index=clamp(Math.floor(Math.max(0,elapsed)/COUPLE_MOTION.frameSeconds+1e-7),0,COUPLE_MOTION.frames-1);
  const perPage=COUPLE_MOTION.cols*COUPLE_MOTION.rows,cell=index%perPage;
