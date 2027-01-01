@@ -135,6 +135,7 @@ export function freeSpawn(world,preferred,occupied,solid){
 }
 export function releaseDestination(actor){actor.destination=null;actor.stuck=0}
 function candidates(world,goal){
+ if(goal.npcStations)return goal.npcStations;
  // Room-specific workstation positions keep pupils and staff distributed around
  // desks, benches and worktops. Exit tasks use only nearby positions, not desks.
  const dedicated=world.interior&&!['exit','city-exit'].includes(goal.id)?world.interior.work:[];
@@ -149,7 +150,7 @@ const freePath=(a,b,solid)=>segmentFree(a,b,solid,.17);
 export function reserveDestination(actor,goal,world,solid,neighbors){
  releaseDestination(actor);
  const others=neighbors.filter(o=>o!==actor&&o.id!==actor.id);
- const valid=q=>!solid(q.x,q.z,.25)&&(!goal.id||distance(q,goal)>.79)&&
+ const valid=q=>!solid(q.x,q.z,.25)&&(goal.npcStations||!goal.id||distance(q,goal)>.79)&&
   others.every(o=>distance(q,o)>=NPC_SPACING&&(!o.destination||distance(q,o.destination)>=NPC_SPACING))&&
   world.nodes.every(n=>distance(n,q)>((n.kind==='exit'||n.kind==='cityExit')?.89:.57));
  const choices=candidates(world,goal).filter(valid).sort((a,b)=>

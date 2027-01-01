@@ -29,12 +29,12 @@ for(const campus of ['municipal','jardim'])for(const area of rooms){
 // every destination once, simulate arrival, break/lunch transition and release.
 for(const area of ['campus','classroom','library','lab','canteen','arts','music','kitchen','admin']){
  const s=state(),world=makeWorld(s,area),solid=spatialCollision(world.blocks,world.bounds),player=world.nodes.find(n=>n.kind==='lesson'||n.kind==='serve')||{x:5,z:6.85};
- const people=createNPCs(s,world,p=>p,[player]);peak=Math.max(peak,people.length);
+ const people=createNPCs(s,world,p=>p,[player]),initialPupils=people.filter(n=>n.student&&npcVisible(s,n));peak=Math.max(peak,people.length);
  for(let i=0;i<people.length;i++)for(let j=i+1;j<people.length;j++)assert(distance(people[i],people[j])>=NPC_SPACING-1e-7,area+' spawn');
  let completed=0;
  for(let i=0;i<2200;i++){
   if(i===1000)s.minutes=550;if(i===1500)s.minutes=745;if(i===2000)s.minutes=1200;
-  const active=people.filter(n=>isOnDuty(s,n.id));
+  const active=people.filter(n=>npcVisible(s,n));
   for(const n of people)tickNPC(n,s,world,.05,solid,()=>completed++,[...active,player]);
   for(let a=0;a<active.length;a++){
    const n=active[a];assert(!solid(n.x,n.z,.14),area+' collision');assert(Number.isFinite(n.x)&&Number.isFinite(n.z));
@@ -45,13 +45,13 @@ for(const area of ['campus','classroom','library','lab','canteen','arts','music'
   }
  }
  assert(people.every(n=>!n.destination),area+' leaked reservation after closing');totalActivities+=completed;
- if(['campus','classroom','library'].includes(area))assert(people.some(n=>n.student&&npcStats(s,n.id).learning>0),area+' students unable to learn');
+ if(['campus','classroom','library'].includes(area)&&initialPupils.length)assert(initialPupils.some(n=>npcStats(s,n.id).learning>0),area+' students unable to learn');
 }
 assert(totalActivities>10);
 // Commercial actors have dedicated schedules and never change school economy.
 for(const area of ['city-boutique','city-gym']){
  const s=state(),world=makeWorld(s,area),solid=spatialCollision(world.blocks,world.bounds),cash=s.cash,personal=s.city.balance;
- s.minutes=660;const actors=createNPCs(s,world,p=>p,[]),start=actors.map(a=>({x:a.x,z:a.z}));
+ s.minutes=660;const actors=createNPCs(s,world,p=>p,[]).filter(n=>!n.student),start=actors.map(a=>({x:a.x,z:a.z}));
  assert.equal(actors.length,2);assert(actors.every(a=>a.cityActor&&npcVisible(s,a)));
  for(let i=0;i<700;i++)for(const n of actors)tickNPC(n,s,world,.05,solid,()=>assert.fail('commercial actor awarded funds'),actors);
  assert(actors.every((n,i)=>distance(n,start[i])>.2));assert(actors.some(n=>n.stationIndex>=1));

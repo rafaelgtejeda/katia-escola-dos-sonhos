@@ -1,6 +1,14 @@
 # Kátia: Escola dos Sonhos — histórico
 Jogo original de gerenciamento escolar, em português brasileiro.
 
+## 10.0.0-beta.17 — NPCs ilustrados e atividades vivas
+
+- Oito alunos com identidade própria, oito bases ilustradas de adultos, frente e costas em poses paradas e de passada; espelhamento direcional nos renderizadores CPU e WebGL.
+- Poses de bola, corda, leitura e conversa específicas para os oito alunos; props animados por atividade e sombra ancorada no chão. Se a arte não carregar, o modelo anterior continua como fallback.
+- Alunos distribuídos conforme horário e local: turmas, biblioteca, laboratório, artes, música, merenda e recreio. Durante a chuva, recreio coberto.
+- Estações reais na quadra construída e no parquinho de ambos os campi, sem ocupar marcadores do jogador nem atravessar obstáculos; passeio na praça, boutique e academia após a saída.
+- Atividades visuais repetem sem duplicar recompensas do ledger escolar. NPCs de lazer nunca movimentam a carteira da Kátia ou verba. As folhas de sprites de alta qualidade só são decodificadas para atores ativos.
+
 ## 10.0.0-beta.16 — Identidade visual de Kátia no quarto
 
 - Nova folha de 14 poses aprovada por Rafael: Kátia mantém o rosto, cabelo loiro-acobreado e penteado cacheado da personagem principal durante o carinho e o sono.
