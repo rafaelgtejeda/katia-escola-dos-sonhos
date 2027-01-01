@@ -8,7 +8,7 @@ import {spatialCollision} from '../web/performance.mjs';
 import {planWalk,segmentFree,canInteract} from '../web/navigation.mjs';
 import {journeyGoal,journeyStep} from '../web/journey.mjs';
 import {Mesh,SoftwareRenderer,spriteProjection,spriteRows} from '../web/engine.mjs';
-import {bedFacing,snapBedYaw,sleepingSprite,coupleBedSprite,restCamera,COUPLE_ATLAS,SLEEP_ATLAS} from '../web/bed-sprites.mjs';
+import {bedFacing,snapBedYaw,sleepingSprite,coupleBedSprite,restCamera,COUPLE_ATLAS,SLEEP_ATLAS,COUPLE_MOTION,coupleMotionFrame,restBreath} from '../web/bed-sprites.mjs';
 import {NIGHT,BED,rafaelRoutine,onBench,atHome,sampleRafaelRoute,rafaelWalkFrame,canSleep,wakeTarget,minutesUntilDawn,settleRest,sanitizeNight,rested,restFrame,REST_DURATION} from '../web/night-routine.mjs';
 import {advanceClockMinute} from '../web/game-clock.mjs';
 import {life} from '../web/life.mjs';
@@ -41,6 +41,12 @@ const restored=validateSnapshot(state);assert.equal(restored.night.nights,1);ass
 state=DEFAULT();assert(visitCity(state));assert(enterCityRoom(state,'city-home'));state.minutes=5;assert.deepEqual(wakeTarget(state),{day:1,minutes:360});assert.equal(minutesUntilDawn(state),355);assert(canSleep(state));assert(!settleRest(state,{day:1,minutes:5}));
 state.night={lastRestDay:999,nights:-1};assert.deepEqual(sanitizeNight(state),{lastRestDay:1,nights:0});
 let seen=new Set();for(let t=0;t<REST_DURATION;t+=.033)seen.add(restFrame(t).frame);assert.deepEqual([...seen],Array.from({length:14},(_,i)=>i));assert(restFrame(REST_DURATION+.001).done);
+const motionFrames=new Set();for(let t=0;t<REST_DURATION;t+=1/120)motionFrames.add(coupleMotionFrame(t).index);
+assert.equal(motionFrames.size,66);assert.equal(coupleMotionFrame(REST_DURATION).index,65);
+for(let i=0;i<14;i++){const frame=coupleMotionFrame(i*.42);assert.equal(frame.index,i*5);assert.equal(frame.page,Math.floor(i*5/36));assert.equal(frame.cell,i*5%36)}
+assert.equal(restBreath(5,true),0);assert.equal(restBreath(5.46),0);assert.equal(restBreath(8.78),0);
+assert(Math.abs(restBreath(6.1))>0&&Math.abs(restBreath(6.1))<=.006);
+for(const name of COUPLE_MOTION.files){const image=readFileSync('web/assets/'+name);assert.equal(image.toString('ascii',8,12),'WEBP');assert(image.length<450000);assert(readFileSync('web/sw.js','utf8').includes('/assets/'+name))}
 for(const name of ['rafael-walk-night-v10.webp','couple-night-v10.webp',SLEEP_ATLAS.file,COUPLE_ATLAS.file]){const file=readFileSync('web/assets/'+name);assert.equal(file.toString('ascii',8,12),'WEBP');assert(file.length>10000);assert(readFileSync('web/sw.js','utf8').includes('/assets/'+name))}
 assert(readFileSync('web/sw.js','utf8').includes('/night-routine.mjs'));
 const fakeCanvas=(width,height)=>({clientWidth:width,clientHeight:height,width:0,height:0,getContext:()=>({createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData(){}})});

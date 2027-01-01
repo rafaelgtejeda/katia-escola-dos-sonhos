@@ -55,9 +55,13 @@ export function chunkIntersectsRects(chunk,r,rects){
 export function sampleSprite(src,stride,x,y,minX,minY,maxX,maxY,out){
  x=Math.max(minX,Math.min(maxX,x));y=Math.max(minY,Math.min(maxY,y));
  const x0=Math.floor(x),y0=Math.floor(y),x1=Math.min(maxX,x0+1),y1=Math.min(maxY,y0+1),u=x-x0,v=y-y0;
- let a=0,red=0,green=0,blue=0;
- for(let k=0;k<4;k++){const xx=k&1?x1:x0,yy=k&2?y1:y0,w=(k&1?u:1-u)*(k&2?v:1-v),i=(yy*stride+xx)*4,weight=w*src[i+3]/255;a+=weight;red+=src[i]*weight;green+=src[i+1]*weight;blue+=src[i+2]*weight}
- out[0]=a?red/a:0;out[1]=a?green/a:0;out[2]=a?blue/a:0;out[3]=a;return out;
+ // Four fixed taps avoid a branch-heavy loop in every shaded pixel.
+ const i00=(y0*stride+x0)*4,i10=(y0*stride+x1)*4,i01=(y1*stride+x0)*4,i11=(y1*stride+x1)*4;
+ const w00=(1-u)*(1-v)*src[i00+3]/255,w10=u*(1-v)*src[i10+3]/255,w01=(1-u)*v*src[i01+3]/255,w11=u*v*src[i11+3]/255;
+ const a=w00+w10+w01+w11;
+ if(a){const inv=1/a;for(let c=0;c<3;c++)out[c]=(src[i00+c]*w00+src[i10+c]*w10+src[i01+c]*w01+src[i11+c]*w11)*inv}
+ else out[0]=out[1]=out[2]=0;
+ out[3]=a;return out;
 }
 
 // UVs point to texel centers inside the chosen cell, avoiding linear-filter

@@ -1,6 +1,13 @@
 # Kátia: Escola dos Sonhos — histórico
 Jogo original de gerenciamento escolar, em português brasileiro.
 
+## 10.0.0-beta.14 — Fluidez e desempenho do namoro e sono
+
+- Quadros intermediários calculados fora do jogo (66 amostras, aproximadamente 12 fps de animação), preservando as 14 poses aprovadas, duração, câmera e avanço do dia.
+- Páginas da animação carregadas apenas no quarto, preparadas em tempo ocioso e liberadas ao sair. Arte anterior permanece como fallback.
+- Respiração localizada no cobertor, sem deslocar a cama; preferência por movimento reduzido respeitada.
+- Cálculos de iluminação e amostragem bilinear otimizados no renderizador CPU, sem mudar a meta de FPS. Cena de descanso elimina geometria dinâmica desnecessária e evita mudanças de resolução durante o encontro.
+
 ## 10.0.0-beta.13 — Correção visual e animação na cama
 
 - Rafael de barba e pijama azul em oito vistas isométricas ilustradas, totalmente coberto nos pés; o antigo modelo geométrico foi retirado.

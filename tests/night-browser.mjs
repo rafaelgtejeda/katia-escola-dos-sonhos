@@ -16,7 +16,7 @@ try{
  for(const viewport of [{width:390,height:844},{width:844,height:390}]){
   const ctx=await browser.newContext({viewport,isMobile:true,hasTouch:true});const page=await ctx.newPage(),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
-  const state={...DEFAULT(),day:3,minutes:1230,cash:321,graphics:'cpu'};visitCity(state);enterCityRoom(state,'city-home');
+  const state={...DEFAULT(),day:3,minutes:1230,cash:321,graphics:'cpu',showFps:true};visitCity(state);enterCityRoom(state,'city-home');
   state.city.position={...BED.approach};state.city.owned=['rose'];state.city.outfit='rose';state.location={campus:'municipal',area:'city-home',...BED.approach};
   await page.addInitScript(s=>{if(!localStorage.getItem('katia-school-v3'))localStorage.setItem('katia-school-v3',JSON.stringify(s))},state);
   await page.goto('http://127.0.0.1:'+server.address().port+'/',{waitUntil:'domcontentloaded'});await page.waitForSelector('#loading',{state:'hidden',timeout:60000});
@@ -29,11 +29,15 @@ try{
     if(angle===0||angle===3||angle===7)await page.screenshot({path:'/tmp/katia-bed-'+viewport.width+'-'+angle+'.png'});
     assert(await page.locator('#action').isEnabled());
   }
+  await page.waitForFunction(()=>document.querySelector('#game').dataset.bedMotion==='ready',null,{timeout:20000});
   await page.locator('#action').click();await page.waitForSelector('#rest-scene',{state:'visible'});await page.waitForFunction(()=>document.querySelector('#rest-scene').dataset.phase==='1');
   const dimensions=await page.locator('.rest-card').boundingBox();assert(dimensions.width>90&&dimensions.x>=0&&dimensions.y>=0&&dimensions.x+dimensions.width<=viewport.width+1&&dimensions.y+dimensions.height<=viewport.height+1);
   const scene=await page.locator('#scene').boundingBox();assert(scene.width===viewport.width&&scene.height===viewport.height);
   assert.equal(await page.locator('#game.resting').count(),1);assert(await page.locator('.hud-top').isHidden());
   assert(Number(await page.locator('#rest-scene').getAttribute('data-frame'))>=3);
+  assert.equal(await page.locator('#rest-scene').getAttribute('data-motion-mode'),'interpolated');
+  assert(Number(await page.locator('#rest-scene').getAttribute('data-motion-frame'))>=15);
+  assert(await page.locator('#fps-monitor').isVisible());
   if(viewport.width<viewport.height){await page.waitForFunction(()=>document.querySelector('#rest-scene').dataset.phase==='3',null,{timeout:20000});await page.screenshot({path:'/tmp/katia-night-portrait.png'});await page.waitForSelector('#rest-scene',{state:'hidden',timeout:30000})}
   else {await page.screenshot({path:'/tmp/katia-night-landscape.png'});await page.locator('#rest-skip').click();await page.waitForSelector('#rest-scene',{state:'hidden'})}
   const save=await page.evaluate(()=>JSON.parse(localStorage.getItem('katia-school-v3')));assert.equal(save.day,4);assert.equal(save.minutes,360);assert.equal(save.night.lastRestDay,4);assert.equal(save.night.nights,1);assert.equal(save.city.outfit,'rose');assert.equal(save.city.room,'city-home');assert.equal(save.cash,321);
