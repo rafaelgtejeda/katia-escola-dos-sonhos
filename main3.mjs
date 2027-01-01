@@ -29,7 +29,8 @@ import {createSaveRepository} from './save-repository.mjs';
 const saveRepository=createSaveRepository();
 import {operations,periodAt,weatherAt,PERIODS,personnel,PRIORITY_NAMES,setPriority,train,maintain,roomRank,upgradeRoom,ROOM_NAMES,recordAction,tickOperations,weekly,claimWeekly,remoteSlot,canUseUniform,UNIFORM_LEVELS,nightFactor} from './school.mjs';
 import {Renderer,SoftwareRenderer,Mesh,route,lerp,rgb,uniformTint,spriteProjection} from './engine.mjs';
-import {makeWorld,character,crown,wavingFlag,sleepingRafael} from './world.mjs';
+import {makeWorld,character,crown,wavingFlag} from './world.mjs';
+import {SLEEP_ATLAS,COUPLE_ATLAS,sleepingSprite,coupleBedSprite,restCamera,snapBedYaw} from './bed-sprites.mjs';
 import {advanceGait,gaitFrame,facingEight,panoramaHalf} from './animation.mjs';
 import {bindFloatingJoystick} from './joystick.mjs';
 import {createNPCs,tickNPC,npcStats,motivateNPC,STUDENTS} from './npc.mjs';
@@ -232,19 +233,19 @@ function backgroundActivities(){let minute=s.day*1440+s.minutes;if(remoteMinute=
  if(student){if(finishPupilActivity(s,id,st).done)dirty=true;continue}
  if(!remoteSlot(s,id,false))continue;let value=scheduledWork(s,id);if(value){st.energy=Math.min(100,st.energy+personnel(s,id).training*3);recordAction(s,id);dirty=true}
  }}
-function camera(dt){let aspect=renderer.width/Math.max(1,renderer.height),b=world.bounds,mx=b.w/2,mz=b.d/2;
+function camera(dt){if(restScene){restCamera(renderer,world.rafaelBed);return}let aspect=renderer.width/Math.max(1,renderer.height),b=world.bounds,mx=b.w/2,mz=b.d/2;
  const weight=area==='city'?(mobile()?.82:.68):area==='campus'?.96:.65;let aim=follow?{x:lerp(mx,renderP.x,weight),z:lerp(mz,renderP.z,weight)}:{x:mx,z:mz};
  if(busTrip&&busVisual){const dock=busTrip.stop.dock,dx=clamp(busVisual.bus.x-dock.x,-3.4,3.4);aim={x:dock.x+dx*.42,z:lerp(busTrip.stop.boarding.z,dock.z,.50)}}
  if(gymSession)aim={x:lerp(mx,gymSession.spec.active.x,.75),z:lerp(mz,gymSession.spec.active.z,.75)};cam=cameraFollow(cam,aim,dt,follow&&area==='campus'?(renderer.software?.85:.40):0,6);
  let base=follow?(outside()?(mobile()?8.3:Math.min(12.6,10.5+aspect*.8)):(mobile()?5.4:5.8)):panoramaHalf(b.w,b.d,spin,renderer.pitch,aspect);
- if(busTrip)base=mobile()?8.1:6.7;if(gymSession)base=mobile()?4.4:4.8;renderer.half=smoothValue(renderer.half,base/(busTrip||gymSession?1:zoom),dt);renderer.target=[cam.x,.6,cam.z];let diff=Math.atan2(Math.sin(spin-renderer.yaw),Math.cos(spin-renderer.yaw));renderer.yaw=smoothValue(renderer.yaw,renderer.yaw+diff,dt,8);
+ if(busTrip)base=mobile()?8.1:6.7;if(gymSession)base=mobile()?4.4:4.8;renderer.half=smoothValue(renderer.half,base/(busTrip||gymSession?1:zoom),dt);renderer.target=[cam.x,.6,cam.z];let diff=Math.atan2(Math.sin(spin-renderer.yaw),Math.cos(spin-renderer.yaw));renderer.yaw=world.rafaelBed?snapBedYaw(spin):smoothValue(renderer.yaw,renderer.yaw+diff,dt,8);
  if(!lightFocus||dist(lightFocus,cam)>.7){lightFocus={...cam};renderer.lights=sceneLights(world.lights||[],cam,renderer.software)}}
 function placeLabel(b,x,y,visible){let a=Math.round(x),c=Math.round(y),d=visible?'flex':'none';if(b.style.display!==d)b.style.display=d;if(visible){if(b._x!==a){b._x=a;b.style.left=a+'px'}if(b._y!==c){b._y=c;b.style.top=c+'px'}}}
 function settleLabel(b,point,w,h,taken,steps=2){
  const result=stableLabelPosition(point,w,h,renderer,taken,performance.now(),b._layout,steps);
  b._layout=result.state;return result.pos
 }
-function drawLabels(){
+function drawLabels(){if(restScene)return;
  const r=renderer,seat=loveScene&&(!coupleArt||coupleCombined())&&world.romanceBench?.katia,rafaelRect=world.rafaelBenchOccupied?spriteProjection(r,rafaelSprite()):null,katiaRect=seat?spriteProjection(r,katiaSeatSprite()):null,q=katiaRect?{x:(katiaRect.left+katiaRect.right)/2,y:katiaRect.top-14}:r.project(renderP.x,2.65*(gymVisual?.scale||1)+groundOffset(world,renderP)+(gymVisual?.height||0),renderP.z),taken=[...hudRects];
  const hearts=$('love-hearts');hearts.hidden=!seat;if(seat){const point=r.project(world.romanceBench.x,2.1,seat.z);hearts.style.left=point.x+'px';hearts.style.top=point.y+'px';}
  const avatar=settleLabel(avatarLabel,{x:q.x,y:q.y-9},80,30,taken,0);
@@ -265,10 +266,10 @@ function sceneryMesh(){let key=sceneRevision+':'+quality.detail.toFixed(2)+':'+M
  return m}
 function nodeMarkers(){const actionable=activeNear(),key=sceneRevision+':'+(actionable?.id||'')+':'+(targetNode?.id||'');if(key===markerKey)return markerMesh;markerKey=key;const m=markerMesh.clear();
  for(const n of world.nodes){let y=markerHeight(world,n),active=actionable?.id===n.id,selected=targetNode?.id===n.id,r=MARKER_RADIUS+(active?.08:0);m.ellipse(n.x,y,n.z,r,r,selected?'#de9a45':active?'#2c8a72':'#759d86',16);m.ellipse(n.x,y+.008,n.z,r*.69,r*.69,selected?'#fff1af':active?'#e8ffe3':'#f6f1d5',16)}return m}
-function dynamic(){let m=actorMesh.clear(quality.detail);m.append(sceneryMesh());m.append(nodeMarkers());if(busTrip)drawBus(m,busVisual,quality.detail);if(world.rafaelBed&&atHome(s.minutes))sleepingRafael(m,world.rafaelBed,t);if(gymVisual?.belt){const z=2.85,x=gymSession.spec.active.x,offset=(gymVisual.belt*.82)%.195;for(let i=0;i<10;i++){const line=z-.97+i*.195+offset;if(line<z+.92&&line>z-.92)m.plane(x,.386,line,.94,.025,'#798688')}}
+function dynamic(){let m=actorMesh.clear(quality.detail);m.append(sceneryMesh());if(!restScene)m.append(nodeMarkers());if(busTrip)drawBus(m,busVisual,quality.detail);if(world.bedMesh&&!restScene)m.append(world.bedMesh);if(gymVisual?.belt){const z=2.85,x=gymSession.spec.active.x,offset=(gymVisual.belt*.82)%.195;for(let i=0;i<10;i++){const line=z-.97+i*.195+offset;if(line<z+.92&&line>z-.92)m.plane(x,.386,line,.94,.025,'#798688')}}
  if(moveTarget&&!world.nodes.some(n=>n.id===targetNode?.id)){let y=markerHeight(world,moveTarget);m.ellipse(moveTarget.x,y,moveTarget.z,.30,.30,'#fff1aa',16);m.ellipse(moveTarget.x,y+.008,moveTarget.z,.17,.17,'#6ab58b',16)}
  if(moveTarget){let from=renderP;for(const to of path){let d=dist(from,to);for(let i=.55;i<d-.25;i+=.75){let q={x:from.x+(to.x-from.x)*i/d,z:from.z+(to.z-from.z)*i/d};m.ellipse(q.x,markerHeight(world,q,.06),q.z,.055,.055,'#fff0ba',8)}from=to}}
- for(let n of npcState){if(!isOnDuty(s,n.id))continue;let {x:nx,z:nz}=npcVisualPosition(n,aiCarry),screen=renderer.project(nx,.9,nz);if(screen.x< -55||screen.x>renderer.width+55||screen.y< -80||screen.y>renderer.height+80)continue;let angleStep=Math.round(n.angle*16/Math.PI)*Math.PI/16,phase=n.walking?(n.gait||0)*1.55:t*.5+n.t,posePhase=Math.floor(phase*8)/8,morale=npcStats(s,n.id).morale,mood=morale<35?0:morale>=70?100:50,detail=Math.round(quality.detail*20)/20,poseKey=[angleStep,posePhase,n.walking,mood,detail].join(':');let pose=poses.get(n.id,poseKey,()=>{let mesh=new Mesh(detail);character(mesh,0,0,angleStep,posePhase,n.walking,{scale:n.student?.73:.93,color:n.color,hair:n.hair,skin:n.student?'#d6a477':'#d9aa83',main:false,mood});return mesh});const elevation=groundOffset(world,{x:nx,z:nz});m.appendTranslated(pose,nx,nz,elevation);if(n.cargo)m.box(nx,.57+elevation,nz+.32,.28,.26,.26,'#dabb82');}if((!busTrip||busVisual?.visible)&&(!loveScene||coupleArt&&!coupleCombined()))m.ellipse(renderP.x,.065+groundOffset(world,renderP),renderP.z,.38,.27,'#789d67',16);return m}
+ for(let n of npcState){if(!isOnDuty(s,n.id))continue;let {x:nx,z:nz}=npcVisualPosition(n,aiCarry),screen=renderer.project(nx,.9,nz);if(screen.x< -55||screen.x>renderer.width+55||screen.y< -80||screen.y>renderer.height+80)continue;let angleStep=Math.round(n.angle*16/Math.PI)*Math.PI/16,phase=n.walking?(n.gait||0)*1.55:t*.5+n.t,posePhase=Math.floor(phase*8)/8,morale=npcStats(s,n.id).morale,mood=morale<35?0:morale>=70?100:50,detail=Math.round(quality.detail*20)/20,poseKey=[angleStep,posePhase,n.walking,mood,detail].join(':');let pose=poses.get(n.id,poseKey,()=>{let mesh=new Mesh(detail);character(mesh,0,0,angleStep,posePhase,n.walking,{scale:n.student?.73:.93,color:n.color,hair:n.hair,skin:n.student?'#d6a477':'#d9aa83',main:false,mood});return mesh});const elevation=groundOffset(world,{x:nx,z:nz});m.appendTranslated(pose,nx,nz,elevation);if(n.cargo)m.box(nx,.57+elevation,nz+.32,.28,.26,.26,'#dabb82');}if(!restScene&&(!busTrip||busVisual?.visible)&&(!loveScene||coupleArt&&!coupleCombined()))m.ellipse(renderP.x,.065+groundOffset(world,renderP),renderP.z,.38,.27,'#789d67',16);return m}
 const spriteImage=new Image(),idleImage=new Image(),fallbackImage=new Image();let spriteReady=false,idleReady=false,diagonalReady=false,diagonalIdleReady=false;const diagonalImage=new Image(),diagonalIdle=new Image();diagonalImage.onload=()=>diagonalReady=true;diagonalIdle.onload=()=>diagonalIdleReady=true;diagonalImage.src='assets/katia-diagonal-walk.webp';diagonalIdle.src='assets/katia-diagonal-idle.webp';
 spriteImage.onload=()=>spriteReady=true;idleImage.onload=()=>idleReady=true;
 spriteImage.src='assets/katia-walk-v6.webp';idleImage.src='assets/katia-idle-v6.webp';fallbackImage.src='assets/katia.webp';
@@ -300,7 +301,8 @@ function coupleCombined(){return !!(coupleArt&&coupleEncounter&&['lower','lean',
 function coupleSprite(){let bench=world.romanceBench,pose=coupleCombined()?encounterFrame(coupleEncounter).pose:loveScene||benchGaze.looking?'waiting':'forward';coupleFacing=facingEight(0,renderer.yaw,coupleFacing);return {x:bench.x,z:bench.z+.36,height:2.42,baseY:.07+groundOffset(world,bench),image:coupleImages[pose],cols:4,rows:2,col:coupleFacing%4,row:Math.floor(coupleFacing/4),outfit:coupleCombined()&&s.outfit?rgb(OUTFITS[s.outfit]||OUTFITS[0]):null}}
 function rafaelSprite(){if(coupleArt)return coupleSprite();return seatedActor('rafael',world.romanceBench.rafael,rafaelSeated,renderer.yaw)}
 function katiaSeatSprite(){if(coupleArt)return coupleCombined()?coupleSprite():katiaSprite();return seatedActor('katia',world.romanceBench.katia,katiaSeated,renderer.yaw,s.outfit?rgb(OUTFITS[s.outfit]||OUTFITS[0]):null)}
-const rafaelWalking=new Image(),nightArt=new Image();rafaelWalking.src='assets/rafael-walk-night-v10.webp';nightArt.src='assets/couple-night-v10.webp';
+const rafaelWalking=new Image(),rafaelBedImage=new Image(),coupleBedImage=new Image();rafaelWalking.src='assets/rafael-walk-night-v10.webp';rafaelBedImage.src='assets/'+SLEEP_ATLAS.file;coupleBedImage.src='assets/'+COUPLE_ATLAS.file;
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 function rafaelWalkSprite(){
  const phase=rafaelRoutine(s.minutes+clockCarry);if(phase.area!==area||!['schoolWalk','cityWalk'].includes(phase.id)||area==='campus'&&s.campus!=='municipal')return null;
  if(!rafaelWalking.complete||!rafaelWalking.naturalWidth)return null;
@@ -315,7 +317,8 @@ function rafaelWalkSprite(){
  return {...pos,image:rafaelWalking,height:2.65,baseY:.07+groundOffset(world,pos),cols:4,rows:3,col,row:rafaelWalkFrame(pos.distance,phase.progress>.025&&phase.progress<.975)};
 }
 function sceneSprites(){
- const rafael=world.rafaelBenchOccupied?rafaelSprite():rafaelWalkSprite();
+ if(restScene)return [coupleBedSprite(renderer,coupleBedImage,restFrame(restScene.elapsed).frame,world.rafaelBed)];
+ const rafael=world.rafaelBed&&atHome(s.minutes)&&readyImage(rafaelBedImage)?sleepingSprite(renderer,rafaelBedImage,t,reducedMotion.matches,world.rafaelBed):world.rafaelBenchOccupied?rafaelSprite():rafaelWalkSprite();
  if(busTrip&&!busVisual?.visible)return rafael?[rafael]:[];
  if(coupleCombined()&&world.rafaelBenchOccupied)return [coupleSprite()];
  return [rafael,world.rafaelBenchOccupied&&loveScene&&!coupleArt?katiaSeatSprite():katiaSprite()].filter(Boolean)
@@ -338,30 +341,30 @@ function advanceGameMinute(quiet=false){
 function beginRest(){
  if(restScene||!canSleep(s)||!nearbyCityNode('home-bed')){toast('Rafael descansa na casa entre 19:55 e 06:00.');return}
  clearMove();floating?.cancel();joy={x:0,z:0};keys={};journey=null;interruptCollection();
- restScene={elapsed:0,index:-1,target:wakeTarget(s),minutes:minutesUntilDawn(s),layer:0};
- const el=$('rest-scene');for(const child of $('game').children)if(child!==el)child.inert=true;el.hidden=false;$('game').classList.add('resting');el.querySelectorAll('.rest-art').forEach(a=>a.classList.remove('active'));$('rest-skip').focus();tickRest(0);nearest();
+ if(!readyImage(coupleBedImage)){toast('Carregando a animação do casal. Tente novamente.');return}
+ restScene={elapsed:0,index:-1,target:wakeTarget(s),minutes:minutesUntilDawn(s),camera:{target:renderer.target.slice(),half:renderer.half,yaw:renderer.yaw}};
+ const el=$('rest-scene');for(const child of $('game').children)if(child!==el)child.inert=true;el.hidden=false;$('game').classList.add('resting');el.dataset.frame='0';el.dataset.phase='0';$('rest-skip').focus();tickRest(0);nearest();
 }
 function finishRest(){
  if(!restScene)return;const event=restScene;restScene=null;
  // One atomic action: advance through the existing daily transition exactly once.
  for(let i=0;i<event.minutes;i++)advanceGameMinute(true);
- settleRest(s,event.target);clockCarry=0;previousMinute=-1;clockKey='';dirty=true;updateClock();
+ settleRest(s,event.target);clockCarry=0;previousMinute=-1;clockKey='';dirty=true;updateClock();syncLoveHUD();
+ renderer.target=event.camera.target;renderer.half=event.camera.half;renderer.yaw=event.camera.yaw;
  $('rest-scene').hidden=true;for(const child of $('game').children)child.inert=false;$('game').classList.remove('resting');snapMotion();nearest();persist();sfx('reward');toast('Bom dia! Kátia descansada: +10% de ritmo até 08:00.');canvas.focus();
 }
 function tickRest(dt){
  if(!restScene)return;restScene.elapsed+=Math.max(0,dt);const f=restFrame(restScene.elapsed);
  if(f.done){finishRest();return}
  if(restScene.index!==f.index){
-  restScene.index=f.index;restScene.layer=1-restScene.layer;
-  const layers=$('rest-scene').querySelectorAll('.rest-art'),next=layers[restScene.layer],prev=layers[1-restScene.layer];
-  next.style.backgroundPosition=(f.frame%4*100/3)+'% '+(Math.floor(f.frame/4)*50)+'%';
-  next.classList.add('active');prev.classList.remove('active');$('rest-caption').textContent=f.caption;$('rest-scene').dataset.phase=f.index;
+  restScene.index=f.index;$('rest-caption').textContent=f.caption;$('rest-scene').dataset.phase=f.index;
  }
+ $('rest-scene').dataset.frame=f.frame;
  $('rest-progress').value=Math.min(1,restScene.elapsed/REST_DURATION);
 }
 $('rest-skip').onclick=finishRest;
 function simulate(dt){
- motion.begin(p);if(restScene){tickRest(dt);return}
+ motion.begin(p);if(restScene)return
  if(busTrip)tickTransit(dt);else if(gymSession)tickGym(dt);else{tickLove(dt);move(dt)}
  updateNPC(dt);const bench=world.romanceBench,node=world.nodes.find(n=>n.kind==='romance');benchGaze=advanceBenchGaze(benchGaze,p,bench&&node?{...node,benchX:bench.x,benchZ:bench.z}:null,dt,!!loveScene);
  clockCarry+=dt*4;while(clockCarry>=1){clockCarry--;advanceGameMinute()}
@@ -372,8 +375,8 @@ function simulate(dt){
  }
  let minute=s.day*1440+s.minutes;if(previousMinute!==minute){previousMinute=minute;backgroundActivities();if(tickOperations(s))dirty=true}
 }
-function frame(now){let startedAt=performance.now(),dt=Math.max(0,Math.min(.20,(now-last)/1000));last=now;if(!paused){
- if(!modal){t+=dt;stepper.advance(dt,simulate)}else{stepper.reset();snapMotion();if(modal==='fitting'&&fittingWalking&&now-fittingLast>=120){const steps=Math.floor((now-fittingLast)/120);fittingGait=(fittingGait+steps)%4;fittingLast+=steps*120;renderDressPreviews()}}
+function frame(now){let startedAt=performance.now(),elapsed=Math.max(0,(now-last)/1000),dt=Math.min(.20,elapsed);last=now;if(!paused){
+ if(!modal){t+=dt;if(restScene){stepper.reset();tickRest(Math.min(elapsed,1));}else stepper.advance(dt,simulate)}else{stepper.reset();snapMotion();if(modal==='fitting'&&fittingWalking&&now-fittingLast>=120){const steps=Math.floor((now-fittingLast)/120);fittingGait=(fittingGait+steps)%4;fittingLast+=steps*120;renderDressPreviews()}}
  let ms=Date.now();if(now>=nextBookkeeping){nextBookkeeping=now+250;syncLoveHUD();let income=gardenIncome(s,ms-lastGarden);lastGarden=ms;if(income){dirty=true;gain('+'+income+' 🪙 · Verba escolar: horta','income')}}
  if(dirty&&now>=nextHud){refresh();nextHud=now+100}if(modal==='settings'&&now>=nextHud){let el=$('audio-status');if(el)el.textContent=gameAudio.status+' · '+gameAudio.buffers.size+'/6 efeitos carregados';nextHud=now+350}
  if(ms-lastSave>10000)persist();
@@ -566,7 +569,7 @@ window.addEventListener('orientationchange',()=>{floating?.cancel();screenW=scre
 function controlGuide(){$('guide').textContent=matchMedia('(pointer:fine)').matches?'WASD / setas · E para agir · roda do mouse para zoom':'Arraste para andar • Toque para ir'}controlGuide();window.addEventListener('resize',controlGuide);
 let floating=null,started=false,recovering=false;
 function bindCanvasControls(){syncGraphicsControl();floating?.cancel();canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=clamp(zoom-e.deltaY*.001,.66,2.05);follow=zoom>.85},{passive:false});
- floating=bindFloatingJoystick({surface:canvas,base:$('joystick'),knob:$('knob'),canStart:()=>!modal&&!loveScene&&!busTrip&&!gymSession&&!paused&&$('loading').hidden,onStart:()=>{journey=null;clearMove();interruptCollection()},onInput:v=>{joy=v;if(v.x||v.z)interruptCollection()},onEnd:()=>{clearMove();interruptCollection()},onTap:clickGround});
+ floating=bindFloatingJoystick({surface:canvas,base:$('joystick'),knob:$('knob'),canStart:()=>!modal&&!loveScene&&!busTrip&&!gymSession&&!restScene&&!paused&&$('loading').hidden,onStart:()=>{journey=null;clearMove();interruptCollection()},onInput:v=>{joy=v;if(v.x||v.z)interruptCollection()},onEnd:()=>{clearMove();interruptCollection()},onTap:clickGround});
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(started)recoverGraphics()});
 }
 function useLightRenderer(){floating?.cancel();renderer=new SoftwareRenderer(freshCanvas());configureQuality();if(world){installStaticMesh();renderer.lights=world.lights||[]}bindCanvasControls();persist()}
@@ -583,7 +586,7 @@ async function boot(){
   loadingStep(42,'Montando sua escola...');await paint();
   rebuild();cam={x:p.x,z:p.z};follow=outside();if(settlePersonalSalary(s))persist();refresh();
   loadingStep(70,'Carregando a Kátia e os detalhes...');
-  await Promise.race([Promise.allSettled([spriteImage.decode(),idleImage.decode(),fallbackImage.decode(),diagonalImage.decode(),diagonalIdle.decode(),rafaelSeated.decode(),katiaSeated.decode(),...Object.values(coupleImages).map(i=>i.decode()),rafaelWalking.decode(),nightArt.decode(),...(isCityScene(area)?[...Object.values(dressImages),...Object.values(apparelImages)].map(i=>i.decode()):[])]),new Promise(resolve=>setTimeout(resolve,2500))]);
+  await Promise.race([Promise.allSettled([spriteImage.decode(),idleImage.decode(),fallbackImage.decode(),diagonalImage.decode(),diagonalIdle.decode(),rafaelSeated.decode(),katiaSeated.decode(),...Object.values(coupleImages).map(i=>i.decode()),rafaelWalking.decode(),rafaelBedImage.decode(),coupleBedImage.decode(),...(isCityScene(area)?[...Object.values(dressImages),...Object.values(apparelImages)].map(i=>i.decode()):[])]),new Promise(resolve=>setTimeout(resolve,2500))]);
   coupleArt=Object.values(coupleImages).every(i=>i.complete&&i.naturalWidth>0);if(coupleArt)rebuild();
   loadingStep(92,'Organizando o pátio...');
   try{renderFirstFrame()}catch(e){if(renderer.software)throw e;useLightRenderer();renderFirstFrame()}

@@ -258,18 +258,15 @@
 .fit-angle{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px;background:#fffdf0;color:#24483d;font-size:13px;font-weight:600}
 .fit-angle .btn{min-width:48px;font-size:20px;line-height:1}
 
-/* Night routine: approved 12-cell cartoon art, shown as individual animated
-   key poses with a crossfade; the game clock is paused until dawn commits. */
+/* The approved animation lives on the actual bed in the home map. */
 .rest-scene[hidden]{display:none!important}
-.rest-scene{position:absolute;inset:0;z-index:2000;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 30%,#4d4367,#171527 75%);padding:12px;box-sizing:border-box;color:#fff1e8;pointer-events:auto}
-.rest-card{width:min(92vw,470px,calc(100dvh - 124px));display:grid;justify-items:center;gap:10px}
-.rest-picture{position:relative;width:100%;aspect-ratio:1;overflow:hidden;border-radius:18px;box-shadow:0 0 0 1px #c9acd5a0,0 14px 45px #0008;background:#2e2942}
-.rest-art{position:absolute;inset:0;opacity:0;background-image:url('assets/couple-night-v10.webp');background-size:400% 300%;background-repeat:no-repeat;transition:opacity .38s ease-in-out;transform-origin:50% 50%;transform:scale(1.015)}
-.rest-art.active{opacity:1;animation:rest-breathe 3s ease-in-out infinite alternate}
-@keyframes rest-breathe{from{transform:scale(1.015)}to{transform:scale(1.045)}}
-#rest-caption{font-size:clamp(16px,3.6vw,22px);font-weight:800;text-align:center;line-height:1.23;min-height:2.5em;display:grid;place-items:center}
+.rest-scene{position:absolute;inset:0;z-index:2000;display:flex;align-items:flex-end;justify-content:center;padding:12px 12px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;color:#fff1e8;pointer-events:auto;background:linear-gradient(0deg,#171527dd 0%,transparent 31%);transition:background .4s}
+.resting .hud-top,.resting .hud-bottom,.resting #labels,.resting #joystick,.resting #love-hearts,.resting #fps-monitor{visibility:hidden}
+.rest-card{width:min(90vw,420px);display:grid;justify-items:center;gap:8px;padding:12px 16px;border-radius:18px;background:#29233be8;box-shadow:0 5px 30px #0006}
+#rest-caption{font-size:clamp(16px,3.6vw,21px);font-weight:800;text-align:center;line-height:1.23;min-height:1.25em}
 #rest-progress{width:100%;height:6px;accent-color:#d9a3cf}
 #rest-skip{border:1px solid #c8a7c7;border-radius:12px;background:#463c62;color:#fff5eb;padding:9px 16px;font-size:14px;cursor:pointer}
 #rest-skip:focus-visible{outline:2px solid #fff0ad;outline-offset:3px}
-@media(max-height:480px) and (orientation:landscape){.rest-card{width:min(94vw,700px);grid-template-columns:min(68vh,300px) 1fr;column-gap:24px;align-items:center}.rest-picture{grid-row:1/4;grid-column:1}.rest-card>*:not(.rest-picture){grid-column:2}}
-@media(prefers-reduced-motion:reduce){.rest-art{transition:none;animation:none!important;transform:none}}
+.rest-scene[data-phase="5"]{background:linear-gradient(0deg,#2d253be8 0%,#f9c88136 100%)}
+@media(max-height:480px) and (orientation:landscape){.rest-scene{justify-content:flex-end;align-items:flex-end}.rest-card{width:min(29vw,220px);padding:9px;gap:5px}#rest-caption{font-size:14px}#rest-skip{font-size:12px;padding:7px}}
+@media(prefers-reduced-motion:reduce){.rest-scene{transition:none}}

@@ -1,5 +1,5 @@
-export const GAME_VERSION='10.0.0-beta.12';
-export const RELEASE_DESCRIPTION='Prévia da atualização 10: rotina noturna do Rafael, descanso do casal e amanhecer com disposição.';
+export const GAME_VERSION='10.0.0-beta.13';
+export const RELEASE_DESCRIPTION='Prévia da atualização 10: sprites de Rafael na cama em oito ângulos e animação do casal dentro da casa.';
 
 // Releases use major.minor.patch and optional numbered alpha/beta/rc channels.
 // Invalid metadata and older builds must never prompt a downgrade.

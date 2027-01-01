@@ -32,6 +32,7 @@ export class Mesh{
  clear(quality=this.quality){this.data.length=0;this.quality=quality;return this}
 }
 export function spriteProjection(renderer,sprite){
+ if(sprite.rect)return sprite.rect;
  const foot=renderer.project(sprite.x,sprite.baseY??.07,sprite.z),head=renderer.project(sprite.x,(sprite.baseY??.07)+(sprite.height||2.48),sprite.z),size=Math.max(.1,foot.y-head.y),aspect=(sprite.image?.naturalWidth||4)/(sprite.cols||4)/((sprite.image?.naturalHeight||4)/(sprite.rows||4)),width=size*aspect;
  if(sprite.seat){
   const a=sprite.seat,hip=renderer.project(sprite.x,a.height,sprite.z+.06),crown=renderer.project(sprite.x,sprite.height,sprite.z+.04),shoe=renderer.project(sprite.x,.07,sprite.z+a.forward);

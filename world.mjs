@@ -509,7 +509,7 @@ function cityInterior(area,s){
   roomRug(m,6,5.5,4.0,4.0,'#c0c6a8','#b4a284');wardrobeFurniture(m,w,9.4,1.3);w.nodes.push(N('home-wardrobe',9.4,2.8,'Guarda-roupa da Kátia','👗','cityWardrobe',{height:1.9,labelX:9.4,labelZ:1.3}));wallMirror(m,6,.3,1.55);
   // Double bed and a clear bedside approach shared with the night routine.
   w.rafaelBed=BED;
-  m.box(2.5,.33,2.0,2.15,.54,3.1,'#b49173');m.box(2.5,.72,2.0,2.09,.30,3.0,'#f8ebda');m.box(2.5,.92,2.34,2.11,.12,2.15,'#b49acc');for(let a of [-.5,.5])m.box(2.5+a,.95,.91,.88,.22,.67,'#f5e2d9');m.box(2.5,1.22,.48,2.21,1.55,.17,'#b28b73');roomBlock(w,2.5,2.0,2.25,3.19);w.nodes.push(N('home-bed',BED.approach.x,BED.approach.z,'Dormir com Rafael','🌙','cityRest',{height:.38,labelX:BED.approach.x,labelZ:BED.approach.z}));
+  const bedMesh=w.bedMesh=new Mesh(m.quality);bedMesh.box(2.5,.33,2.0,2.15,.54,3.1,'#b49173');bedMesh.box(2.5,.72,2.0,2.09,.30,3.0,'#f8ebda');bedMesh.box(2.5,.92,2.34,2.11,.12,2.15,'#b49acc');for(let a of [-.5,.5])bedMesh.box(2.5+a,.95,.91,.88,.22,.67,'#f5e2d9');bedMesh.box(2.5,1.22,.48,2.21,1.55,.17,'#b28b73');roomBlock(w,2.5,2.0,2.25,3.19);w.nodes.push(N('home-bed',BED.approach.x,BED.approach.z,'Dormir com Rafael','🌙','cityRest',{height:.38,labelX:BED.approach.x,labelZ:BED.approach.z}));
   paddedSeat(m,w,2.6,7.4,2.5);table(m,2.6,5.85,1.55,.85);roomBlock(w,2.6,5.85,1.58,.89);roomPlant(m,w,1,8.9);roomPlant(m,w,11,8.9);shelf(m,10.1,6.9,2.0);roomBlock(w,10.1,6.9,2.05,.75);
  }
  return w
@@ -578,17 +578,3 @@ export function character(m,x,z,angle,t,walking,opts={}){let main=opts.main??fal
 }
 
 
-// Compact sleeping pose, drawn in world coordinates (no billboard clipping through the bed).
-export function sleepingRafael(m,bed,t=0){
- const {x,z}=bed.head, lift=Math.sin(t*1.85)*.012;
- m.sphere(x,1.06,z+.76,.43,.19+lift,.67,'#8291bd',10,7);
- m.sphere(x,1.17,z,.245,.19,.29,'#dfa978',11,7);
- m.sphere(x,1.18,z-.13,.255,.205,.22,'#392d2b',11,7);
- m.sphere(x,1.16,z+.14,.22,.145,.18,'#3a2b29',11,7);
- m.sphere(x,1.29,z+.075,.19,.09,.17,'#e5ad7b',10,5);
- for(const side of [-1,1]){m.sphere(x+side*.22,1.17,z+.01,.055,.075,.075,'#cb9468',7,5);m.limb([x+side*.06,1.347,z-.01],[x+side*.15,1.342,z-.018],.012,'#543938',5)}
- m.sphere(x,1.363,z+.065,.045,.036,.05,'#c88963',7,5);
- m.box(x,1.09+lift,z+.55,.72,.13,.27,'#8e9bc9');
- m.sphere(x,1.04+lift,z+1.45,.48,.21,1.05,'#b49acc',12,7);
- m.box(x,1.145+lift,z+.53,.89,.07,.15,'#d8c7e7');
-}

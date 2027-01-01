@@ -45,9 +45,8 @@ export function minutesUntilDawn(s){if(!atHome(s.minutes))return 0;const w=wakeT
 export function settleRest(s,expected){if(!expected||expected.minutes!==NIGHT.dawn||s.day!==expected.day||s.minutes!==expected.minutes)return false;const n=sanitizeNight(s);if(n.lastRestDay===s.day)return false;n.lastRestDay=s.day;n.nights++;return true}
 export const rested=s=>s.night?.lastRestDay===s.day&&s.minutes>=NIGHT.dawn&&s.minutes<NIGHT.dawn+NIGHT.boostMinutes;
 export const REST_STAGES=Object.freeze([
- {frame:6,seconds:.9,caption:'Rafael está descansando…'},{frame:7,seconds:1.2,caption:'Kátia veste o pijama e se aproxima.'},
- {frame:8,seconds:1.5,caption:'Que bom terminar o dia juntos.'},{frame:9,seconds:1.8,caption:'Um momento de carinho.'},
- {frame:10,seconds:2.4,caption:'Boa noite, meu amor.'},{frame:11,seconds:1.7,caption:'Bom dia! Um novo dia começa.'}
+ {first:0,last:2,seconds:1.26,caption:'Que bom terminar o dia juntos.'},{first:3,last:5,seconds:1.26,caption:'Um momento de carinho.'},
+ {first:6,last:8,seconds:1.26,caption:'Um beijo de boa noite.'},{first:9,last:13,seconds:2.10,caption:'Boa noite, meu amor.'},{first:13,last:13,seconds:2.0,caption:'Os dois descansam abraçados.'},{first:13,last:13,seconds:.9,caption:'Bom dia! Um novo dia começa.'}
 ]);
 export const REST_DURATION=REST_STAGES.reduce((n,x)=>n+x.seconds,0);
-export function restFrame(elapsed){let left=Math.max(0,elapsed);for(let i=0;i<REST_STAGES.length;i++){const st=REST_STAGES[i];if(left<st.seconds)return {...st,index:i,progress:left/st.seconds,done:false};left-=st.seconds}return {...REST_STAGES.at(-1),index:REST_STAGES.length-1,progress:1,done:true}}
+export function restFrame(elapsed){let left=Math.max(0,elapsed);for(let i=0;i<REST_STAGES.length;i++){const st=REST_STAGES[i];if(left<st.seconds){const progress=left/st.seconds,frame=st.first+Math.min(st.last-st.first,Math.floor(progress*(st.last-st.first+1)));return {...st,frame,index:i,progress,done:false}}left-=st.seconds}return {...REST_STAGES.at(-1),frame:13,index:REST_STAGES.length-1,progress:1,done:true}}
