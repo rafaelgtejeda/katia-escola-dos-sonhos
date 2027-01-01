@@ -1,3 +1,4 @@
+import {keepScreenAwake} from './wake-lock.mjs';
 import {NPC_ATLASES,npcArt,npcArtKeys,npcFrame,drawNPCActivity} from './npc-art.mjs';
 import {pupilScene,pupilSceneLabel} from './npc-activities.mjs';
 import {interiorState,interiorLights,interiorNight,useInterior,drawInteriorActivity,freeSpawn} from './interior-engine.mjs';
@@ -39,8 +40,9 @@ import {bindFloatingJoystick} from './joystick.mjs';
 import {createNPCs,tickNPC,npcStats,motivateNPC,STUDENTS,npcVisible} from './npc.mjs';
 import {UPGRADES,ITEMS,OUTFITS,OUTFIT_NAMES,CAMPUSES,STAFF,EVENTS,QUESTS,BADGES,DEFAULT,total,money,recyclingValue,addItem,recycle,cook,serve,organize,buy,progress,campusBuildings,reputation,unlockCampus,changeCampus,hireStaff,staffWork,canHire,resourceAvailable,resourceLevel,completeStaffTask,gardenIncome,resumeLocation,ingredientSource,mealServiceArea,MAX_BAG,upgradeBag,discardItem} from './model.mjs';
 const $=id=>document.getElementById(id),clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
-function showLoading(){document.documentElement.classList.add('booting');$('game').inert=true;$('game').setAttribute('aria-hidden','true');$('loading').hidden=false}
-function revealGame(){document.documentElement.classList.remove('booting');$('game').inert=false;$('game').removeAttribute('aria-hidden');$('loading').hidden=true}
+const screenAwake=keepScreenAwake();
+function showLoading(){screenAwake.stop();document.documentElement.classList.add('booting');$('game').inert=true;$('game').setAttribute('aria-hidden','true');$('loading').hidden=false}
+function revealGame(){screenAwake.start();document.documentElement.classList.remove('booting');$('game').inert=false;$('game').removeAttribute('aria-hidden');$('loading').hidden=true}
 function loadingStep(value,message){$('loading-stage').textContent=message;$('loading-percent').textContent=value+'%';$('loading-fill').style.width=value+'%';$('loading-track').setAttribute('aria-valuenow',value)}
 function loadingFailure(message){showLoading();loadingStep(0,message);$('loading-tip').textContent='Seu progresso está salvo neste navegador. Tente o modo de compatibilidade.';$('legacy').hidden=false;$('legacy').onclick=()=>location.href='legacy.html'}
 let s=saveRepository.load(),renderer,canvas=$('scene');{let mode=new URLSearchParams(location.search).get('modo');if(mode==='leve'||mode==='cpu'){s.graphics=mode==='cpu'?'cpu':'light';saveRepository.save(s);let url=new URL(location.href);url.searchParams.delete('modo');history.replaceState(null,'',url)}}
@@ -102,7 +104,7 @@ function measureHUD(){
 }
 if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(measureHUD);for(const el of document.querySelectorAll('#game,.top,.mission,.clock,.cam,.actions,.dock'))observer.observe(el)}
 window.addEventListener('resize',measureHUD);window.visualViewport?.addEventListener('resize',measureHUD);
-function drawNPCLabels(taken=[]){let sorted=[...npcState].sort((a,b)=>(!a.cityActor&&npcStats(s,a.id).morale<35?-1:0)-(!b.cityActor&&npcStats(s,b.id).morale<35?-1:0)||a.id.localeCompare(b.id));for(let n of sorted){let b=npcLabels.get(n.id);if(!b)continue;if(!npcVisible(s,n)){b._layout=null;b.style.display='none';continue}let visual=npcVisualPosition(n,aiCarry),st=n.cityActor?{morale:100}:npcStats(s,n.id),q=renderer.project(visual.x,(npcArt(n).height+.10)+groundOffset(world,visual),visual.z),needs=st.morale<35,txt=(needs?'💬 ':n.student?'🎒 ':'')+n.name+(needs?' · Incentivar':'');let pos=(needs||dist(p,n)<(b._layout?.slot!=null?2.7:2.5))?settleLabel(b,q,txt.length*(mobile()?8:8.5)+25,28,taken):null;b.classList.toggle('needs-incentive',needs);placeLabel(b,pos?.x||0,pos?.y||0,!!pos);if(pos){taken.push(pos.box);if(b.textContent!==txt)b.textContent=txt;let aria=n.cityActor?n.name+' · '+n.status:(needs?'Incentivar ':'Conversar com ')+n.name;if(b.getAttribute('aria-label')!==aria)b.setAttribute('aria-label',aria)}}}
+function drawNPCLabels(taken=[]){let sorted=[...npcState].sort((a,b)=>(!a.cityActor&&npcStats(s,a.id).morale<35?-1:0)-(!b.cityActor&&npcStats(s,b.id).morale<35?-1:0)||a.id.localeCompare(b.id));for(let n of sorted){let b=npcLabels.get(n.id);if(!b)continue;if(!npcVisible(s,n)){b._layout=null;b.style.display='none';continue}let st=n.cityActor?{morale:100}:npcStats(s,n.id),needs=st.morale<35;if(!needs&&dist(p,n)>=(b._layout?.slot!=null?2.7:2.5)){placeLabel(b,0,0,false);continue}let visual=npcVisualPosition(n,aiCarry),q=renderer.project(visual.x,(npcArt(n).height+.10)+groundOffset(world,visual),visual.z),txt=(needs?'💬 ':n.student?'🎒 ':'')+n.name+(needs?' · Incentivar':'');let pos=settleLabel(b,q,txt.length*(mobile()?8:8.5)+25,28,taken);b.classList.toggle('needs-incentive',needs);placeLabel(b,pos?.x||0,pos?.y||0,!!pos);if(pos){taken.push(pos.box);if(b.textContent!==txt)b.textContent=txt;let aria=n.cityActor?n.name+' · '+n.status:(needs?'Incentivar ':'Conversar com ')+n.name;if(b.getAttribute('aria-label')!==aria)b.setAttribute('aria-label',aria)}}}
 function enter(a){let old=area;area=a;syncAmbience();clearMove();if(a!=='campus'){p={x:5,z:6.85};if(!s.visited.includes(a))s.visited.push(a);cam={x:5,z:4.5};zoom=1;follow=false;toast('Você entrou em '+({admin:'Secretaria',classroom:'Sala de aula',kitchen:'Cozinha',library:'Biblioteca',lab:'Laboratório',canteen:'Refeitório',arts:'Sala de artes',music:'Sala de música'}[a]||a))}
  else{let campus=makeWorld(s,'campus'),n=campus.nodes.find(n=>n.kind==='enter'&&n.area===old);p=n?{x:n.x,z:n.z}:s.campus==='jardim'?{x:12.2,z:14.3}:{x:9.6,z:12.3};cam={x:p.x,z:p.z};follow=true;zoom=1;toast('De volta ao pátio')}rebuild();persist()}
 function visitCampus(id){journey=null;if(!changeCampus(s,id))return;leaveCity(s);closePanel();area='campus';clearMove();p=id==='jardim'?{x:12.2,z:14.3}:{x:9.6,z:12.3};cam={x:p.x,z:p.z};follow=true;zoom=1;spin=.78;rebuild();persist();toast('Você chegou à '+CAMPUSES.find(c=>c.id===id).name)}
@@ -227,7 +229,7 @@ function move(dt){if(busTrip||gymSession||restScene)return;if(modal||loveScene){
  else if(path.length){let q=path[0],d=dist(p,q);if(d<.08){path.shift();if(!path.length){let n=targetNode;clearMove();if(n)arriveNode(n);return}}if(path.length){let q=path[0],d=dist(p,q);dx=(q.x-p.x)/Math.max(d,.01);dz=(q.z-p.z)/Math.max(d,.01)}}
  let boost=loveStatus(s).multiplier*(fitnessActive(s)?CITY_RULES.fitnessBoost:1),speed=3.6*boost*(rested(s)?NIGHT.boost:1);if(path.length===1)speed=Math.min(speed,Math.max(1,dist(p,path[0])*6)*boost);let acc=1-Math.exp(-dt*(dx||dz?15:19));velocity.x=lerp(velocity.x,dx*speed,acc);velocity.z=lerp(velocity.z,dz*speed,acc);if(path.length&&!(sx||sz)){let q=path[0],d=dist(p,q),step=Math.min(d,speed*dt);velocity.x=dx*step/dt;velocity.z=dz*step/dt}let nx=p.x+velocity.x*dt,nz=p.z+velocity.z*dt;if((dx||dz)&&!path.length)for(let n of npcState){if(!npcVisible(s,n))continue;let ax=nx-n.x,az=nz-n.z,d=Math.hypot(ax,az);if(d<.5&&d>.001){let k=Math.min(.5-d,dt*1.4);let x=nx+ax/d*k,z=nz+az/d*k;if(!isSolid(x,z)){nx=x;nz=z}}}if(!isSolid(nx,p.z))p.x=nx;else velocity.x=0;if(!isSolid(p.x,nz))p.z=nz;else velocity.z=0;let distance=dist(p,prev);walking=distance>dt*.18;if(walking){let old=gait;gait=advanceGait(gait,distance);if(gaitFrame(old)!==gaitFrame(gait)&&gaitFrame(gait)%2===0)sfx('step')}if(walking){let desired=Math.atan2(velocity.x,velocity.z),diff=Math.atan2(Math.sin(desired-angle),Math.cos(desired-angle));angle+=diff*Math.min(1,dt*15)}
  if(path.length){if(dist(p,lastP)<.005)routeStall+=dt;else routeStall=0;if(routeStall>1.0){let q=moveTarget,n=targetNode;clearMove();if(q)setTarget(q,n)}}lastP={...p};const moving=movementIntent();stationary=stationaryTime(stationary,dt,walking,moving);if(walking||moving){hold=false;clearCollectionFeedback()}let now=Date.now();if(now>=nextNear){nearest();nextNear=now+50;}if(hold&&hold!==near?.id)hold=false;if(!journey&&mayCollect(near)&&canInteract(p,near)&&segmentFree(p,near,isSolid)&&now-lastAuto>520/loveStatus(s,now).multiplier&&total(s)<s.capacity){lastAuto=now;collectNode(near,true)}}
-function updateNPC(dt){if(modal)return;syncNPCArt();aiCarry+=dt;while(aiCarry>=.05){aiCarry-=.05;let nearby=npcState.filter(n=>npcVisible(s,n)),neighbors=[...nearby,p];for(let n of npcState){n.prevX=n.x;n.prevZ=n.z;tickNPC(n,s,world,.05,isSolid,(npc,value)=>{dirty=true;if(value){gain('+'+value+' 🪙 · '+npc.name,'income')}},neighbors)}}}
+function updateNPC(dt){if(modal)return;aiCarry+=dt;while(aiCarry>=.05){aiCarry-=.05;let nearby=npcState.filter(n=>npcVisible(s,n));syncNPCArt(nearby);let neighbors=[...nearby,p];for(let n of npcState){n.prevX=n.x;n.prevZ=n.z;tickNPC(n,s,world,.05,isSolid,(npc,value)=>{dirty=true;if(value){gain('+'+value+' 🪙 · '+npc.name,'income')}},neighbors)}}}
 let remoteMinute=-1;
 function backgroundActivities(){let minute=s.day*1440+s.minutes;if(remoteMinute===minute)return;remoteMinute=minute;let active=new Set(npcState.filter(n=>!n.cityActor&&npcVisible(s,n)).map(n=>n.id));
  for(let id of [...s.staff,...STUDENTS.filter(a=>a.level<=s.level).map(a=>a.id)]){if(active.has(id)){remoteSlot(s,id,true);continue}let st=npcStats(s,id);if(needsTick(s,id,st))dirty=true;if(!isOnDuty(s,id))continue;
@@ -270,11 +272,10 @@ function sceneryMesh(){let key=sceneRevision+':'+quality.detail.toFixed(2)+':'+M
  return m}
 function nodeMarkers(){const actionable=activeNear(),key=sceneRevision+':'+(actionable?.id||'')+':'+(targetNode?.id||'');if(key===markerKey)return markerMesh;markerKey=key;const m=markerMesh.clear();
  for(const n of world.nodes){let y=markerHeight(world,n),active=actionable?.id===n.id,selected=targetNode?.id===n.id,r=MARKER_RADIUS+(active?.08:0);m.ellipse(n.x,y,n.z,r,r,selected?'#de9a45':active?'#2c8a72':'#759d86',16);m.ellipse(n.x,y+.008,n.z,r*.69,r*.69,selected?'#fff1af':active?'#e8ffe3':'#f6f1d5',16)}return m}
-function dynamic(){let m=actorMesh.clear(quality.detail);if(restScene)return m;m.append(sceneryMesh());if(!restScene)m.append(nodeMarkers());drawInteriorActivity(m,world,s,t);if(busTrip)drawBus(m,busVisual,quality.detail);if(world.bedMesh&&!restScene)m.append(world.bedMesh);if(gymVisual?.belt){const z=2.85,x=gymSession.spec.active.x,offset=(gymVisual.belt*.82)%.195;for(let i=0;i<10;i++){const line=z-.97+i*.195+offset;if(line<z+.92&&line>z-.92)m.plane(x,.386,line,.94,.025,'#798688')}}
+function dynamic(actors){let m=actorMesh.clear(quality.detail);if(restScene)return m;m.append(sceneryMesh());if(!restScene)m.append(nodeMarkers());drawInteriorActivity(m,world,s,t);if(busTrip)drawBus(m,busVisual,quality.detail);if(world.bedMesh&&!restScene)m.append(world.bedMesh);if(gymVisual?.belt){const z=2.85,x=gymSession.spec.active.x,offset=(gymVisual.belt*.82)%.195;for(let i=0;i<10;i++){const line=z-.97+i*.195+offset;if(line<z+.92&&line>z-.92)m.plane(x,.386,line,.94,.025,'#798688')}}
  if(moveTarget&&!world.nodes.some(n=>n.id===targetNode?.id)){let y=markerHeight(world,moveTarget);m.ellipse(moveTarget.x,y,moveTarget.z,.30,.30,'#fff1aa',16);m.ellipse(moveTarget.x,y+.008,moveTarget.z,.17,.17,'#6ab58b',16)}
  if(moveTarget){let from=renderP;for(const to of path){let d=dist(from,to);for(let i=.55;i<d-.25;i+=.75){let q={x:from.x+(to.x-from.x)*i/d,z:from.z+(to.z-from.z)*i/d};m.ellipse(q.x,markerHeight(world,q,.06),q.z,.055,.055,'#fff0ba',8)}from=to}}
- for(let n of npcState){if(!npcVisible(s,n))continue;let pos=npcVisualPosition(n,aiCarry),{x:nx,z:nz}=pos,screen=renderer.project(nx,.9,nz);if(screen.x< -55||screen.x>renderer.width+55||screen.y< -80||screen.y>renderer.height+80)continue;
- const elevation=groundOffset(world,pos),art=actorSprite(n,pos);
+ for(const {n,pos,elevation,sprite:art} of actors){const {x:nx,z:nz}=pos;
  if(art){m.ellipse(nx,.065+elevation,nz,n.student?.23:.30,n.student?.16:.20,'#788d72',10);drawNPCActivity(m,n,pos,elevation,t,reducedMotion.matches)}
  else{
  let angleStep=Math.round(n.angle*16/Math.PI)*Math.PI/16,phase=n.walking?(n.gait||0)*1.55:t*.5+n.t,posePhase=Math.floor(phase*8)/8,morale=n.cityActor?100:npcStats(s,n.id).morale,mood=morale<35?0:morale>=70?100:50,detail=Math.round(quality.detail*20)/20,working=n.phase==='work',poseKey=[angleStep,posePhase,n.walking,working,mood,detail].join(':');let pose=poses.get(n.id,poseKey,()=>{let mesh=new Mesh(detail);character(mesh,0,0,angleStep,posePhase,n.walking,{scale:n.student?.73:.93,color:n.color,hair:n.hair,skin:n.student?'#d6a477':'#d9aa83',main:false,mood,working});return mesh});m.appendTranslated(pose,nx,nz,elevation);drawNPCActivity(m,n,pos,elevation,t,reducedMotion.matches)
@@ -289,21 +290,21 @@ const apparelImages=Object.fromEntries(Object.entries(APPAREL_ATLASES).map(([key
 const readyImage=i=>!!(i?.complete&&i.naturalWidth>0);
 // NPC sheets are requested for visible actors only and released as rooms change.
 const npcImages=new Map();let npcImageSignature='';
-function syncNPCArt(){
- const needed=new Set(npcState.filter(n=>npcVisible(s,n)).flatMap(npcArtKeys)),signature=[...needed].sort().join('|');
+function syncNPCArt(visible=npcState.filter(n=>npcVisible(s,n))){
+ const needed=new Set(visible.flatMap(npcArtKeys)),signature=[...needed].sort().join('|');
  if(signature===npcImageSignature)return;npcImageSignature=signature;
  for(const [key,img] of npcImages)if(!needed.has(key)){renderer?.releaseSpriteImage?.(img);npcImages.delete(key)}
  for(const key of needed)if(!npcImages.has(key)){const image=new Image();image.src='assets/'+NPC_ATLASES[key];npcImages.set(key,image)}
 }
-function actorSprite(n,pos){
+function actorSprite(n,pos,elevation){
  const base=npcArt(n),image=npcImages.get(base.key);if(!readyImage(image))return null;
  const frame=npcFrame(n,renderer.yaw,t,key=>readyImage(npcImages.get(key)),reducedMotion.matches);
- return {x:pos.x,z:pos.z,height:frame.height,baseY:.07+groundOffset(world,pos)+frame.baseLift,image:npcImages.get(frame.key),cols:4,rows:4,col:frame.col,row:frame.row,flipX:frame.flipX};
+ return {x:pos.x,z:pos.z,height:frame.height,baseY:.07+elevation+frame.baseLift,image:npcImages.get(frame.key),cols:4,rows:4,col:frame.col,row:frame.row,flipX:frame.flipX};
 }
-function illustratedNPCs(){
- const actors=[];for(const n of npcState){if(!npcVisible(s,n))continue;const pos=npcVisualPosition(n,aiCarry),q=renderer.project(pos.x,.9,pos.z);
+function visibleNPCFrame(){
+ if(restScene)return [];const actors=[];for(const n of npcState){if(!npcVisible(s,n))continue;const pos=npcVisualPosition(n,aiCarry),q=renderer.project(pos.x,.9,pos.z);
  if(q.x< -55||q.x>renderer.width+55||q.y< -80||q.y>renderer.height+80)continue;
- const sprite=actorSprite(n,pos);if(sprite)actors.push(sprite)
+ const elevation=groundOffset(world,pos);actors.push({n,pos,elevation,sprite:actorSprite(n,pos,elevation)})
  }return actors;
 }
 
@@ -373,14 +374,14 @@ function rafaelWalkSprite(){
  rafaelWalkFacing=facingEight(pos.angle,renderer.yaw,rafaelWalkFacing);const col=Math.floor(rafaelWalkFacing/2);
  return {...pos,image:rafaelWalking,height:2.65,baseY:.07+groundOffset(world,pos),cols:4,rows:3,col,row:rafaelWalkFrame(pos.distance,phase.progress>.025&&phase.progress<.975)};
 }
-function sceneSprites(){
+function sceneSprites(npcFrame){
  if(restScene){
   const breath=restBreath(restScene.elapsed,reducedMotion.matches);
   if(restScene.motionImages){const f=coupleMotionFrame(restScene.elapsed);return [coupleBedSprite(renderer,restScene.motionImages[f.page],f.cell,world.rafaelBed,COUPLE_MOTION,breath)]}
   return [coupleBedSprite(renderer,coupleBedImage,restFrame(restScene.elapsed).frame,world.rafaelBed,COUPLE_ATLAS,breath)]
  }
  const rafael=world.rafaelBed&&atHome(s.minutes)&&readyImage(rafaelBedImage)?sleepingSprite(renderer,rafaelBedImage,t,reducedMotion.matches,world.rafaelBed):world.rafaelBenchOccupied?rafaelSprite():rafaelWalkSprite();
- const actors=illustratedNPCs();
+ const actors=npcFrame.map(actor=>actor.sprite).filter(Boolean);
  if(busTrip&&!busVisual?.visible)return [...actors,rafael].filter(Boolean);
  if(coupleCombined()&&world.rafaelBenchOccupied)return [...actors,coupleSprite()];
  return [...actors,rafael,world.rafaelBenchOccupied&&loveScene&&!coupleArt?katiaSeatSprite():katiaSprite()].filter(Boolean)
@@ -448,7 +449,7 @@ function frame(now){let startedAt=performance.now(),elapsed=Math.max(0,(now-last
  let changed=screenW!==canvas.clientWidth||screenH!==canvas.clientHeight;if(changed){screenW=canvas.clientWidth;screenH=canvas.clientHeight;if(quality.mobile!==mobile())configureQuality()}
  if(lastModal!==modal){renderWindow=0;renderSamples=0;renderCost=0;frameStats.interrupt();pacer.reset()}let force=changed||lastModal!==modal||sceneRevision!==renderedRevision;
  if((force||!modal)&&pacer.ready(now,quality.fps,force)){
-  renderP=busTrip||gymSession?{...p}:motion.sample(p,stepper.carry/stepper.step,isSolid);renderer.resize();let previousTarget=renderer.target.slice(),previousYaw=renderer.yaw,previousHalf=renderer.half;camera(Math.min(.22,Math.max(dt,(now-renderAt)/1000,.008)));let cameraMoving=walking||path.length>0||Math.hypot(renderer.target[0]-previousTarget[0],renderer.target[2]-previousTarget[2])>.005||Math.abs(renderer.yaw-previousYaw)>.001||Math.abs(renderer.half-previousHalf)>.005;if(cameraMoving)lastCameraMotion=now;renderer.basis();renderer.render(dynamic(),interiorNight(world,s,updateClock()),sceneSprites(),true);
+  renderP=busTrip||gymSession?{...p}:motion.sample(p,stepper.carry/stepper.step,isSolid);renderer.resize();let previousTarget=renderer.target.slice(),previousYaw=renderer.yaw,previousHalf=renderer.half;camera(Math.min(.22,Math.max(dt,(now-renderAt)/1000,.008)));let cameraMoving=walking||path.length>0||Math.hypot(renderer.target[0]-previousTarget[0],renderer.target[2]-previousTarget[2])>.005||Math.abs(renderer.yaw-previousYaw)>.001||Math.abs(renderer.half-previousHalf)>.005;if(cameraMoving)lastCameraMotion=now;renderer.basis();const actors=visibleNPCFrame();renderer.render(dynamic(actors),interiorNight(world,s,updateClock()),sceneSprites(actors),true);
   if(force||cameraMoving||now>=nextLabels){drawLabels();nextLabels=now+(quality.software?66:45)}
 
   let cost=performance.now()-startedAt;if(!modal){frameStats.record(now,cost,walking||cameraMoving);if(!renderWindow)renderWindow=now;else{renderCost+=cost;renderSamples++}if(now-renderWindow>=1500&&renderSamples){realFps=Math.round(renderSamples*1000/Math.max(1,now-renderWindow));meanFrameMs=renderCost/renderSamples;adaptQuality(quality,meanFrameMs,realFps,!!restScene||cameraMoving||now-lastCameraMotion<1700);renderer.resolutionScale=quality.scale;renderSamples=0;renderCost=0;renderWindow=now}}
@@ -638,7 +639,7 @@ function bindCanvasControls(){syncGraphicsControl();floating?.cancel();canvas.ad
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(started)recoverGraphics()});
 }
 function useLightRenderer(){floating?.cancel();renderer=new SoftwareRenderer(freshCanvas());configureQuality();if(world){installStaticMesh();renderer.lights=interiorLights(world,s)}bindCanvasControls();persist()}
-function renderFirstFrame(){snapMotion();measureHUD();renderer.resize();camera(1);renderer.basis();renderer.render(dynamic(),interiorNight(world,s,updateClock()),sceneSprites(),true);if(renderer.gl?.isContextLost())throw Error('Contexto WebGL perdido');drawLabels()}
+function renderFirstFrame(){snapMotion();measureHUD();renderer.resize();camera(1);renderer.basis();const actors=visibleNPCFrame();renderer.render(dynamic(actors),interiorNight(world,s,updateClock()),sceneSprites(actors),true);if(renderer.gl?.isContextLost())throw Error('Contexto WebGL perdido');drawLabels()}
 async function recoverGraphics(){if(recovering||renderer.software)return;recovering=true;paused=true;syncLoop();showLoading();loadingStep(88,'Ajustando os gráficos...');try{await paint();useLightRenderer();renderFirstFrame();loadingStep(100,'Tudo pronto!');await paint();revealGame();last=performance.now();paused=false;syncLoop()}catch(e){console.error(e);loadingFailure('Não foi possível recuperar os gráficos.')}finally{recovering=false}}
 window.addEventListener('keydown',e=>{if(!$('loading').hidden||restScene)return;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.key==='Escape'){if(gymSession)stopGym();else if(modal)closePanel();return}if(!modal&&e.key==='q'){spin-=Math.PI/4;return}if(!modal&&e.key==='r'){spin+=Math.PI/4;return}if(busTrip||gymSession||restScene)return;if((e.key===' '||e.key==='e')&&!modal){if(!e.repeat)interact(near);return}keys[e.key]=true;if(movementIntent())interruptCollection()});window.addEventListener('keyup',e=>keys[e.key]=false);window.addEventListener('blur',()=>{keys={};floating?.cancel();joy={x:0,z:0};interruptCollection()});document.addEventListener('visibilitychange',()=>{if(document.hidden){keys={};floating?.cancel();joy={x:0,z:0};clearMove();interruptCollection();let now=Date.now();gardenIncome(s,now-lastGarden);lastGarden=now;persist();paused=true;frameStats.interrupt();syncLoop()}else{paused=recovering;last=performance.now();pacer.reset();stepper.reset();snapMotion();renderWindow=0;renderSamples=0;renderCost=0;syncLoop()}});window.addEventListener('pagehide',()=>{frameStats.interrupt();gameLoop.stop();persist()});window.addEventListener('pageshow',()=>{last=performance.now();stepper.reset();snapMotion();pacer.reset();syncLoop()});
 const paint=()=>new Promise(resolve=>requestAnimationFrame(resolve));
