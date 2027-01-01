@@ -1,6 +1,12 @@
 # Kátia: Escola dos Sonhos — histórico
 Jogo original de gerenciamento escolar, em português brasileiro.
 
+## 10.0.0-beta.18 — Tela ativa e desempenho
+
+- Screen Wake Lock durante a partida visível; libera em segundo plano e tenta retomar no retorno ou interação. Depende do navegador e das políticas de energia.
+- Renderização dos NPCs reutiliza uma única coleta de posições, projeções e sprites por quadro; sincronização de atlas acontece no passo de IA. Rótulos distantes não são projetados. Sem reduzir resolução, arte, animações ou quantidade de NPCs.
+- Cache e versão PWA renovados. FPS real precisa de validação no aparelho.
+
 ## 10.0.0-beta.17 — NPCs ilustrados e atividades vivas
 
 - Oito alunos com identidade própria, oito bases ilustradas de adultos, frente e costas em poses paradas e de passada; espelhamento direcional nos renderizadores CPU e WebGL.
