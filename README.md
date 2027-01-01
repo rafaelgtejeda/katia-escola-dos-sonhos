@@ -2,7 +2,7 @@
 
 **Um jogo 3D original de gerenciamento escolar e evolução de uma comunidade, ambientado na cidade fictícia de DobraCity.**
 
-**Versão 10.0.0-beta.11 — TaquaCity e vida pessoal (prévia)** · Português brasileiro · JavaScript ES Modules · WebGL · PWA · Node.js para desenvolvimento
+**Versão 10.0.0-beta.12 — TaquaCity e vida pessoal (prévia)** · Português brasileiro · JavaScript ES Modules · WebGL · PWA · Node.js para desenvolvimento
 
 ## Sobre o jogo
 
@@ -19,6 +19,8 @@ Kátia começa com uma escola simples e transforma o campus coletando recursos, 
 - Boutique com seis vestidos, três modelos, provador de oito posições e caminhada demonstrativa. Conjunto esportivo gratuito durante as sessões de treino, com retorno à roupa anterior.
 - Coleta por proximidade somente quando Kátia está parada; Rafael espera olhando para frente e volta o olhar para Kátia quando ela se aproxima.
 - Entrada da casa com acesso pavimentado livre: sem marquise sobre Kátia nem degrau sob o círculo de interação; retorno pela mesma área, preservando o progresso.
+
+- Rotina noturna: Rafael sai do banco às 19h, percorre os caminhos da escola e TaquaCity, dorme em casa das 19h55 às 6h, e retorna ao banco às 7h. O casal pode escolher descansar e avançar para o amanhecer com animações românticas em pijamas, bônus de disposição até as 8h e salvamento seguro.
 
 ## Publicação
 

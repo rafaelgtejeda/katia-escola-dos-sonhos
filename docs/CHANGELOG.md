@@ -1,6 +1,14 @@
 # Kátia: Escola dos Sonhos — histórico
 Jogo original de gerenciamento escolar, em português brasileiro.
 
+## 10.0.0-beta.12 — Noite de Kátia e Rafael
+
+- Rotina determinística: banco das 7h às 19h, percurso navegável, viagem entre cidades, Rafael de barba dormindo na cama de casal das 19h55 às 6h.
+- Troca de roupa no momento do descanso: pijama azul e lilás floral; sequência de carinho, sono, transição noturna e amanhecer usando arte original aprovada.
+- Interação livre na casa, com avanço seguro para 6h, bônus de disposição de +10% até 8h, histórico de noites descansadas e preservação do guarda-roupa.
+- Um único fluxo de mudança de dia para folha, relatórios, salário, missões e recompensas; recarga durante a animação não duplica o descanso.
+- PWA atualizada e testes determinísticos de rotas, horário, mudança de dia, persistência e assets.
+
 ## 10.0.0-beta.11 — Entrada da casa em TaquaCity
 
 - Marquise substituída por moldura discreta junto à porta; soleira curta, calçada contínua e ponto de interação afastado da construção. Árvore lateral reposicionada para não encobrir o círculo.
