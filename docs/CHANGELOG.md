@@ -1,6 +1,13 @@
 # Kátia: Escola dos Sonhos — histórico
 Jogo original de gerenciamento escolar, em português brasileiro.
 
+## 10.0.0-beta.13 — Correção visual e animação na cama
+
+- Rafael de barba e pijama azul em oito vistas isométricas ilustradas, totalmente coberto nos pés; o antigo modelo geométrico foi retirado.
+- A cama do casal agora tem 14 quadros de interação diretamente no cenário, com câmera enquadrada e retorno à vista anterior no amanhecer.
+- Projeção com profundidade comum aos renderizadores WebGL e CPU, sem duplicar a cama nem o avatar.
+- Preserva o horário, o bônus, a carteira, a roupa e o registro de noites; inclui testes de regressão da arte e da passagem de dia.
+
 ## 10.0.0-beta.12 — Noite de Kátia e Rafael
 
 - Rotina determinística: banco das 7h às 19h, percurso navegável, viagem entre cidades, Rafael de barba dormindo na cama de casal das 19h55 às 6h.
