@@ -1,5 +1,5 @@
-export const GAME_VERSION='10.0.0-beta.16';
-export const RELEASE_DESCRIPTION='Prévia da atualização 10: Interior Engine, pontos reservados para NPCs, móveis e luzes interativos nos 11 ambientes.';
+export const GAME_VERSION='10.0.0-beta.17';
+export const RELEASE_DESCRIPTION='NPCs ilustrados, alunos com rotinas na quadra, parquinho, salas e TaquaCity; atividades visíveis e horários integrados.';
 
 // Releases use major.minor.patch and optional numbered alpha/beta/rc channels.
 // Invalid metadata and older builds must never prompt a downgrade.
