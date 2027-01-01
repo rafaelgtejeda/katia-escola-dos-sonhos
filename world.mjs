@@ -1,3 +1,4 @@
+import {BED,onBench} from './night-routine.mjs';
 import {WORKOUTS} from './workout.mjs';
 import {TRANSIT_APRON_DEPTH,transitStopSpec} from './transit.mjs';
 import {CITY_BOUNDS,CITY_SPAWN,CITY_ROOMS,HOME_ENTRANCE} from './city.mjs';
@@ -476,7 +477,7 @@ function weightStation(m,w,x,z){
 function wardrobeFurniture(m,w,x,z){
  m.box(x,1.22,z,2.8,2.44,.85,'#b48f6d');m.box(x,1.25,z+.44,1.30,2.28,.10,'#d6b797');m.box(x-.66,1.25,z+.51,.07,2.27,.035,'#b78f64');m.box(x+.66,1.25,z+.51,.07,2.27,.035,'#b78f64');for(let a of [-1,1])m.box(x+a*.14,1.2,z+.52,.055,.23,.08,'#826e57');roomBlock(w,x,z,2.86,.9)
 }
-function cityInterior(area){
+function cityInterior(area,s){
  const r=CITY_ROOMS[area],{w:width,d:depth}=r.bounds,m=new Mesh(typeof innerWidth!=='undefined'&&innerWidth<700?.71:1),w={mesh:m,blocks:[],nodes:[],npcs:[],bounds:{...r.bounds},area,title:r.title,lights:[]};
  const gym=area==='city-gym',boutique=area==='city-boutique',accent=gym?'#5b8c90':boutique?'#b97a93':'#a8a189',floor=gym?['#d3dad5','#cbd2cf']:boutique?['#f1e5d9','#e7d6c9']:['#e1c9aa','#e9d4b7'];
  m.box(6,-.24,5,width+.35,.46,depth+.35,'#9aada1');m.box(6,.006,5,width,.07,depth,'#dfcdb6');
@@ -506,8 +507,9 @@ function cityInterior(area){
   checkout(m,w,2.4,9.0);roomPlant(m,w,11,8.8);
  }else{
   roomRug(m,6,5.5,4.0,4.0,'#c0c6a8','#b4a284');wardrobeFurniture(m,w,9.4,1.3);w.nodes.push(N('home-wardrobe',9.4,2.8,'Guarda-roupa da Kátia','👗','cityWardrobe',{height:1.9,labelX:9.4,labelZ:1.3}));wallMirror(m,6,.3,1.55);
-  // Bed, loveseat and small table: no new needs or money mechanics implied.
-  m.box(2.5,.33,2.0,2.15,.54,3.1,'#b49173');m.box(2.5,.72,2.0,2.09,.30,3.0,'#f8ebda');m.box(2.5,.92,2.34,2.11,.12,2.15,'#9cbea7');for(let a of [-.5,.5])m.box(2.5+a,.95,.91,.88,.22,.67,'#f5e2d9');m.box(2.5,1.22,.48,2.21,1.55,.17,'#b28b73');roomBlock(w,2.5,2.0,2.25,3.19);
+  // Double bed and a clear bedside approach shared with the night routine.
+  w.rafaelBed=BED;
+  m.box(2.5,.33,2.0,2.15,.54,3.1,'#b49173');m.box(2.5,.72,2.0,2.09,.30,3.0,'#f8ebda');m.box(2.5,.92,2.34,2.11,.12,2.15,'#b49acc');for(let a of [-.5,.5])m.box(2.5+a,.95,.91,.88,.22,.67,'#f5e2d9');m.box(2.5,1.22,.48,2.21,1.55,.17,'#b28b73');roomBlock(w,2.5,2.0,2.25,3.19);w.nodes.push(N('home-bed',BED.approach.x,BED.approach.z,'Dormir com Rafael','🌙','cityRest',{height:.38,labelX:BED.approach.x,labelZ:BED.approach.z}));
   paddedSeat(m,w,2.6,7.4,2.5);table(m,2.6,5.85,1.55,.85);roomBlock(w,2.6,5.85,1.58,.89);roomPlant(m,w,1,8.9);roomPlant(m,w,11,8.9);shelf(m,10.1,6.9,2.0);roomBlock(w,10.1,6.9,2.05,.75);
  }
  return w
@@ -516,7 +518,7 @@ function cityInterior(area){
 
 export function makeWorld(s,area='campus',opts={}){
  if(area==='city')return finalizeWorld(makeTaquaCity());
- if(Object.hasOwn(CITY_ROOMS,area))return finalizeWorld(cityInterior(area));
+ if(Object.hasOwn(CITY_ROOMS,area))return finalizeWorld(cityInterior(area,s));
  if(area==='campus'&&s.campus==='jardim')return finalizeWorld(cityDeparture(makeJardim(s),s));
  let m=new Mesh(typeof innerWidth!=='undefined'&&innerWidth<700?.71:1),world={mesh:m,blocks:[],nodes:[],npcs:[],bounds:campusBounds(s),area,title:'Escola de DobraCity · SP'};
  if(area!=='campus'){
@@ -557,7 +559,7 @@ export function makeWorld(s,area='campus',opts={}){
  world.nodes.push(N('woodstock',23.5,14.7,'Madeira reutilizável','🪵','collect',{item:'wood',height:1.1}));
  for(let i=0;i<5;i++){m.box(31.2+i*.36,.35,13.9,.27,.58,.62,'#91a4a3');m.box(31.2+i*.36,.65,13.9,.31,.1,.67,'#c5d2c5')}
  world.nodes.push(N('metalstock',32.1,14.7,'Metal reutilizável','🔩','collect',{item:'metal',height:1.1}));
- paving(m,18,27.7,8,5.2,'plaza');pergola(m,world,21,27.4,2.7,2.15);fountain(m,18,27.8);world.blocks.push(R(18,27.8,1.85,1.85));world.romanceBench=LOVE_BENCH;if(!opts.coupleArt)bench(m,LOVE_BENCH.x,LOVE_BENCH.z,LOVE_BENCH.width);else shadow(m,LOVE_BENCH.x,LOVE_BENCH.z,1.15,.3);bench(m,21,27.5);world.blocks.push(R(LOVE_BENCH.x,LOVE_BENCH.z,LOVE_BENCH.width,.55),R(21,27.5,1.5,.55));world.nodes.push(N('rafael',15.2,28.55,'Rafael','❤️','romance',{height:1.95,labelX:LOVE_BENCH.rafael.x,labelZ:LOVE_BENCH.rafael.z}),N('rest',18,25.9,'Praça de convivência','🌳','lesson',{height:.5,bonus:8,minLevel:3}));
+ paving(m,18,27.7,8,5.2,'plaza');pergola(m,world,21,27.4,2.7,2.15);fountain(m,18,27.8);world.blocks.push(R(18,27.8,1.85,1.85));world.romanceBench=LOVE_BENCH;world.rafaelBenchOccupied=onBench(s.minutes)||!!opts.rafaelBenchHold;if(!opts.coupleArt||!world.rafaelBenchOccupied)bench(m,LOVE_BENCH.x,LOVE_BENCH.z,LOVE_BENCH.width);else shadow(m,LOVE_BENCH.x,LOVE_BENCH.z,1.15,.3);bench(m,21,27.5);world.blocks.push(R(LOVE_BENCH.x,LOVE_BENCH.z,LOVE_BENCH.width,.55),R(21,27.5,1.5,.55));if(world.rafaelBenchOccupied)world.nodes.push(N('rafael',15.2,28.55,'Rafael','❤️','romance',{height:1.95,labelX:LOVE_BENCH.rafael.x,labelZ:LOVE_BENCH.rafael.z}));world.nodes.push(N('rest',18,25.9,'Praça de convivência','🌳','lesson',{height:.5,bonus:8,minLevel:3}));
  playground(m,world,32.5,27.9);paving(m,32.5,25.8,1.3,.66);world.nodes.push(N('sports',32.5,25.65,'Parquinho infantil','🛝','lesson',{height:.6,bonus:14,minLevel:5}));
  building(m,5,27,5.8,3.8,2.3,'#d499a7');world.blocks.push(R(5,27,5.9,3.9));world.nodes.push(N('community',5,29.5,'Centro de atividades','🎨','lesson',{height:2.3,labelX:5,labelZ:28,bonus:22,minLevel:8}));
  for(let [x,z] of [[21,1.5],[34.7,1.5],[34.5,17],[20.8,12.2],[2,22],[2,30.3],[10,30.5],[13,21.1],[23.5,29.9],[34.2,30.5]]){tree(m,x,z,.85);world.blocks.push(R(x,z,.6,.6))}
@@ -575,3 +577,18 @@ export function character(m,x,z,angle,t,walking,opts={}){let main=opts.main??fal
  S(0,1.28,-.02,.29,.31,.26,hair);if(main){S(-.19,1.20,-.06,.13,.32,.17,hair);S(.20,1.19,-.07,.13,.30,.16,hair)}S(0,1.29,.08,.247,.26,.232,skin);S(-.07,1.49,.045,.245,.12,.208,hair);S(-.19,1.38,.13,.09,.17,.13,hair);for(let side of [-1,1]){S(side*.24,1.26,.06,.072,.09,.072,skin);S(side*.091,1.30,.284,.026,.036,.02,'#42362f');S(side*.083,1.312,.30,.010,.011,.007,'#fff6df');if(main)S(side*.246,1.20,.105,.027,.03,.027,'#f8d77b')}S(0,1.245,.303,.039,.036,.035,skin);S(0,opts.mood<35?1.157:1.17,.286,.057,.018,.02,'#b16c5b');if(opts.mood>=70){S(-.042,1.188,.284,.016,.016,.014,'#b16c5b');S(.042,1.188,.284,.016,.016,.014,'#b16c5b')}if(main&&opts.carry){B(.36,.72,.16,.27,.36,.30,'#dabb83');B(.36,.72,.32,.055,.36,.025,'#f6df9c')}
 }
 
+
+// Compact sleeping pose, drawn in world coordinates (no billboard clipping through the bed).
+export function sleepingRafael(m,bed,t=0){
+ const {x,z}=bed.head, lift=Math.sin(t*1.85)*.012;
+ m.sphere(x,1.06,z+.76,.43,.19+lift,.67,'#8291bd',10,7);
+ m.sphere(x,1.17,z,.245,.19,.29,'#dfa978',11,7);
+ m.sphere(x,1.18,z-.13,.255,.205,.22,'#392d2b',11,7);
+ m.sphere(x,1.16,z+.14,.22,.145,.18,'#3a2b29',11,7);
+ m.sphere(x,1.29,z+.075,.19,.09,.17,'#e5ad7b',10,5);
+ for(const side of [-1,1]){m.sphere(x+side*.22,1.17,z+.01,.055,.075,.075,'#cb9468',7,5);m.limb([x+side*.06,1.347,z-.01],[x+side*.15,1.342,z-.018],.012,'#543938',5)}
+ m.sphere(x,1.363,z+.065,.045,.036,.05,'#c88963',7,5);
+ m.box(x,1.09+lift,z+.55,.72,.13,.27,'#8e9bc9');
+ m.sphere(x,1.04+lift,z+1.45,.48,.21,1.05,'#b49acc',12,7);
+ m.box(x,1.145+lift,z+.53,.89,.07,.15,'#d8c7e7');
+}
