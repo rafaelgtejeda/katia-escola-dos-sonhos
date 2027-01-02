@@ -11,6 +11,7 @@ export function pupilScene(s,id){
   // The public square receives most pupils; visits to shops or guided stretches
   // in the gym are optional leisure, with no purchases or financial side effects.
   const slot=(i+s.day)%5;
+  if(weatherAt(s.day).id==='rain')return slot%2===0?'city-boutique':'city-gym';
   return slot===1?'city-boutique':slot===3?'city-gym':'city';
  }
  if(p.id==='closed')return null;

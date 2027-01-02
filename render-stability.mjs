@@ -57,7 +57,11 @@ export function sampleSprite(src,stride,x,y,minX,minY,maxX,maxY,out){
  const x0=Math.floor(x),y0=Math.floor(y),x1=Math.min(maxX,x0+1),y1=Math.min(maxY,y0+1),u=x-x0,v=y-y0;
  // Four fixed taps avoid a branch-heavy loop in every shaded pixel.
  const i00=(y0*stride+x0)*4,i10=(y0*stride+x1)*4,i01=(y1*stride+x0)*4,i11=(y1*stride+x1)*4;
- const w00=(1-u)*(1-v)*src[i00+3]/255,w10=u*(1-v)*src[i10+3]/255,w01=(1-u)*v*src[i01+3]/255,w11=u*v*src[i11+3]/255;
+ const a00=src[i00+3],a10=src[i10+3],a01=src[i01+3],a11=src[i11+3];
+ // Transparent atlas margins need no interpolation or division. Preserve
+ // exactly the old four-tap operation order for every nontransparent sample.
+ if((a00|a10|a01|a11)===0){out[0]=out[1]=out[2]=out[3]=0;return out}
+ const w00=(1-u)*(1-v)*a00/255,w10=u*(1-v)*a10/255,w01=(1-u)*v*a01/255,w11=u*v*a11/255;
  const a=w00+w10+w01+w11;
  if(a){const inv=1/a;for(let c=0;c<3;c++)out[c]=(src[i00+c]*w00+src[i10+c]*w10+src[i01+c]*w01+src[i11+c]*w11)*inv}
  else out[0]=out[1]=out[2]=0;

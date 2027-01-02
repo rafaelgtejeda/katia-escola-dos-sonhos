@@ -70,7 +70,8 @@ export class Renderer{
  resize(){let w=this.canvas.clientWidth,h=this.canvas.clientHeight,dim=renderDimensions(w,h,{mode:this.qualityMode||'auto',scale:this.resolutionScale||1,dpr:globalThis.devicePixelRatio||1});if(this.canvas.width!==dim.width||this.canvas.height!==dim.height){this.canvas.width=dim.width;this.canvas.height=dim.height;this.gl.viewport(0,0,dim.width,dim.height)}this.width=w;this.height=h}
 
  basis(){let a=this.yaw,b=this.pitch;this.right=[Math.cos(a),0,-Math.sin(a)];this.view=[Math.sin(a)*Math.cos(b),Math.sin(b),Math.cos(a)*Math.cos(b)];this.up=cross(this.view,this.right);this.halfW=this.half*this.width/this.height}
- project(x,y,z){let d=sub([x,y,z],this.target);return {x:this.width*(.5+dot(d,this.right)/this.halfW/2),y:this.height*(.5-dot(d,this.up)/this.half/2),depth:dot(d,this.view)}}
+ project(x,y,z){const dx=x-this.target[0],dy=y-this.target[1],dz=z-this.target[2],r=this.right,u=this.up,v=this.view;
+ return {x:this.width*(.5+(dx*r[0]+dy*r[1]+dz*r[2])/this.halfW/2),y:this.height*(.5-(dx*u[0]+dy*u[1]+dz*u[2])/this.half/2),depth:dx*v[0]+dy*v[1]+dz*v[2]}}
  groundAt(sx,sy){let u=(sx/this.width*2-1)*this.halfW,v=(1-sy/this.height*2)*this.half;let p=this.target.map((e,i)=>e+u*this.right[i]+v*this.up[i]);let t=-p[1]/this.view[1];return{x:p[0]+t*this.view[0],z:p[2]+t*this.view[2]}}
  setStatic(mesh){let gl=this.gl,chunks=chunkMesh(mesh.data),all=new Float32Array(mesh.data.length),offset=0;for(let c of chunks){all.set(c.data,offset);c.start=offset/9;c.count=c.data.length/9;offset+=c.data.length;delete c.data}this.chunks=chunks;gl.bindBuffer(gl.ARRAY_BUFFER,this.staticBuffer);gl.bufferData(gl.ARRAY_BUFFER,all,gl.STATIC_DRAW);this.staticCount=mesh.data.length/9}
  drawStatic(){let gl=this.gl;gl.bindBuffer(gl.ARRAY_BUFFER,this.staticBuffer);for(let i=0;i<3;i++){gl.enableVertexAttribArray(this.attrs[i]);gl.vertexAttribPointer(this.attrs[i],3,gl.FLOAT,false,36,i*12)}for(let c of this.chunks||[])if(chunkVisible(c,this))gl.drawArrays(gl.TRIANGLES,c.start,c.count)}
@@ -126,14 +127,16 @@ export class SoftwareRenderer{
  releaseSpriteImage(image){this.spriteCache?.delete(image)}
  drawSprite(sprite,night=0){
  if(!sprite?.image?.complete||!sprite.image.naturalWidth)return;
- if(!this.spriteCache?.has(sprite.image))SoftwareRenderer.prototype.prepareSpriteImage.call(this,sprite.image);let atlas=this.spriteCache.get(sprite.image);
  let r=spriteProjection(this,sprite),W=this.canvas.width,H=this.canvas.height,sxScale=W/this.width,syScale=H/this.height,L=r.left*sxScale,R=r.right*sxScale,T=r.top*syScale,B=r.bottom*syScale;
+ const left=Math.max(0,Math.floor(L)),right=Math.min(W,Math.ceil(R)),top=Math.max(0,Math.floor(T)),bottom=Math.min(H,Math.ceil(B));
+ if(left>=right||top>=bottom||R<=L||B<=T)return;
+ if(!this.spriteCache?.has(sprite.image))SoftwareRenderer.prototype.prepareSpriteImage.call(this,sprite.image);let atlas=this.spriteCache.get(sprite.image);
  let base=dot(this.target,this.view),cols=sprite.cols||4,rows=sprite.rows||4,aw=atlas.width/cols,ah=atlas.height/rows,src=atlas.data,dst=this.image.data;
  let sx0=sprite.col*aw,sy0=sprite.row*ah,sample=[0,0,0,0],minSX=Math.ceil(sx0),minSY=Math.ceil(sy0),maxSX=Math.max(minSX,Math.ceil(sx0+aw)-1),maxSY=Math.max(minSY,Math.ceil(sy0+ah)-1),local=night>0?localLight(sprite.x,.9,sprite.z,this.lights).power:0;
  const tintR=1-night*.60+night*local*.84,tintG=1-night*.43+night*local*.72,tintB=1-night*.22+night*local*.45,outfit=sprite.outfit;
- for(let y=Math.max(0,Math.floor(T));y<Math.min(H,Math.ceil(B));y++){let row=spriteRows(r,(y+.5)/syScale),v=row.v;if(v<0||v>=1)continue;let sy=sy0+v*ah-.5,depth=base+row.depth,breathY=0;
+ for(let y=top;y<bottom;y++){let row=spriteRows(r,(y+.5)/syScale),v=row.v;if(v<0||v>=1)continue;let sy=sy0+v*ah-.5,depth=base+row.depth,breathY=0;
  if(sprite.breath){const by=Math.max(0,1-Math.abs((v-.58)/.23));breathY=sprite.breath*by*by*(ah-1)}
- for(let x=Math.max(0,Math.floor(L));x<Math.min(W,Math.ceil(R));x++){let u=(x+.5-L)/(R-L),ind=y*W+x;if(u<0||u>=1||depth+0.008<this.depth[ind])continue;
+ for(let x=left;x<right;x++){let u=(x+.5-L)/(R-L),ind=y*W+x;if(u<0||u>=1||depth+0.008<this.depth[ind])continue;
  let sx=sx0+(sprite.flipX?1-u:u)*aw-.5,sampleY=sy;if(breathY){const bx=Math.max(0,1-Math.abs((u-.48)/.32));sampleY-=breathY*bx*bx}sampleSprite(src,atlas.width,sx,sampleY,minSX,minSY,maxSX,maxSY,sample);let a=sample[3];if(a<.035)continue;
  let di=ind*4,red=sample[0],green=sample[1],blue=sample[2];if(outfit){const r=red/255,g=green/255,b=blue/255,mask=clamp((Math.min(g,b)-r-.025)*7,0,1)*clamp((g-.18)*7,0,1);
   if(mask){const value=Math.max(g,b)*1.16*255;red=lerp(red,value*outfit[0],mask);green=lerp(green,value*outfit[1],mask);blue=lerp(blue,value*outfit[2],mask)}}
