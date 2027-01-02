@@ -117,6 +117,12 @@ export const npcVisualPosition=(n,carry,step=.05)=>{
  const t=Math.max(0,Math.min(1,carry/step));
  return {x:(n.prevX??n.x)+(n.x-(n.prevX??n.x))*t,z:(n.prevZ??n.z)+(n.z-(n.prevZ??n.z))*t};
 };
+// Position, distance-driven gait and shortest-arc heading share the same AI clock.
+export function npcMotionSample(n,carry,step=.05){
+ const t=Math.max(0,Math.min(1,Number.isFinite(carry)?carry/step:1));
+ const angle=n.angle??0,previous=n.prevAngle??angle,gait=n.gait||0,oldGait=n.prevGait??gait;
+ return {...npcVisualPosition(n,t*step,step),angle:previous+Math.atan2(Math.sin(angle-previous),Math.cos(angle-previous))*t,gait:oldGait+(gait-oldGait)*t};
+}
 // CPU lighting uses the complete immutable scene list. The GPU shader still
 // has a fixed uniform budget, so only WebGL selects the nearest lights.
 export function sceneLights(lights,camera,software,limit=12){
