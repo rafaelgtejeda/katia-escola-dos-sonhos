@@ -1,6 +1,14 @@
 # Kátia: Escola dos Sonhos — histórico
 Jogo original de gerenciamento escolar, em português brasileiro.
 
+## 11.0.0-beta.9 — Descanso e atividades
+
+- A sequência de descanso avança por quadros efetivamente renderizados, limitando saltos a um quadro intermediário; sob entrega insuficiente, a animação se prolonga em vez de perder poses. O botão de avançar e a transição única para o amanhecer permanecem.
+- A respiração de Rafael não redimensiona a cama: a deformação é local e desativável por movimento reduzido. O renderizador CPU reutiliza os mesmos taps horizontais inclusive na respiração.
+- Alunos alternam brincadeiras no parquinho e cinco atividades de lazer em TaquaCity, incluindo leitura e pulos na praça, com reservas existentes e sem bônus financeiro extra.
+- Diagnóstico CPU detalha cenário, composição, geometria, sprites, envio ao Canvas e quantidade de renderizações integrais; P95 só considera quadros realmente produzidos.
+- Sprites, resolução, save, bônus e horários preservados.
+
 ## 11.0.0-beta.8 — Cache e rasterização
 
 - O worker instalado responde com sua própria versão. A presença de um worker aguardando não significa nova versão; verificar a mesma versão sincroniza o cache offline, sem recarregar a partida. Uma versão comprovadamente nova mantém a confirmação de atualização e o salvamento obrigatório.

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {GAME_VERSION,updateKind,queryWorkerVersion} from '../web/version.mjs';
 import {readFileSync} from 'node:fs';
-const older='11.0.0-beta.7',newer='11.0.0-beta.9';
+const older='11.0.0-beta.7',newer='11.0.0-beta.10';
 assert.equal(updateKind(GAME_VERSION,GAME_VERSION,GAME_VERSION),'same-cache');
 assert.equal(updateKind(GAME_VERSION,newer,GAME_VERSION),'newer');
 assert.equal(updateKind(GAME_VERSION,older,GAME_VERSION),'unknown');

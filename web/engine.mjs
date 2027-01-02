@@ -178,16 +178,22 @@ export class SoftwareRenderer{
  if(!this.spriteCache?.has(sprite.image))SoftwareRenderer.prototype.prepareSpriteImage.call(this,sprite.image);let atlas=this.spriteCache.get(sprite.image);
  let base=dot(this.target,this.view),cols=sprite.cols||4,rows=sprite.rows||4,aw=atlas.width/cols,ah=atlas.height/rows,src=atlas.data,dst=this.image.data;
  let sx0=sprite.col*aw,sy0=sprite.row*ah,sample=[0,0,0,0],minSX=Math.ceil(sx0),minSY=Math.ceil(sy0),maxSX=Math.max(minSX,Math.ceil(sx0+aw)-1),maxSY=Math.max(minSY,Math.ceil(sy0+ah)-1),local=night>0?localLight(sprite.x,.9,sprite.z,this.lights).power:0;
- const columns=sprite.breath?null:Array.from({length:right-left},(_,i)=>{
-  const u=(left+i+.5-L)/(R-L);return u<0||u>=1?null:spriteSampleAxis(sx0+(sprite.flipX?1-u:u)*aw-.5,minSX,maxSX);
+ // Both static and breathing sprites share the exact horizontal taps.
+ // Only the local blanket band needs a per-pixel Y sample.
+ const columns=Array.from({length:right-left},(_,i)=>{
+  const u=(left+i+.5-L)/(R-L);if(u<0||u>=1)return null;
+  const axis=spriteSampleAxis(sx0+(sprite.flipX?1-u:u)*aw-.5,minSX,maxSX);
+  if(sprite.breath)axis.bx=Math.max(0,1-Math.abs((u-.48)/.32));
+  return axis;
  });
  const tintR=1-night*.60+night*local*.84,tintG=1-night*.43+night*local*.72,tintB=1-night*.22+night*local*.45,outfit=sprite.outfit;
  for(let y=top;y<bottom;y++){let row=spriteRows(r,(y+.5)/syScale),v=row.v;if(v<0||v>=1)continue;let sy=sy0+v*ah-.5,depth=base+row.depth,breathY=0;
  if(sprite.breath){const by=Math.max(0,1-Math.abs((v-.58)/.23));breathY=sprite.breath*by*by*(ah-1)}
- const rowSample=columns?spriteSampleAxis(sy,minSY,maxSY):null;
+ const rowSample=spriteSampleAxis(sy,minSY,maxSY);
  for(let x=left;x<right;x++){let ind=y*W+x;if(depth+0.008<this.depth[ind])continue;
- if(columns){const column=columns[x-left];if(!column)continue;samplePreparedSprite(src,atlas.width,column,rowSample,sample)}
- else {const u=(x+.5-L)/(R-L);if(u<0||u>=1)continue;const sx=sx0+(sprite.flipX?1-u:u)*aw-.5;let sampleY=sy;if(breathY){const bx=Math.max(0,1-Math.abs((u-.48)/.32));sampleY-=breathY*bx*bx}sampleSprite(src,atlas.width,sx,sampleY,minSX,minSY,maxSX,maxSY,sample)}
+ const column=columns[x-left];if(!column)continue;
+ const rowAxis=breathY&&column.bx?spriteSampleAxis(sy-breathY*column.bx*column.bx,minSY,maxSY):rowSample;
+ samplePreparedSprite(src,atlas.width,column,rowAxis,sample);
  let a=sample[3];if(a<.035)continue;
  let di=ind*4,red=sample[0],green=sample[1],blue=sample[2];if(outfit){const r=red/255,g=green/255,b=blue/255,mask=clamp((Math.min(g,b)-r-.025)*7,0,1)*clamp((g-.18)*7,0,1);
   if(mask){const value=Math.max(g,b)*1.16*255;red=lerp(red,value*outfit[0],mask);green=lerp(green,value*outfit[1],mask);blue=lerp(blue,value*outfit[2],mask)}}
@@ -223,6 +229,7 @@ export class SoftwareRenderer{
  }
  render(dynamic,night=0,sprite=null,prepared=false){
   if(!prepared){this.resize();this.basis()}
+  const start=performance.now();
   const W=this.canvas.width,H=this.canvas.height,view=this.staticView,lights=night?this.lights.map(l=>l.x+','+l.y+','+l.z+','+l.r).sort().join(';'):'',shadeKey=night+'|'+lights;
   let rects=null,reused=false;
   if(sameProjection(this,view)&&view.shadeKey===shadeKey){
@@ -236,18 +243,24 @@ export class SoftwareRenderer{
   else if(rects.length)this.scrollStaticRenders=(this.scrollStaticRenders||0)+1;
   if(!reused||rects.length)for(const chunk of this.static)if(chunkVisible(chunk,this)&&(!rects||chunkIntersectsRects(chunk,this,rects)))this.raster(chunk.data,night,this.staticColors,this.staticDepth,this.staticShade(chunk,night,shadeKey),rects);
   this.staticView={target:this.target.slice(),yaw:this.yaw,pitch:this.pitch,half:this.half,cssW:this.width,cssH:this.height,w:W,h:H,shadeKey};
+  const staticMs=performance.now()-start,cacheMode=!reused?'integral':rects.length?'deslocamento':'reuso',composeStart=performance.now();
   const actors=spriteDrawOrder(this,sprite),current=this.dynamicBounds(dynamic.data,actors),previous=this.compositeRect;
   this.compositeRect=current;
   // Only stationary, identically lit frames can reuse the displayed composite.
   // A pan, resize, world swap or lighting change always uploads the full image.
   let dirty=current&&previous?{x0:Math.min(current.x0,previous.x0),y0:Math.min(current.y0,previous.y0),x1:Math.max(current.x1,previous.x1),y1:Math.max(current.y1,previous.y1)}:current||previous;
   let partial=reused&&rects.length===0&&previous!==undefined;
-  if(partial&&!dirty){this.compositePixels=0;return}
+  if(partial&&!dirty){this.compositePixels=0;this.lastRenderMetrics={cacheMode,staticMs,composeMs:performance.now()-composeStart,geometryMs:0,spriteMs:0,uploadMs:0,pixels:0};return}
   if(partial&&(dirty.x1-dirty.x0+1)*(dirty.y1-dirty.y0+1)>W*H*.65)partial=false;
   if(partial)this.restoreComposite(dirty,W);else{this.colors.set(this.staticColors);this.depth.set(this.staticDepth)}
-  this.raster(dynamic.data,night,this.colors,this.depth);for(const actor of actors)this.drawSprite(actor,night);
+  const composeMs=performance.now()-composeStart,geometryStart=performance.now();
+  this.raster(dynamic.data,night,this.colors,this.depth);
+  const geometryMs=performance.now()-geometryStart,spriteStart=performance.now();
+  for(const actor of actors)this.drawSprite(actor,night);
+  const spriteMs=performance.now()-spriteStart,uploadStart=performance.now();
   if(partial){const w=dirty.x1-dirty.x0+1,h=dirty.y1-dirty.y0+1;this.compositePixels=w*h;this.ctx.putImageData(this.image,0,0,dirty.x0,dirty.y0,w,h)}
   else{this.compositePixels=W*H;this.ctx.putImageData(this.image,0,0)}
+  this.lastRenderMetrics={cacheMode,staticMs,composeMs,geometryMs,spriteMs,uploadMs:performance.now()-uploadStart,pixels:this.compositePixels};
  }
 }
 
