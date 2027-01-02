@@ -7,6 +7,7 @@ const page='v'+version+'.html',html=readFileSync(join(root,page),'utf8'),index=r
 assert.equal(html,index);assert(html.includes(release+'/main3.mjs'));assert(html.includes('v3-'+version+'.css'));
 const sw=readFileSync(join(root,'sw.js'),'utf8');
 assert(sw.includes('katia-school-portable-pages-'+version+'-'));
+assert(sw.includes("RELEASE_VERSION='"+version+"'"));
 const assets=sw.match(/const ASSETS=\[(.*?)\];/s)[1].match(/['"]([^'"]+)['"]/g).map(p=>p.slice(1,-1));
 for(const path of assets)assert(existsSync(join(root,path==='/'?'index.html':path.slice(1))),path+' is precached but missing');
 const manifest=JSON.parse(readFileSync(join(root,'manifest.webmanifest'),'utf8'));

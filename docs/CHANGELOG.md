@@ -1,6 +1,13 @@
 # Kátia: Escola dos Sonhos — histórico
 Jogo original de gerenciamento escolar, em português brasileiro.
 
+## 11.0.0-beta.8 — Cache e rasterização
+
+- O worker instalado responde com sua própria versão. A presença de um worker aguardando não significa nova versão; verificar a mesma versão sincroniza o cache offline, sem recarregar a partida. Uma versão comprovadamente nova mantém a confirmação de atualização e o salvamento obrigatório.
+- A rasterização CPU descarta triângulos fora das faixas expostas durante pan antes do cálculo baricêntrico; sombreamento diurno evita alocações de vetores RGB. Malhas dinâmicas excepcionalmente grandes recorrem à composição integral para evitar varreduras adicionais.
+- Testes com a implementação de referência da Beta 7 comparam cor e profundidade bit a bit em 16 quadros reais, oito ângulos, noite e pan. Teste de atualização cobre versões iguais, antigas, novas, inválidas e workers que não respondem.
+- Nenhum atlas, resolução, regra de jogo ou esquema de salvamento foi alterado.
+
 ## 11.0.0-beta.7 — Composição e sincronismo
 
 - Canvas CPU recompõe apenas a união das áreas anterior e atual dos atores quando a câmera e a iluminação permanecem imóveis; pan, mudança de cenário, iluminação ou tamanho restauram a imagem inteira.

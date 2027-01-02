@@ -2,7 +2,7 @@
 
 **Um jogo isométrico 2.5D original de gerenciamento escolar e evolução de uma comunidade, ambientado na cidade fictícia de DobraCity.**
 
-**Versão 11.0.0-beta.7 — Um Mundo Vivo (composição incremental e animação sincronizada)** · Português brasileiro · JavaScript ES Modules · WebGL · PWA · Node.js para desenvolvimento
+**Versão 11.0.0-beta.8 — Um Mundo Vivo (renderização mais eficiente e atualização verificada)** · Português brasileiro · JavaScript ES Modules · WebGL · PWA · Node.js para desenvolvimento
 
 ## Sobre o jogo
 

@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {GAME_VERSION,updateKind,queryWorkerVersion} from '../web/version.mjs';
+import {readFileSync} from 'node:fs';
+const older='11.0.0-beta.7',newer='11.0.0-beta.9';
+assert.equal(updateKind(GAME_VERSION,GAME_VERSION,GAME_VERSION),'same-cache');
+assert.equal(updateKind(GAME_VERSION,newer,GAME_VERSION),'newer');
+assert.equal(updateKind(GAME_VERSION,older,GAME_VERSION),'unknown');
+assert.equal(updateKind(GAME_VERSION,null,newer),'published');
+assert.equal(updateKind(GAME_VERSION,null,GAME_VERSION),'unknown');
+assert.equal(updateKind(GAME_VERSION,'bad',older),'unknown');
+assert.equal(await queryWorkerVersion(null),null);
+assert.equal(await queryWorkerVersion({postMessage(message,[port]){assert.equal(message,'GET_RELEASE_VERSION');port.postMessage({version:GAME_VERSION});port.close()}}),GAME_VERSION);
+assert.equal(await queryWorkerVersion({postMessage(){}},{timeout:10}),null);
+assert.equal(await queryWorkerVersion({postMessage(){throw Error('gone')}}),null);
+const code=readFileSync('web/sw.js','utf8'),main=readFileSync('web/main3.mjs','utf8');
+assert(code.includes("RELEASE_VERSION='"+GAME_VERSION+"'"));assert(code.includes('GET_RELEASE_VERSION'));assert(main.includes("kind==='newer'?worker:null"));assert(main.includes("kind==='same-cache'&&manual"));assert(main.includes("if(!saveRepository.save(s))"));
+console.log('PASS: same/older/newer worker versions, newer metadata, invalid and unresponsive worker, handshake and guarded activation.');
