@@ -1,6 +1,13 @@
 # Kátia: Escola dos Sonhos — histórico
 Jogo original de gerenciamento escolar, em português brasileiro.
 
+## 11.0.0-beta.3 — Movimento e presença dos NPCs
+
+- Posição, orientação e fase de caminhada são amostradas no mesmo relógio de IA.
+- Entradas simultâneas reservam espaço imediatamente; NPCs aguardando lugar não são desenhados nem interagem.
+- Pontos de rota já atingidos não interrompem a caminhada. Vassoura e utensílio de cozinha têm movimento leve, com opção de movimento reduzido.
+- Arte original, resolução, persistência e recompensas preservadas. FPS e aparência em aparelho real ainda não homologados.
+
 ## 11.0.0-beta.2 — Fluidez e diagnóstico
 
 - Rótulos seguem a câmera por uma transformação única, sem alterar left/top a cada quadro; NPCs fora da área de interesse não são ordenados.

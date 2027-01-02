@@ -162,3 +162,14 @@ O horário de lazer urbano em `npc-activities.mjs` consulta o clima já utilizad
 `placeWorldLabel` usa uma transformação inteira com a mesma âncora central, sem mudanças sucessivas em left/top. O controlador filtra candidatos invisíveis/distantes antes de ordenar por prioridade; calcula contexto de HUD uma vez por quadro. A seleção de iluminação usa `interiorLights` para respeitar os interruptores ao mover a câmera. O loop rejeita callbacks de uma geração cancelada.
 
 Teste da versão anterior no navegador remoto: 4,0 FPS em movimento, 2,1 FPS parada, intervalo P95 de aproximadamente 1033 ms e custo JS observado de 2,7 ms por frame; não representa FPS do dispositivo real. A distância entre os indicadores motivou a instrumentação desta versão.
+
+### Presença e animação dos NPCs (11.0 beta.3)
+
+`npcVisible` representa a elegibilidade de agenda, inclusive para a lógica de
+recompensas remotas e pré-carregamento. `npcPresent` exige também a entrada
+física no cenário. `tickNPCGroup` registra a pose anterior e atualiza a lista
+de ocupação a cada chegada, mantendo os atores em espera fora dos rótulos,
+interações e colisões. `npcMotionSample` interpola posição, ângulo pelo menor
+arco e distância acumulada no passo de IA de 50 ms; o mesmo resultado alimenta
+sprite, sombra e acessórios. O estado de jogo e os atlas não são modificados
+pela amostragem visual. `tests/npc-motion-v11.mjs` cobre estes contratos.

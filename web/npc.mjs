@@ -37,6 +37,8 @@ const CITY_ACTORS={
   {id:'city-athlete',name:'Renata',role:'Aluna da academia',color:'#b4a1c8',hair:'#814c35',cityActor:true,stations:['gym-strength','gym-cardio']}]
 };
 export const npcVisible=(s,n)=>n.student&&n.sceneArea?(!isAbsent(s,n.id)&&pupilScene(s,n.id)===n.sceneArea):n.cityActor?s.minutes>=(n.id==='city-trainer'||n.id==='city-athlete'?360:480)&&s.minutes<1260:isOnDuty(s,n.id);
+// Scheduled actors waiting for a free spawn are not physically in the scene.
+export const npcPresent=(s,n)=>npcVisible(s,n)&&n.wasVisible!==false;
 export function createNPCs(s,world,findFree,existing=[]){
  let ids=STAFF.filter(a=>s.staff.includes(a.id)&&(world.area==='campus'||roleAreas[a.id]?.includes(world.area)));
  const schoolArea=['campus','classroom','lab','library','canteen','kitchen','arts','music'].includes(world.area),cityArea=['city','city-boutique','city-gym'].includes(world.area);
@@ -77,8 +79,9 @@ function retry(n,label='Procurando outro caminho'){releaseDestination(n);n.path=
 function startStep(n,step,w,solid,neighbors){const path=reserveDestination(n,step.node,w,solid,neighbors);if(!path){retry(n,'Aguardando espaço livre');return}n.status='Indo: '+step.label.toLowerCase();n.step=step;n.phase='walk';n.path=path;n.walking=false;n.stuck=0}
 
 function walkNPC(n,dt,solid,neighbors){
-  let q=n.path[0];if(!q){if(!n.destination||dist(n,n.destination)>.08){retry(n);return}n.phase='work';n.status=n.step.label;n.wait=n.step.duration;n.walking=false;let goal=n.step.node;n.angle=Math.atan2(goal.x-n.x,goal.z-n.z);return}
-  let d=dist(n,q);if(d<.018){n.path.shift();return}
+  while(n.path.length&&dist(n,n.path[0])<.018)n.path.shift();
+  let q=n.path[0];if(!q){if(!n.destination||dist(n,n.destination)>.08){retry(n);return}n.phase='work';n.status=n.step.label;n.wait=n.step.duration;n.walking=false;let goal=n.step.node;if(dist(n,goal)>.001)n.angle=Math.atan2(goal.x-n.x,goal.z-n.z);return}
+  let d=dist(n,q);
   let speed=n.student?1.85:2.2,amount=Math.min(d,speed*dt),next=crowdStep(n,q,amount,solid,neighbors),travel=dist(n,next),progress=d-dist(next,q);
   if(progress<.004)n.stuck=(n.stuck||0)+dt;else n.stuck=Math.max(0,(n.stuck||0)-dt*2);
   if(n.stuck>1.8){retry(n,'Liberando o corredor');return}
@@ -103,8 +106,8 @@ export function tickNPC(n,s,w,dt,solid,onComplete=()=>{},neighbors=[]){
   n.status=n.student&&pupilScene(s,n.id)?'Em '+pupilSceneLabel(s,n.id):n.cityActor?'Estabelecimento fechado':isAbsent(s,n.id)?'Ausente hoje':'Fora do expediente';return
  }
  if(n.wasVisible===false){
-  const goal=n.student&&w.area==='campus'&&periodAt(s.minutes).id==='break'?recreationPlan(n,s,w)[0]?.node:null,spots=goal?.npcStations;const anchor=spots?.length?spots[(n.offset*3)%spots.length]:n.home;const pos=freeSpawn(w,anchor,neighbors.filter(o=>o!==n),solid);if(!pos)return;
-  n.x=pos.x;n.z=pos.z;n.prevX=pos.x;n.prevZ=pos.z;n.wasVisible=true;
+  const goal=n.student&&w.area==='campus'&&periodAt(s.minutes).id==='break'?recreationPlan(n,s,w)[0]?.node:null,spots=goal?.npcStations;const anchor=spots?.length?spots[(n.offset*3)%spots.length]:n.home;const pos=freeSpawn(w,anchor,neighbors.filter(o=>o!==n),solid);if(!pos){n.walking=false;n.status='Aguardando espaço livre';return}
+  n.x=pos.x;n.z=pos.z;n.prevX=pos.x;n.prevZ=pos.z;n.prevAngle=n.angle;n.prevGait=n.gait||0;n.wasVisible=true;
  }
  if(n.cityActor){tickCommercial(n,s,w,dt,solid,neighbors);return}
  let st=npcStats(s,n.id);needsTick(s,n.id,st);
@@ -128,5 +131,17 @@ export function tickNPC(n,s,w,dt,solid,onComplete=()=>{},neighbors=[]){
   if(n.resting){const kind=n.need||'rest',result=completeNeed(s,n.id,st,kind,peer);if(result.done)onComplete(n,result.reward);n.need=null;n.resting=false;n.phase='choose';n.wait=result.done?.5:5;n.status=result.done?'Pausa concluída':kind==='meal'?'Aguardando merenda':'Aguardando próxima pausa';return}
   if(!n.steps.length){if(n.student){const result=finishPupilActivity(s,n.id,st,peer);if(result.done)onComplete(n,result.reward)}else{let value=scheduledWork(s,n.id,n.cargo);st.energy=Math.min(100,st.energy+personnel(s,n.id).training*3);if(value)recordAction(s,n.id);onComplete(n,value)}n.cargo=null;n.wait=1.5;n.status=(!n.student&&staffBlockReason(s,n.id))||'Tarefa concluída'}
   n.phase='choose';n.walking=false;
+ }
+}
+
+// Run a fixed AI step. Newly admitted actors immediately reserve physical space
+// for subsequent arrivals in the same tick; waiting actors remain invisible.
+export function tickNPCGroup(actors,s,w,dt,solid,onComplete,player){
+ const neighbors=actors.filter(n=>npcPresent(s,n));
+ if(player)neighbors.push(player);
+ for(const n of actors){
+  n.prevX=n.x;n.prevZ=n.z;n.prevAngle=n.angle;n.prevGait=n.gait||0;
+  tickNPC(n,s,w,dt,solid,onComplete,neighbors);
+  if(npcPresent(s,n)&&!neighbors.includes(n))neighbors.push(n);
  }
 }
