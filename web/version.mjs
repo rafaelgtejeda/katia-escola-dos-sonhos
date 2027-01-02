@@ -1,5 +1,5 @@
-export const GAME_VERSION='11.0.0-beta.1';
-export const RELEASE_DESCRIPTION='Um Mundo Vivo — estabilidade de projeção e sprites, atividades urbanas adaptadas à chuva.';
+export const GAME_VERSION='11.0.0-beta.2';
+export const RELEASE_DESCRIPTION='Um Mundo Vivo — diagnóstico de fluidez, rótulos otimizados e iluminação consistente.';
 
 // Releases use major.minor.patch and optional numbered alpha/beta/rc channels.
 // Invalid metadata and older builds must never prompt a downgrade.

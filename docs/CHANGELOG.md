@@ -1,6 +1,14 @@
 # Kátia: Escola dos Sonhos — histórico
 Jogo original de gerenciamento escolar, em português brasileiro.
 
+## 11.0.0-beta.2 — Fluidez e diagnóstico
+
+- Rótulos seguem a câmera por uma transformação única, sem alterar left/top a cada quadro; NPCs fora da área de interesse não são ordenados.
+- Diagnóstico de fluidez separa cadência de chamadas da tela, trabalho JavaScript, simulação, renderização e rótulos. Não usa timers para contornar limites do navegador.
+- Callback cancelado de um modo anterior não pode duplicar o loop.
+- Movimentação da câmera respeita luzes apagadas em ambientes internos.
+- Preserva sprites, animações, saves, resolução e configurações de qualidade. Meta de 30 FPS ainda requer medição física.
+
 ## 11.0.0-beta.1 — Um Mundo Vivo (etapa 1)
 
 - Projeção sem alocações intermediárias de vetores, amostragem transparente com retorno antecipado e descarte de sprites fora da tela antes de preparar o atlas.

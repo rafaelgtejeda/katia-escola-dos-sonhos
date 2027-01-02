@@ -154,3 +154,11 @@ O horário de lazer urbano em `npc-activities.mjs` consulta o clima já utilizad
 - Critério de aceite: 30 FPS sustentados em dispositivo suportado, inspeção visual em múltiplas orientações, ausência de piscadas e regressões nos fluxos e saves. 60 FPS é uma meta de desempenho ideal, não uma garantia.
 - Evidência local: `npm run validate:release` passou; 20 mil amostras RGBA e 400 projeções idênticas ao cálculo anterior. O benchmark do sampler (786.432 amostras por repetição) mediu 25,47 ms antes e 23,40 ms depois (~8,1% menor custo). Render estático incremental: 1,57 → 1,62 ms (sem ganho medido). P95 de interiores, em modo sintético, sala 17,69 → 10,72 ms; refeitório 13,05 → 10,10 ms; boutique 1,80 → 1,55 ms; casa 0,32 → 0,33 ms. Resultados variam e não provam FPS do jogo.
 - Teste Chromium local não executou: binário /usr/lib/chromium/chromium ausente. A validação visual e em dispositivo real permanece pendente.
+
+### 11.0 Beta 2 — diagnóstico e HUD
+
+`CallbackDiagnostics` coleta intervalos reais entre callbacks visíveis e o custo do callback anterior; agrega uma janela de 60 segundos e separa os custos médios de simulação, renderização e rótulos. A classificação de cadência é indício, não prova de throttling. Menus e suspensões interrompem a continuidade; o loop não tenta compensar o sistema com timers, não acelera o tempo do jogo e não força redução da qualidade.
+
+`placeWorldLabel` usa uma transformação inteira com a mesma âncora central, sem mudanças sucessivas em left/top. O controlador filtra candidatos invisíveis/distantes antes de ordenar por prioridade; calcula contexto de HUD uma vez por quadro. A seleção de iluminação usa `interiorLights` para respeitar os interruptores ao mover a câmera. O loop rejeita callbacks de uma geração cancelada.
+
+Teste da versão anterior no navegador remoto: 4,0 FPS em movimento, 2,1 FPS parada, intervalo P95 de aproximadamente 1033 ms e custo JS observado de 2,7 ms por frame; não representa FPS do dispositivo real. A distância entre os indicadores motivou a instrumentação desta versão.

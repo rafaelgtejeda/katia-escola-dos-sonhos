@@ -76,10 +76,10 @@ export function smoothValue(current,target,dt,rate=7){return Math.abs(target-cur
 // Foreground games use RAF; menus need only periodic bookkeeping; hidden pages
 // are explicitly suspended. Inject the host for deterministic lifecycle tests.
 export class GameLoop{
- constructor(callback,host=globalThis){this.callback=callback;this.host=host;this.mode='off';this.pending=null}
+ constructor(callback,host=globalThis){this.callback=callback;this.host=host;this.mode='off';this.pending=null;this.generation=0}
  setMode(mode){if(this.mode===mode)return;this.stop();this.mode=mode;this.schedule()}
- stop(){if(this.pending!==null){if(this.mode==='menu')this.host.clearTimeout(this.pending);else this.host.cancelAnimationFrame(this.pending)}this.pending=null;this.mode='off'}
- schedule(){if(this.pending!==null||this.mode==='off')return;const run=now=>{this.pending=null;this.callback(now);this.schedule()};this.pending=this.mode==='menu'?this.host.setTimeout(()=>run(this.host.performance.now()),250):this.host.requestAnimationFrame(run)}
+ stop(){this.generation++;if(this.pending!==null){if(this.mode==='menu')this.host.clearTimeout(this.pending);else this.host.cancelAnimationFrame(this.pending)}this.pending=null;this.mode='off'}
+ schedule(){if(this.pending!==null||this.mode==='off')return;const generation=this.generation,run=now=>{if(generation!==this.generation)return;this.pending=null;this.callback(now);this.schedule()};this.pending=this.mode==='menu'?this.host.setTimeout(()=>run(this.host.performance.now()),250):this.host.requestAnimationFrame(run)}
 }
 // Only rendered frame intervals are sampled. Pauses and mode changes break
 // continuity; idle and moving samples remain distinct.
@@ -122,4 +122,28 @@ export const npcVisualPosition=(n,carry,step=.05)=>{
 export function sceneLights(lights,camera,software,limit=12){
  if(software)return lights;
  return lights.slice().sort((a,b)=>Math.hypot(a.x-camera.x,a.z-camera.z)-Math.hypot(b.x-camera.x,b.z-camera.z)).slice(0,limit);
+}
+
+// Diagnose callback cadence separately from JavaScript work. No timers are
+// introduced and no hidden/background frame scheduling is bypassed.
+export class CallbackDiagnostics {
+ constructor(){this.reset()}
+ reset(){this.previous=null;this.samples=[]}
+ interrupt(){this.previous=null}
+ record(now,work,rendered,phases={}){
+  if(!Number.isFinite(now)||!Number.isFinite(work))return;
+  const previous=this.previous;this.previous={now,work:Math.max(0,work)};
+  if(!previous||now<=previous.now)return;
+  this.samples.push({at:now,dt:now-previous.now,work:previous.work,rendered:!!rendered,simulation:phases.simulation||0,render:phases.render||0,labels:phases.labels||0});
+  if(this.samples.length>7200)this.samples.splice(0,120);
+  if(this.samples[0]?.at<now-61000){const cut=this.samples.findIndex(s=>s.at>=now-60000);if(cut>0)this.samples.splice(0,cut)}
+ }
+ report(target=30){
+  const end=this.samples.at(-1)?.at??0,a=this.samples.filter(s=>s.at>=end-60000);
+  const ms=a.reduce((t,v)=>t+v.dt,0);if(a.length<4||ms<2000)return null;
+  const mean=k=>a.reduce((t,v)=>t+v[k],0)/a.length,p95=k=>a.map(v=>v[k]).sort((x,y)=>x-y)[Math.ceil(a.length*.95)-1];
+  const callbackFps=a.length*1000/ms,workP95=p95('work'),gapP95=p95('dt'),budget=1000/target,renderFps=a.filter(v=>v.rendered).length*1000/ms;
+  const cause=callbackFps<target*.85&&workP95<budget*.7?'cadence':workP95>=budget?'work':renderFps>=target*.9?'normal':'mixed';
+  return {callbackFps,renderFps,workP95,gapP95,cause,seconds:ms/1000,simulationMs:mean('simulation'),renderMs:mean('render'),labelsMs:mean('labels')};
+ }
 }
