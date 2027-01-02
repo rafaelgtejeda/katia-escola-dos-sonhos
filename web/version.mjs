@@ -1,4 +1,4 @@
-export const GAME_VERSION='11.0.0-beta.5';
+export const GAME_VERSION='11.0.0-beta.6';
 export const RELEASE_DESCRIPTION='Um Mundo Vivo — navegação otimizada, HUD estável e diagnóstico por etapa.';
 
 // Releases use major.minor.patch and optional numbered alpha/beta/rc channels.

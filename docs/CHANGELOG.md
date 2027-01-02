@@ -1,6 +1,12 @@
 # Kátia: Escola dos Sonhos — histórico
 Jogo original de gerenciamento escolar, em português brasileiro.
 
+## 11.0.0-beta.6 — Correção emergencial da Beta 5
+
+- A verificação no navegador detectou que o nome local `progress` ocultava a função de progressão durante a primeira atualização do HUD. Renomeado para `percent`.
+- Novo teste executa a função real de atualização do HUD com as dependências controladas, cobrindo escola, missão fixada e cidade.
+- Novo número de versão e cache para evitar o reaproveitamento de módulos da Beta 5. Nenhuma mudança em sprites ou save.
+
 ## 11.0.0-beta.5 — Navegação e orçamento de quadro
 
 - A* reutiliza a ocupação da malha apenas durante a busca, com desempate e caminhos idênticos. A física continua validando os movimentos.
