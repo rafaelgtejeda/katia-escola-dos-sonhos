@@ -185,3 +185,16 @@ a silhueta projetada completa antes de qualquer upload de textura.
 pelo menor arco e passada circular. `encounterApproach` conclui a aproximação
 à âncora do banco com a função de colisão do mundo. Recreação alterna a cada
 ciclo finalizado sem criar um prêmio adicional ou mudar o save.
+
+### Orçamento de quadro e navegação (11.0 beta.5)
+
+A busca A* em `route` memoriza a ocupação de cada célula da malha em um
+`Uint8Array` com três estados (desconhecido/livre/bloqueado). O cache vive só
+durante uma chamada síncrona com predicado de colisão estático. O ponto final
+exato e as verificações de segmentos não são substituídos pelo cache. A ordem
+dos vizinhos, custo, fila e desempate são preservados. O benchmark
+`scripts/benchmark-navigation.mjs` mede consultas, tempo e assinatura dos caminhos.
+`patchHUD` só atualiza valores diferentes, depois de escolher a missão final.
+`CallbackDiagnostics` agrega fases do mesmo callback anterior ao intervalo
+medido, separando simulação, render, rótulos, interface, manutenção periódica
+e salvamento. A medição não contorna limites do navegador.

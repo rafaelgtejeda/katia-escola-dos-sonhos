@@ -138,9 +138,10 @@ export class CallbackDiagnostics {
  interrupt(){this.previous=null}
  record(now,work,rendered,phases={}){
   if(!Number.isFinite(now)||!Number.isFinite(work))return;
-  const previous=this.previous;this.previous={now,work:Math.max(0,work)};
+  const previous=this.previous;this.previous={now,work:Math.max(0,work),rendered:!!rendered,simulation:phases.simulation||0,render:phases.render||0,labels:phases.labels||0,bookkeeping:phases.bookkeeping||0,hud:phases.hud||0,save:phases.save||0};
   if(!previous||now<=previous.now)return;
-  this.samples.push({at:now,dt:now-previous.now,work:previous.work,rendered:!!rendered,simulation:phases.simulation||0,render:phases.render||0,labels:phases.labels||0});
+  // Each gap follows the work and phases of the same previous callback.
+  this.samples.push({...previous,at:now,dt:now-previous.now});
   if(this.samples.length>7200)this.samples.splice(0,120);
   if(this.samples[0]?.at<now-61000){const cut=this.samples.findIndex(s=>s.at>=now-60000);if(cut>0)this.samples.splice(0,cut)}
  }
@@ -150,6 +151,9 @@ export class CallbackDiagnostics {
   const mean=k=>a.reduce((t,v)=>t+v[k],0)/a.length,p95=k=>a.map(v=>v[k]).sort((x,y)=>x-y)[Math.ceil(a.length*.95)-1];
   const callbackFps=a.length*1000/ms,workP95=p95('work'),gapP95=p95('dt'),budget=1000/target,renderFps=a.filter(v=>v.rendered).length*1000/ms;
   const cause=callbackFps<target*.85&&workP95<budget*.7?'cadence':workP95>=budget?'work':renderFps>=target*.9?'normal':'mixed';
-  return {callbackFps,renderFps,workP95,gapP95,cause,seconds:ms/1000,simulationMs:mean('simulation'),renderMs:mean('render'),labelsMs:mean('labels')};
+  const names={simulation:'simulação',render:'renderização',labels:'rótulos',bookkeeping:'processos periódicos',hud:'interface',save:'salvamento'};
+  const phaseP95=Object.fromEntries(Object.keys(names).map(k=>[k,p95(k)]));
+  const heaviest=Object.keys(names).reduce((a,b)=>phaseP95[b]>phaseP95[a]?b:a);
+  return {callbackFps,renderFps,workP95,gapP95,cause,seconds:ms/1000,simulationMs:mean('simulation'),renderMs:mean('render'),labelsMs:mean('labels'),phaseP95,heaviestPhase:{label:names[heaviest],ms:phaseP95[heaviest]},saveMaxMs:Math.max(...a.map(s=>s.save))};
  }
 }

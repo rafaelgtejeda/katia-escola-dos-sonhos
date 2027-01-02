@@ -1,6 +1,15 @@
 # Kátia: Escola dos Sonhos — histórico
 Jogo original de gerenciamento escolar, em português brasileiro.
 
+## 11.0.0-beta.5 — Navegação e orçamento de quadro
+
+- A* reutiliza a ocupação da malha apenas durante a busca, com desempate e caminhos idênticos. A física continua validando os movimentos.
+- Reserva de destinos dos NPCs calcula pontuação de cada candidato uma única vez.
+- HUD prepara o estado final da missão antes de escrever; textos e estados iguais não são reatribuídos.
+- Diagnóstico associa todas as fases ao callback correto e mostra custo P95 por etapa e pico de salvamento.
+- Microbenchmark de 59 rotas: 288.934 para 45.370 consultas de colisão; mediana de 53,51 para 32,25 ms nesta execução. A assinatura SHA-256 dos caminhos permaneceu idêntica. Não é uma medição de FPS.
+- Nenhum atlas, resolução, horário, recompensas ou save alterado.
+
 ## 11.0.0-beta.4 — Fluidez e recreação
 
 - CPU reutiliza coordenadas de amostragem dos sprites não deformados, mantendo a operação RGBA idêntica; deslocamentos verticais do cenário usam cópia contígua.
