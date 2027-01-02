@@ -1,4 +1,4 @@
-import {renderDimensions,sameProjection,projectionShift,snapTranslation,exposedRects,scrollBuffer,chunkIntersectsRects,sampleSprite,atlasUVBounds} from './render-stability.mjs';
+import {renderDimensions,sameProjection,projectionShift,snapTranslation,exposedRects,scrollBuffer,chunkIntersectsRects,sampleSprite,spriteSampleAxis,samplePreparedSprite,atlasUVBounds} from './render-stability.mjs';
 import {chunkMesh,chunkVisible} from './performance.mjs';
 const TAU=Math.PI*2,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 export const lerp=(a,b,t)=>a+(b-a)*t;
@@ -84,13 +84,14 @@ export class Renderer{
  releaseSpriteImage(image){const tex=this.spriteTextures?.get(image);if(tex){this.gl.deleteTexture(tex);this.spriteTextures.delete(image)}}
  drawSprite(sprite,night=0){
  if(!sprite?.image?.complete||!sprite.image.naturalWidth)return;
+ const r=spriteProjection(this,sprite);if(r.right<=0||r.left>=this.width||r.bottom<=0||r.top>=this.height)return;
  let gl=this.gl;if(!this.spriteProgram){let p=gl.createProgram();gl.attachShader(p,compile(gl,gl.VERTEX_SHADER,SPRITE_VS));gl.attachShader(p,compile(gl,gl.FRAGMENT_SHADER,SPRITE_FS));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));this.spriteProgram=p;this.spriteClip=gl.getAttribLocation(p,'aClip');this.spriteUV=gl.getAttribLocation(p,'aUV');this.spriteNight=gl.getUniformLocation(p,'uNight');this.spriteLocal=gl.getUniformLocation(p,'uLocalLight');this.spriteOutfit=gl.getUniformLocation(p,'uOutfit');this.spriteUse=gl.getUniformLocation(p,'uUseOutfit');this.spriteSampler=gl.getUniformLocation(p,'uAtlas');this.spriteCell=gl.getUniformLocation(p,'uCell');this.spriteBreath=gl.getUniformLocation(p,'uBreath');this.spriteBuffer=gl.createBuffer();this.spriteTextures=new WeakMap()}
  if(!this.spriteTextures.has(sprite.image))this.prepareSpriteImage(sprite.image);
  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.spriteTextures.get(sprite.image));
- const r=spriteProjection(this,sprite),X=x=>x/this.width*2-1,Y=y=>1-y/this.height*2;
+ const X=x=>x/this.width*2-1,Y=y=>1-y/this.height*2;
  const l=X(r.left),rr=X(r.right),t=Y(r.top),b=Y(r.bottom),zt=-r.depthTop/65,zb=-r.depthBottom/65,c=sprite.cols||4,n=sprite.rows||4;
  const {u0,u1,v0,v1}=atlasUVBounds(sprite.image.naturalWidth,sprite.image.naturalHeight,c,n,sprite.col,sprite.row),ul=sprite.flipX?u1:u0,ur=sprite.flipX?u0:u1;
- gl.useProgram(this.spriteProgram);gl.uniform1i(this.spriteSampler,0);gl.uniform4f(this.spriteCell,u0,v0,u1-u0,v1-v0);gl.uniform1f(this.spriteBreath,sprite.breath||0);gl.uniform1f(this.spriteNight,night);gl.uniform1f(this.spriteLocal,localLight(sprite.x,.9,sprite.z,this.lights).power);gl.uniform3fv(this.spriteOutfit,sprite.outfit||[0,0,0]);gl.uniform1f(this.spriteUse,sprite.outfit?1:0);gl.bindBuffer(gl.ARRAY_BUFFER,this.spriteBuffer);const quad=(yt,yb,dt,db,vt,vb)=>[l,yt,dt,ul,vt,l,yb,db,ul,vb,rr,yb,db,ur,vb,l,yt,dt,ul,vt,rr,yb,db,ur,vb,rr,yt,dt,ur,vt];const sm=r.split,vertices=sm?[...quad(t,Y(sm.y),zt,-sm.depth/65,v0,lerp(v0,v1,sm.v)),...quad(Y(sm.y),b,-sm.depth/65,zb,lerp(v0,v1,sm.v),v1)]:quad(t,b,zt,zb,v0,v1);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.DYNAMIC_DRAW);
+ gl.useProgram(this.spriteProgram);gl.uniform1i(this.spriteSampler,0);gl.uniform4f(this.spriteCell,u0,v0,u1-u0,v1-v0);gl.uniform1f(this.spriteBreath,sprite.breath||0);gl.uniform1f(this.spriteNight,night);gl.uniform1f(this.spriteLocal,night>0?localLight(sprite.x,.9,sprite.z,this.lights).power:0);gl.uniform3fv(this.spriteOutfit,sprite.outfit||[0,0,0]);gl.uniform1f(this.spriteUse,sprite.outfit?1:0);gl.bindBuffer(gl.ARRAY_BUFFER,this.spriteBuffer);const quad=(yt,yb,dt,db,vt,vb)=>[l,yt,dt,ul,vt,l,yb,db,ul,vb,rr,yb,db,ur,vb,l,yt,dt,ul,vt,rr,yb,db,ur,vb,rr,yt,dt,ur,vt];const sm=r.split,vertices=sm?[...quad(t,Y(sm.y),zt,-sm.depth/65,v0,lerp(v0,v1,sm.v)),...quad(Y(sm.y),b,-sm.depth/65,zb,lerp(v0,v1,sm.v),v1)]:quad(t,b,zt,zb,v0,v1);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.DYNAMIC_DRAW);
  for(const attr of this.attrs)if(attr!==this.spriteClip&&attr!==this.spriteUV)gl.disableVertexAttribArray(attr);gl.enableVertexAttribArray(this.spriteClip);gl.vertexAttribPointer(this.spriteClip,3,gl.FLOAT,false,20,0);gl.enableVertexAttribArray(this.spriteUV);gl.vertexAttribPointer(this.spriteUV,2,gl.FLOAT,false,20,12);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.drawArrays(gl.TRIANGLES,0,vertices.length/5);gl.depthMask(true);gl.disable(gl.BLEND);
  }
  render(dynamic,night=0,sprite=null,prepared=false){if(!prepared){this.resize();this.basis();}let gl=this.gl;gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(this.program);gl.uniform3fv(this.u.uTarget,this.target);gl.uniform3fv(this.u.uRight,this.right);gl.uniform3fv(this.u.uUp,this.up);gl.uniform3fv(this.u.uView,this.view);gl.uniform3fv(this.u.uLightView,this.view);gl.uniform2f(this.u.uHalf,this.halfW,this.half);gl.uniform1f(this.u.uNight,clamp(night,0,1));this.lightBuffer.fill(0);if(night>0)for(let [i,l] of this.lights.slice(0,MAX_LIGHTS).entries())this.lightBuffer.set([l.x,l.y,l.z,l.r],i*4);gl.uniform4fv(this.uLights,this.lightBuffer);this.drawStatic();gl.bindBuffer(gl.ARRAY_BUFFER,this.dynamicBuffer);let need=dynamic.data.length;if(!this.dynamicArray||this.dynamicArray.length<need){this.dynamicArray=new Float32Array(Math.max(1024,2**Math.ceil(Math.log2(need||1))));gl.bufferData(gl.ARRAY_BUFFER,this.dynamicArray.byteLength,gl.DYNAMIC_DRAW)}this.dynamicArray.set(dynamic.data);if(need)gl.bufferSubData(gl.ARRAY_BUFFER,0,this.dynamicArray.subarray(0,need));this.drawBuffer(this.dynamicBuffer,dynamic.data.length/9);for(const actor of spriteDrawOrder(this,sprite))this.drawSprite(actor,night)}
@@ -133,11 +134,17 @@ export class SoftwareRenderer{
  if(!this.spriteCache?.has(sprite.image))SoftwareRenderer.prototype.prepareSpriteImage.call(this,sprite.image);let atlas=this.spriteCache.get(sprite.image);
  let base=dot(this.target,this.view),cols=sprite.cols||4,rows=sprite.rows||4,aw=atlas.width/cols,ah=atlas.height/rows,src=atlas.data,dst=this.image.data;
  let sx0=sprite.col*aw,sy0=sprite.row*ah,sample=[0,0,0,0],minSX=Math.ceil(sx0),minSY=Math.ceil(sy0),maxSX=Math.max(minSX,Math.ceil(sx0+aw)-1),maxSY=Math.max(minSY,Math.ceil(sy0+ah)-1),local=night>0?localLight(sprite.x,.9,sprite.z,this.lights).power:0;
+ const columns=sprite.breath?null:Array.from({length:right-left},(_,i)=>{
+  const u=(left+i+.5-L)/(R-L);return u<0||u>=1?null:spriteSampleAxis(sx0+(sprite.flipX?1-u:u)*aw-.5,minSX,maxSX);
+ });
  const tintR=1-night*.60+night*local*.84,tintG=1-night*.43+night*local*.72,tintB=1-night*.22+night*local*.45,outfit=sprite.outfit;
  for(let y=top;y<bottom;y++){let row=spriteRows(r,(y+.5)/syScale),v=row.v;if(v<0||v>=1)continue;let sy=sy0+v*ah-.5,depth=base+row.depth,breathY=0;
  if(sprite.breath){const by=Math.max(0,1-Math.abs((v-.58)/.23));breathY=sprite.breath*by*by*(ah-1)}
- for(let x=left;x<right;x++){let u=(x+.5-L)/(R-L),ind=y*W+x;if(u<0||u>=1||depth+0.008<this.depth[ind])continue;
- let sx=sx0+(sprite.flipX?1-u:u)*aw-.5,sampleY=sy;if(breathY){const bx=Math.max(0,1-Math.abs((u-.48)/.32));sampleY-=breathY*bx*bx}sampleSprite(src,atlas.width,sx,sampleY,minSX,minSY,maxSX,maxSY,sample);let a=sample[3];if(a<.035)continue;
+ const rowSample=columns?spriteSampleAxis(sy,minSY,maxSY):null;
+ for(let x=left;x<right;x++){let ind=y*W+x;if(depth+0.008<this.depth[ind])continue;
+ if(columns){const column=columns[x-left];if(!column)continue;samplePreparedSprite(src,atlas.width,column,rowSample,sample)}
+ else {const u=(x+.5-L)/(R-L);if(u<0||u>=1)continue;const sx=sx0+(sprite.flipX?1-u:u)*aw-.5;let sampleY=sy;if(breathY){const bx=Math.max(0,1-Math.abs((u-.48)/.32));sampleY-=breathY*bx*bx}sampleSprite(src,atlas.width,sx,sampleY,minSX,minSY,maxSX,maxSY,sample)}
+ let a=sample[3];if(a<.035)continue;
  let di=ind*4,red=sample[0],green=sample[1],blue=sample[2];if(outfit){const r=red/255,g=green/255,b=blue/255,mask=clamp((Math.min(g,b)-r-.025)*7,0,1)*clamp((g-.18)*7,0,1);
   if(mask){const value=Math.max(g,b)*1.16*255;red=lerp(red,value*outfit[0],mask);green=lerp(green,value*outfit[1],mask);blue=lerp(blue,value*outfit[2],mask)}}
  if(night>0||outfit){red=clamp(red*tintR,0,255);green=clamp(green*tintG,0,255);blue=clamp(blue*tintB,0,255);}
