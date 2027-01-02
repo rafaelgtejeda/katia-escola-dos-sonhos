@@ -135,7 +135,7 @@ export function route(start,end,solid,bounds,step=.38){
 // Cached static color/depth layers let animated meshes remain correctly occluded.
 export class SoftwareRenderer{
  constructor(canvas){this.canvas=canvas;this.ctx=canvas.getContext('2d',{alpha:true});if(!this.ctx)throw Error('Canvas indisponível');this.yaw=.78;this.pitch=.75;this.target=[10,0,10];this.half=13;this.width=1;this.height=1;this.static=[];this.cacheKey='';this.lights=[];this.software=true;this.resize()}
- resize(){let w=this.canvas.clientWidth,h=this.canvas.clientHeight,dim=renderDimensions(w,h,{software:true,mode:this.qualityMode||'auto',scale:this.resolutionScale||1,dpr:globalThis.devicePixelRatio||1});if(this.canvas.width!==dim.width||this.canvas.height!==dim.height||!this.colors){this.canvas.width=dim.width;this.canvas.height=dim.height;this.image=this.ctx.createImageData(dim.width,dim.height);this.colors=new Uint32Array(this.image.data.buffer);this.depth=new Float32Array(this.colors.length);this.staticColors=new Uint32Array(this.colors.length);this.staticDepth=new Float32Array(this.colors.length);this.cacheKey='';this.staticView=null}this.width=w;this.height=h;this.ratio=dim.ratio}
+ resize(){let w=this.canvas.clientWidth,h=this.canvas.clientHeight,dim=renderDimensions(w,h,{software:true,mode:this.qualityMode||'auto',scale:this.resolutionScale||1,dpr:globalThis.devicePixelRatio||1});if(this.canvas.width!==dim.width||this.canvas.height!==dim.height||!this.colors){this.canvas.width=dim.width;this.canvas.height=dim.height;this.image=this.ctx.createImageData(dim.width,dim.height);this.colors=new Uint32Array(this.image.data.buffer);this.depth=new Float32Array(this.colors.length);this.staticColors=new Uint32Array(this.colors.length);this.staticDepth=new Float32Array(this.colors.length);this.cacheKey='';this.staticView=null;this.compositeRect=undefined}this.width=w;this.height=h;this.ratio=dim.ratio}
  basis(){Renderer.prototype.basis.call(this);snapTranslation(this,this.staticView)}
 
  project(x,y,z){return Renderer.prototype.project.call(this,x,y,z)}
@@ -184,6 +184,30 @@ export class SoftwareRenderer{
  dst[di]=Math.round(red*a+dst[di]*(1-a));dst[di+1]=Math.round(green*a+dst[di+1]*(1-a));dst[di+2]=Math.round(blue*a+dst[di+2]*(1-a));dst[di+3]=Math.round((a+dst[di+3]/255*(1-a))*255);
  }}
  }
+ // Conservative screen bounds: restore the previous AND current actors, including
+ // transparent sprite margins. Invalid coordinates fall back to the whole frame.
+ dynamicBounds(data,actors){
+  const W=this.canvas.width,H=this.canvas.height,sx=W/this.width,sy=H/this.height;
+  let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
+  const include=(l,t,r,b)=>{left=Math.min(left,l);top=Math.min(top,t);right=Math.max(right,r);bottom=Math.max(bottom,b)};
+  if(data.length){
+   let x0=Infinity,y0=Infinity,z0=Infinity,x1=-Infinity,y1=-Infinity,z1=-Infinity;
+   for(let i=0;i<data.length;i+=9){let x=data[i],y=data[i+1],z=data[i+2];x0=Math.min(x0,x);y0=Math.min(y0,y);z0=Math.min(z0,z);x1=Math.max(x1,x);y1=Math.max(y1,y);z1=Math.max(z1,z)}
+   for(const x of [x0,x1])for(const y of [y0,y1])for(const z of [z0,z1]){const p=this.project(x,y,z);include(p.x,p.y,p.x,p.y)}
+  }
+  for(const actor of actors)if(actor.image?.complete&&actor.image.naturalWidth){const r=spriteProjection(this,actor);include(r.left,r.top,r.right,r.bottom)}
+  if([left,right,top,bottom].some(Number.isNaN))return {x0:0,y0:0,x1:W-1,y1:H-1};
+  if(left===Infinity)return null;
+  const rect={x0:Math.max(0,Math.floor(left*sx)-2),y0:Math.max(0,Math.floor(top*sy)-2),x1:Math.min(W-1,Math.ceil(right*sx)+2),y1:Math.min(H-1,Math.ceil(bottom*sy)+2)};
+  return rect.x0<=rect.x1&&rect.y0<=rect.y1?rect:null;
+ }
+ restoreComposite(rect,W){
+  for(let y=rect.y0;y<=rect.y1;y++){
+   const start=y*W+rect.x0,end=y*W+rect.x1+1;
+   this.colors.set(this.staticColors.subarray(start,end),start);
+   this.depth.set(this.staticDepth.subarray(start,end),start);
+  }
+ }
  render(dynamic,night=0,sprite=null,prepared=false){
   if(!prepared){this.resize();this.basis()}
   const W=this.canvas.width,H=this.canvas.height,view=this.staticView,lights=night?this.lights.map(l=>l.x+','+l.y+','+l.z+','+l.r).sort().join(';'):'',shadeKey=night+'|'+lights;
@@ -199,7 +223,18 @@ export class SoftwareRenderer{
   else if(rects.length)this.scrollStaticRenders=(this.scrollStaticRenders||0)+1;
   if(!reused||rects.length)for(const chunk of this.static)if(chunkVisible(chunk,this)&&(!rects||chunkIntersectsRects(chunk,this,rects)))this.raster(chunk.data,night,this.staticColors,this.staticDepth,this.staticShade(chunk,night,shadeKey),rects);
   this.staticView={target:this.target.slice(),yaw:this.yaw,pitch:this.pitch,half:this.half,cssW:this.width,cssH:this.height,w:W,h:H,shadeKey};
-  this.colors.set(this.staticColors);this.depth.set(this.staticDepth);this.raster(dynamic.data,night,this.colors,this.depth);for(const actor of spriteDrawOrder(this,sprite))this.drawSprite(actor,night);this.ctx.putImageData(this.image,0,0);
+  const actors=spriteDrawOrder(this,sprite),current=this.dynamicBounds(dynamic.data,actors),previous=this.compositeRect;
+  this.compositeRect=current;
+  // Only stationary, identically lit frames can reuse the displayed composite.
+  // A pan, resize, world swap or lighting change always uploads the full image.
+  let dirty=current&&previous?{x0:Math.min(current.x0,previous.x0),y0:Math.min(current.y0,previous.y0),x1:Math.max(current.x1,previous.x1),y1:Math.max(current.y1,previous.y1)}:current||previous;
+  let partial=reused&&rects.length===0&&previous!==undefined;
+  if(partial&&!dirty){this.compositePixels=0;return}
+  if(partial&&(dirty.x1-dirty.x0+1)*(dirty.y1-dirty.y0+1)>W*H*.65)partial=false;
+  if(partial)this.restoreComposite(dirty,W);else{this.colors.set(this.staticColors);this.depth.set(this.staticDepth)}
+  this.raster(dynamic.data,night,this.colors,this.depth);for(const actor of actors)this.drawSprite(actor,night);
+  if(partial){const w=dirty.x1-dirty.x0+1,h=dirty.y1-dirty.y0+1;this.compositePixels=w*h;this.ctx.putImageData(this.image,0,0,dirty.x0,dirty.y0,w,h)}
+  else{this.compositePixels=W*H;this.ctx.putImageData(this.image,0,0)}
  }
 }
 

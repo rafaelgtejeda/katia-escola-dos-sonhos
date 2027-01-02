@@ -1,6 +1,13 @@
 # Kátia: Escola dos Sonhos — histórico
 Jogo original de gerenciamento escolar, em português brasileiro.
 
+## 11.0.0-beta.7 — Composição e sincronismo
+
+- Canvas CPU recompõe apenas a união das áreas anterior e atual dos atores quando a câmera e a iluminação permanecem imóveis; pan, mudança de cenário, iluminação ou tamanho restauram a imagem inteira.
+- A sincronização do encontro interpola a pose no mesmo relógio da posição visual. A duração de todas as fases é calculada da tabela, preservando os cinco segundos e a recompensa.
+- Teste compara cor, profundidade e pixels efetivamente enviados com composição integral, incluindo desaparecimento de atores, noite, pan e resize.
+- Nenhum sprite, resolução, save ou valor de recompensa foi substituído.
+
 ## 11.0.0-beta.6 — Correção emergencial da Beta 5
 
 - A verificação no navegador detectou que o nome local `progress` ocultava a função de progressão durante a primeira atualização do HUD. Renomeado para `percent`.

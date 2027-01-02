@@ -5,13 +5,21 @@ export const ENCOUNTER_STAGES=[
  {pose:'lean',duration:.24},{pose:'sitting',duration:2.5},{pose:'lean',duration:.27},
  {pose:'lower',duration:.24},{pose:'standing',duration:.23},{pose:'exit',duration:.35}
 ];
-export function beginEncounter(from,to){return {elapsed:0,from:{x:from.x,z:from.z},to:{x:to.x,z:to.z}}}
+export const ENCOUNTER_DURATION=ENCOUNTER_STAGES.reduce((sum,stage)=>sum+stage.duration,0);
+export function beginEncounter(from,to){return {elapsed:0,previousElapsed:0,from:{x:from.x,z:from.z},to:{x:to.x,z:to.z}}}
 export function encounterFrame(state){
  if(!state)return {pose:'waiting',done:false,progress:0};
+ if(state.elapsed>=ENCOUNTER_DURATION-1e-9)return {pose:'waiting',done:true,progress:1};
  let left=state.elapsed;for(const stage of ENCOUNTER_STAGES){if(left<stage.duration)return {pose:stage.pose,done:false,progress:Math.max(0,left/stage.duration)};left-=stage.duration}
  return {pose:'waiting',done:true,progress:1};
 }
-export function stepEncounter(state,dt){state.elapsed+=Math.max(0,Math.min(.25,dt));return encounterFrame(state)}
+export function stepEncounter(state,dt){state.previousElapsed=state.elapsed;state.elapsed=Math.min(ENCOUNTER_DURATION,state.elapsed+Math.max(0,Math.min(.25,dt)));return encounterFrame(state)}
+// Match the interpolated actor position, not the next discrete simulation pose.
+export function encounterVisualFrame(state,alpha){
+ if(!state)return encounterFrame(null);
+ const previous=state.previousElapsed??state.elapsed;
+ return encounterFrame({...state,elapsed:previous+(state.elapsed-previous)*Math.max(0,Math.min(1,alpha))});
+}
 export const ease=t=>t*t*(3-2*t);
 
 // the edge of the interaction radius. The atlas poses remain eight-directional.

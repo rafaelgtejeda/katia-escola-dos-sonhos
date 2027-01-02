@@ -198,3 +198,7 @@ dos vizinhos, custo, fila e desempate são preservados. O benchmark
 `CallbackDiagnostics` agrega fases do mesmo callback anterior ao intervalo
 medido, separando simulação, render, rótulos, interface, manutenção periódica
 e salvamento. A medição não contorna limites do navegador.
+
+### Composição CPU incremental (11.0.0-beta.7)
+Em quadros estacionários, os limites ortográficos conservadores da geometria dinâmica e dos sprites são unidos aos limites do quadro anterior. Somente essa região é restaurada a partir dos buffers estáticos e enviada ao Canvas. Caso a área supere 65% ou a projeção/iluminação mude, usa-se composição total. As rotinas de desenho, profundidade, escala e cor não mudam. A métrica `compositePixels` indica pixels enviados, não FPS. O teste `composite-v11.mjs` compara buffers e a tela simulada com referência integral.
+O encontro do banco usa duração derivada das fases; a pose renderizada é interpolada com o mesmo alfa do movimento, sem modificar o relógio do bônus.

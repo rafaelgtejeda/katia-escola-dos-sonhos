@@ -12,7 +12,7 @@ import {CITY_RULES,CITY_SPAWN,CITY_ROOMS,DRESSES,cityState,cityScene,isCityScene
 import {collectionReady,stationaryTime,collectionMovement,collectionBlocked,collectionContext} from './collection.mjs';
 import {GAME_VERSION,RELEASE_DESCRIPTION,isNewerVersion} from './version.mjs';
 import {journal,missionState,syncMissions,pinnedMission,personalMissionFocus,pinMission,claimMission,delegateMission,eligibleWorkers,missionTitle,SEASONS,missionEvent} from './mission-engine.mjs';
-import {beginEncounter,stepEncounter,encounterFrame,encounterApproach,advanceBenchGaze} from './couple-animation.mjs';
+import {beginEncounter,stepEncounter,encounterFrame,encounterVisualFrame,ENCOUNTER_DURATION,encounterApproach,advanceBenchGaze} from './couple-animation.mjs';
 import {EXPANSION,EXPANSION_ROOMS,expansionStatus,campusBounds,hasExpansionRoom,canExpand,expandCampus,canBuildExpansion,buildExpansionRoom,expansionComplete,claimExpansion} from './expansion.mjs';
 import {careNeed,actionableNeed,completeNeed,finishPupilActivity,routineLocation} from './routines.mjs';
 import {startReport,currentReport,closeReport,CASH_CATEGORIES} from './management.mjs';
@@ -236,7 +236,7 @@ function interact(n){if(!n||loveScene||busTrip||gymSession||restScene)return;if(
  if(n.kind==='lesson'){let reward=recordLesson(s,area,n);if(!reward){toast('Atividade em andamento, aguarde alguns segundos.');return}workCredit(s);feedback('Atividade concluída!','+'+reward+' 🪙')}
  persist()}
 function startLove(){if(!world.rafaelBenchOccupied||loveScene||restScene||!onBench(s.minutes)){toast('Rafael está a caminho de casa.');return}const status=loveStatus(s);if(status.cooldown){toast('Próximo encontro em '+timeLabel(status.cooldown)+'.');return}clearMove();floating?.cancel();joy={x:0,z:0};keys={};hold=false;loveEncounter=chooseLoveMoment(s,weatherAt(s.day).id);lovePhase=0;loveScene=LOVE.encounter;interruptCollection();if(coupleArt){let seat=world.romanceBench.katia;coupleEncounter=beginEncounter(p,{x:seat.x,z:world.romanceBench.z+1.05})}nearest();}
-function tickLove(dt){if(!loveScene)return;loveScene=Math.max(0,loveScene-dt);if(coupleEncounter){const wasAlign=encounterFrame(coupleEncounter).pose==='align';const f=stepEncounter(coupleEncounter,dt*4.42/LOVE.encounter);
+function tickLove(dt){if(!loveScene)return;loveScene=Math.max(0,loveScene-dt);if(coupleEncounter){const wasAlign=encounterFrame(coupleEncounter).pose==='align';const f=stepEncounter(coupleEncounter,dt*ENCOUNTER_DURATION/LOVE.encounter);
  if(wasAlign||f.pose==='align'){const next=encounterApproach(coupleEncounter,p,(a,b)=>segmentFree(a,b,isSolid));p=next.position;walking=next.walking;gait=advanceGait(gait,next.distance);if(next.angle!==null)angle=next.angle;if(next.done){walking=false;angle=0}}
  else walking=false;}
  if(loveScene<.001){loveScene=0;coupleEncounter=null;const result=completeLoveEncounter(s,loveEncounter);loveEncounter=null;lovePhase=-1;if(result){missionEvent(s,'romance');dirty=true;sfx('reward');toast((result.milestone?result.milestone.bond+'! ':'')+'Força do Amor ativada! +50% por 1 minuto.');persist()}nearest();return}
@@ -357,8 +357,9 @@ let compass=0;function katiaSprite(){const pose=busTrip||gymSession?{angle,gait}
  if(spriteReady)return {...at,image:spriteImage,cols:4,rows:4,col:walkCol,row:walking?gaitFrame(pose.gait):1};
  return {...at,image:fallbackImage,cols:1,rows:1,col:0,row:0}}
 const coupleImages=Object.fromEntries(['forward','waiting','lower','lean','sitting'].map(key=>{let img=new Image();img.src=key==='forward'?'assets/couple-forward-v10.webp':'assets/couple-'+key+'.webp';return [key,img]}));
-function coupleCombined(){return !!(coupleArt&&coupleEncounter&&['lower','lean','sitting'].includes(encounterFrame(coupleEncounter).pose))}
-function coupleSprite(){let bench=world.romanceBench,pose=coupleCombined()?encounterFrame(coupleEncounter).pose:loveScene||benchGaze.looking?'waiting':'forward';coupleFacing=facingEight(0,renderer.yaw,coupleFacing);return {x:bench.x,z:bench.z+.36,height:2.42,baseY:.07+groundOffset(world,bench),image:coupleImages[pose],cols:4,rows:2,col:coupleFacing%4,row:Math.floor(coupleFacing/4),outfit:coupleCombined()&&s.outfit?rgb(OUTFITS[s.outfit]||OUTFITS[0]):null}}
+function visualEncounterPose(){return encounterVisualFrame(coupleEncounter,stepper.carry/stepper.step).pose}
+function coupleCombined(){return !!(coupleArt&&coupleEncounter&&['lower','lean','sitting'].includes(visualEncounterPose()))}
+function coupleSprite(){let bench=world.romanceBench,pose=coupleCombined()?visualEncounterPose():loveScene||benchGaze.looking?'waiting':'forward';coupleFacing=facingEight(0,renderer.yaw,coupleFacing);return {x:bench.x,z:bench.z+.36,height:2.42,baseY:.07+groundOffset(world,bench),image:coupleImages[pose],cols:4,rows:2,col:coupleFacing%4,row:Math.floor(coupleFacing/4),outfit:coupleCombined()&&s.outfit?rgb(OUTFITS[s.outfit]||OUTFITS[0]):null}}
 function rafaelSprite(){if(coupleArt)return coupleSprite();return seatedActor('rafael',world.romanceBench.rafael,rafaelSeated,renderer.yaw)}
 function katiaSeatSprite(){if(coupleArt)return coupleCombined()?coupleSprite():katiaSprite();return seatedActor('katia',world.romanceBench.katia,katiaSeated,renderer.yaw,s.outfit?rgb(OUTFITS[s.outfit]||OUTFITS[0]):null)}
 const rafaelWalking=new Image(),rafaelBedImage=new Image(),coupleBedImage=new Image();rafaelWalking.src='assets/rafael-walk-night-v10.webp';rafaelBedImage.src='assets/'+SLEEP_ATLAS.file;coupleBedImage.src='assets/'+COUPLE_ATLAS.file;
