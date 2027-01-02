@@ -1,5 +1,5 @@
-export const GAME_VERSION='11.0.0-beta.8';
-export const RELEASE_DESCRIPTION='Um Mundo Vivo — renderização mais eficiente e atualização verificada.';
+export const GAME_VERSION='11.0.0-beta.9';
+export const RELEASE_DESCRIPTION='Um Mundo Vivo — descanso fluido e recreação variada.';
 
 // Releases use major.minor.patch and optional numbered alpha/beta/rc channels.
 // Invalid metadata and older builds must never prompt a downgrade.

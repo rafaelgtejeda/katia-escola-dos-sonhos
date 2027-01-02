@@ -56,7 +56,7 @@ export function recreationPlan(n,s,w){
   court?step(court,'Jogando bola na quadra durante o recreio','ball',6):
   play?step(play,'Brincando no parquinho durante o recreio','rope',6):step(rest,'Brincando no recreio','hop',5);
  // A second activity at a different station keeps the environment alive.
- const other=first.activity==='ball'&&play?step(play,'Pulando corda no parquinho','rope',5):
+ const other=first.activity==='ball'&&play?step(play,playKind==='sand'?'Brincando com areia no parquinho':playKind==='hop'?'Pulando no parquinho':'Pulando corda no parquinho',playKind,5):
   first.activity!=='ball'&&court?step(court,'Praticando esporte na quadra','ball',5):
   first.activity!=='rope'&&first.activity!=='sand'&&play?step(play,'Pulando corda no parquinho','rope',5):
   step(rest,'Conversando com colegas','chat',4);
@@ -85,6 +85,8 @@ export function cityPupilPlan(n,w,index){
  const stations=[
   step(p('city-square'),'Brincando com bola na praça','ball',6),
   step(p('city-square'),'Conversando com amigos na praça','chat',5),
+  step(p('city-square'),'Pulando e brincando na praça','hop',5),
+  step(p('city-square'),'Lendo na praça','read',5),
   step(p('boutique'),'Passeando pelas vitrines','shop',4)
  ];
  return stations[(pupilIndex(n.id)+index)%stations.length];

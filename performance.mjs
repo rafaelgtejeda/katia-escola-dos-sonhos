@@ -138,7 +138,7 @@ export class CallbackDiagnostics {
  interrupt(){this.previous=null}
  record(now,work,rendered,phases={}){
   if(!Number.isFinite(now)||!Number.isFinite(work))return;
-  const previous=this.previous;this.previous={now,work:Math.max(0,work),rendered:!!rendered,simulation:phases.simulation||0,render:phases.render||0,labels:phases.labels||0,bookkeeping:phases.bookkeeping||0,hud:phases.hud||0,save:phases.save||0};
+  const previous=this.previous;this.previous={now,work:Math.max(0,work),rendered:!!rendered,simulation:phases.simulation||0,render:phases.render||0,labels:phases.labels||0,bookkeeping:phases.bookkeeping||0,hud:phases.hud||0,save:phases.save||0,renderBreakdown:rendered&&phases.renderBreakdown?{...phases.renderBreakdown}:null};
   if(!previous||now<=previous.now)return;
   // Each gap follows the work and phases of the same previous callback.
   this.samples.push({...previous,at:now,dt:now-previous.now});
@@ -154,6 +154,9 @@ export class CallbackDiagnostics {
   const names={simulation:'simulação',render:'renderização',labels:'rótulos',bookkeeping:'processos periódicos',hud:'interface',save:'salvamento'};
   const phaseP95=Object.fromEntries(Object.keys(names).map(k=>[k,p95(k)]));
   const heaviest=Object.keys(names).reduce((a,b)=>phaseP95[b]>phaseP95[a]?b:a);
-  return {callbackFps,renderFps,workP95,gapP95,cause,seconds:ms/1000,simulationMs:mean('simulation'),renderMs:mean('render'),labelsMs:mean('labels'),phaseP95,heaviestPhase:{label:names[heaviest],ms:phaseP95[heaviest]},saveMaxMs:Math.max(...a.map(s=>s.save))};
+  // Compare CPU phases only on rendered callbacks, not idle scheduler gaps.
+  const details=a.map(s=>s.renderBreakdown).filter(Boolean),metrics=['staticMs','composeMs','geometryMs','spriteMs','uploadMs'];
+  const renderBreakdown=details.length?{count:details.length,full:details.filter(d=>d.cacheMode==='integral').length,...Object.fromEntries(metrics.map(k=>[k,details.map(d=>d[k]||0).sort((x,y)=>x-y)[Math.ceil(details.length*.95)-1]]))}:null;
+  return {callbackFps,renderFps,workP95,gapP95,cause,seconds:ms/1000,simulationMs:mean('simulation'),renderMs:mean('render'),labelsMs:mean('labels'),phaseP95,heaviestPhase:{label:names[heaviest],ms:phaseP95[heaviest]},saveMaxMs:Math.max(...a.map(s=>s.save)),renderBreakdown};
  }
 }
