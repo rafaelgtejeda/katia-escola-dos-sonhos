@@ -153,9 +153,9 @@ export function reserveDestination(actor,goal,world,solid,neighbors){
  const valid=q=>!solid(q.x,q.z,.25)&&(goal.npcStations||!goal.id||distance(q,goal)>.79)&&
   others.every(o=>distance(q,o)>=NPC_SPACING&&(!o.destination||distance(q,o.destination)>=NPC_SPACING))&&
   world.nodes.every(n=>distance(n,q)>((n.kind==='exit'||n.kind==='cityExit')?.89:.57));
- const choices=candidates(world,goal).filter(valid).sort((a,b)=>
-  (distance(a,goal)*.66+distance(a,actor)*.34)-(distance(b,goal)*.66+distance(b,actor)*.34));
- for(const target of choices.slice(0,18)){
+ // Calculate each distance score once; preserve stable candidate ordering.
+ const choices=candidates(world,goal).filter(valid).map(target=>({target,score:distance(target,goal)*.66+distance(target,actor)*.34})).sort((a,b)=>a.score-b.score);
+ for(const {target} of choices.slice(0,18)){
   let path=freePath(actor,target,solid)?[target]:route(actor,target,(x,z)=>solid(x,z,.19),world.bounds,.30);
   if(!path.length||distance(path.at(-1),target)>.06)continue;
   // Prevent the final grid segment or a snapped starting cell from clipping a desk.

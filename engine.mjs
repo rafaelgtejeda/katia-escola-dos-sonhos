@@ -96,9 +96,41 @@ export class Renderer{
  }
  render(dynamic,night=0,sprite=null,prepared=false){if(!prepared){this.resize();this.basis();}let gl=this.gl;gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(this.program);gl.uniform3fv(this.u.uTarget,this.target);gl.uniform3fv(this.u.uRight,this.right);gl.uniform3fv(this.u.uUp,this.up);gl.uniform3fv(this.u.uView,this.view);gl.uniform3fv(this.u.uLightView,this.view);gl.uniform2f(this.u.uHalf,this.halfW,this.half);gl.uniform1f(this.u.uNight,clamp(night,0,1));this.lightBuffer.fill(0);if(night>0)for(let [i,l] of this.lights.slice(0,MAX_LIGHTS).entries())this.lightBuffer.set([l.x,l.y,l.z,l.r],i*4);gl.uniform4fv(this.uLights,this.lightBuffer);this.drawStatic();gl.bindBuffer(gl.ARRAY_BUFFER,this.dynamicBuffer);let need=dynamic.data.length;if(!this.dynamicArray||this.dynamicArray.length<need){this.dynamicArray=new Float32Array(Math.max(1024,2**Math.ceil(Math.log2(need||1))));gl.bufferData(gl.ARRAY_BUFFER,this.dynamicArray.byteLength,gl.DYNAMIC_DRAW)}this.dynamicArray.set(dynamic.data);if(need)gl.bufferSubData(gl.ARRAY_BUFFER,0,this.dynamicArray.subarray(0,need));this.drawBuffer(this.dynamicBuffer,dynamic.data.length/9);for(const actor of spriteDrawOrder(this,sprite))this.drawSprite(actor,night)}
 }
-export function route(start,end,solid,bounds,step=.38){let W=Math.ceil(bounds.w/step)+1,H=Math.ceil(bounds.d/step)+1,clampCell=(x,z)=>[clamp(Math.round(x/step),1,W-2),clamp(Math.round(z/step),1,H-2)],cell=(x,z)=>z*W+x,st=clampCell(start.x,start.z),e=clampCell(end.x,end.z);
- let best=Infinity;if(solid(e[0]*step,e[1]*step)){for(let z=1;z<H-1;z++)for(let x=1;x<W-1;x++){if(solid(x*step,z*step))continue;let d=Math.hypot(x*step-end.x,z*step-end.z)+.01*Math.hypot(x*step-start.x,z*step-start.z);if(d<best){best=d;e=[x,z]}}}const id=cell(...st),goal=cell(...e),g=new Float32Array(W*H).fill(Infinity),parent=new Int32Array(W*H).fill(-1),done=new Uint8Array(W*H),open=[];g[id]=0;const h=k=>Math.hypot(k%W-e[0],Math.floor(k/W)-e[1]);let order=0;const less=(a,b)=>a.f<b.f||(a.f===b.f&&a.order<b.order),push=k=>{let node={k,f:g[k]+h(k),order:order++},i=open.length;open.push(node);while(i>0){let p=(i-1)>>1;if(!less(node,open[p]))break;open[i]=open[p];i=p}open[i]=node},pop=()=>{let root=open[0],tail=open.pop();if(open.length){let i=0;while(i*2+1<open.length){let a=i*2+1,b=a+1,j=b<open.length&&less(open[b],open[a])?b:a;if(!less(open[j],tail))break;open[i]=open[j];i=j}open[i]=tail}return root.k};push(id);let max=W*H*3;
- while(open.length&&max--){let k=pop();if(done[k])continue;done[k]=1;if(k===goal){let out=[];while(k!==id&&k>=0){out.push({x:(k%W)*step,z:Math.floor(k/W)*step});k=parent[k]}out.reverse();if(!solid(end.x,end.z)&&Math.hypot(e[0]*step-end.x,e[1]*step-end.z)<.65)out.push(end);return out}let x=k%W,z=Math.floor(k/W);for(let [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]){let nx=x+dx,nz=z+dz,n=cell(nx,nz);if(nx<1||nz<1||nx>=W-1||nz>=H-1||done[n]||solid(nx*step,nz*step))continue;if(dx&&dz&&(solid(nx*step,z*step)||solid(x*step,nz*step)))continue;let cost=g[k]+Math.hypot(dx,dz);if(cost<g[n]){g[n]=cost;parent[n]=k;push(n)}}}return[]}
+// Ordered once; the original tie-breaking order is part of navigation behavior.
+const ROUTE_MOVES=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]].map(([dx,dz])=>[dx,dz,Math.hypot(dx,dz)]);
+export function route(start,end,solid,bounds,step=.38){
+ const W=Math.ceil(bounds.w/step)+1,H=Math.ceil(bounds.d/step)+1;
+ const clampCell=(x,z)=>[clamp(Math.round(x/step),1,W-2),clamp(Math.round(z/step),1,H-2)],cell=(x,z)=>z*W+x,st=clampCell(start.x,start.z);
+ let e=clampCell(end.x,end.z);
+ // The collision predicate is stationary during a synchronous A* search.
+ // Cache only this search's lattice samples, never across scene mutations.
+ const occupancy=new Uint8Array(W*H);
+ const blocked=(x,z)=>{const id=cell(x,z),known=occupancy[id];if(known)return known===2;const hit=solid(x*step,z*step);occupancy[id]=hit?2:1;return !!hit};
+ let best=Infinity;
+ if(blocked(...e))for(let z=1;z<H-1;z++)for(let x=1;x<W-1;x++){
+  if(blocked(x,z))continue;
+  const d=Math.hypot(x*step-end.x,z*step-end.z)+.01*Math.hypot(x*step-start.x,z*step-start.z);
+  if(d<best){best=d;e=[x,z]}
+ }
+ const id=cell(...st),goal=cell(...e),g=new Float32Array(W*H).fill(Infinity),parent=new Int32Array(W*H).fill(-1),done=new Uint8Array(W*H),open=[];
+ g[id]=0;const h=k=>Math.hypot(k%W-e[0],Math.floor(k/W)-e[1]);let order=0;
+ const less=(a,b)=>a.f<b.f||(a.f===b.f&&a.order<b.order);
+ const push=k=>{const node={k,f:g[k]+h(k),order:order++};let i=open.length;open.push(node);while(i>0){const p=(i-1)>>1;if(!less(node,open[p]))break;open[i]=open[p];i=p}open[i]=node};
+ const pop=()=>{const root=open[0],tail=open.pop();if(open.length){let i=0;while(i*2+1<open.length){const a=i*2+1,b=a+1,j=b<open.length&&less(open[b],open[a])?b:a;if(!less(open[j],tail))break;open[i]=open[j];i=j}open[i]=tail}return root.k};
+ push(id);let max=W*H*3;
+ while(open.length&&max--){
+  let k=pop();if(done[k])continue;done[k]=1;
+  if(k===goal){const out=[];while(k!==id&&k>=0){out.push({x:k%W*step,z:Math.floor(k/W)*step});k=parent[k]}out.reverse();if(!solid(end.x,end.z)&&Math.hypot(e[0]*step-end.x,e[1]*step-end.z)<.65)out.push(end);return out}
+  const x=k%W,z=Math.floor(k/W);
+  for(const [dx,dz,moveCost] of ROUTE_MOVES){
+   const nx=x+dx,nz=z+dz,n=cell(nx,nz);
+   if(nx<1||nz<1||nx>=W-1||nz>=H-1||done[n]||blocked(nx,nz))continue;
+   if(dx&&dz&&(blocked(nx,z)||blocked(x,nz)))continue;
+   const cost=g[k]+moveCost;if(cost<g[n]){g[n]=cost;parent[n]=k;push(n)}
+  }
+ }
+ return [];
+}
 // CPU fallback: actual projected 3D triangles with per-pixel Z buffering.
 // Cached static color/depth layers let animated meshes remain correctly occluded.
 export class SoftwareRenderer{

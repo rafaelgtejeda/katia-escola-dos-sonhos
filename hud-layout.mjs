@@ -43,3 +43,14 @@ export function placeWorldLabel(element,x,y,visible){
   element.style.transform='translate3d('+a+'px,'+b+'px,0) translate(-50%,-50%)';
  }
 }
+
+// The HUD derives a final value once and only writes when the DOM differs.
+// This prevents re-starting CSS transitions and unnecessary layout invalidation.
+export function patchHUD(get,values,properties={}){
+ let writes=0;
+ for(const [id,value] of Object.entries(values)){const element=get(id),text=String(value);if(element&&element.textContent!==text){element.textContent=text;writes++}}
+ for(const [id,props] of Object.entries(properties)){const element=get(id);if(!element)continue;
+  for(const [key,value] of Object.entries(props)){const target=key==='width'?element.style:element;if(target[key]!==value){target[key]=value;writes++}}
+ }
+ return writes;
+}
