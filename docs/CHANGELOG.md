@@ -1,6 +1,14 @@
 # Kátia: Escola dos Sonhos — histórico
 Jogo original de gerenciamento escolar, em português brasileiro.
 
+## 11.0.0-beta.1 — Um Mundo Vivo (etapa 1)
+
+- Projeção sem alocações intermediárias de vetores, amostragem transparente com retorno antecipado e descarte de sprites fora da tela antes de preparar o atlas.
+- NPCs preservam a silhueta completa na borda da câmera; interações próximas evitam consultar necessidades de personagens distantes.
+- Em dias chuvosos, alunos em TaquaCity migram da praça para atividades internas, obedecendo aos horários e sem gerar prêmios indevidos.
+- Nenhum arquivo de arte, configuração gráfica, regra de economia ou formato de save foi substituído.
+- A homologação em celular real ainda é necessária; a versão é beta.
+
 ## 10.0.0-beta.18 — Tela ativa e desempenho
 
 - Screen Wake Lock durante a partida visível; libera em segundo plano e tenta retomar no retorno ou interação. Depende do navegador e das políticas de energia.

@@ -139,3 +139,18 @@ As folhas `couple-bed-v16.webp` e `couple-motion-{a,b,c}-v16.webp` compartilham 
 ### Vida escolar e urbana dos NPCs (Beta 17)
 
 `npc-activities.mjs` resolve uma cena por aluno e horário, com saídas escalonadas, recreio protegido da chuva e preferência rotativa. O relógio e a ledger de atividades de `routines.mjs` continuam fontes das recompensas; as atividades de lazer são cosméticas e não alteram a economia. As estações da quadra e parquinho são limitadas às superfícies do mapa, reservadas pelo Interior Engine com colisão e afastamento; não acrescentam marcadores ao HUD. `npc-art.mjs` seleciona as folhas de seis atlas, direção espelhada, duas poses de caminhada, quatro poses de atividade por aluno e objetos animados em malhas simples. A geração offline (`scripts/build-npc-atlas.mjs`, ferramenta opcional `sharp`) recorta e alinha cada célula de 256 × 312 com qualidade WebP 94 e alfa 100. Carregamento restrito aos atores visíveis, liberação de textura por cena, fallback geométrico. Os retratos de adultos usam oito bases, algumas reutilizadas em papéis diferentes; não há novas personalizações do guarda-roupa da Kátia.
+
+## 11.0 — Um Mundo Vivo: primeira etapa
+
+A projeção ortográfica mantém a mesma aritmética, sem criar vetores temporários. No fallback CPU, os limites de clipping são calculados uma vez por sprite; atlas fora da tela não é preparado e quatro texels transparentes não exigem interpolação. A filtragem bilinear premultiplicada e o teste de profundidade permanecem inalterados. O culling de NPCs agora considera a silhueta projetada e uma margem para acessórios. A seleção de qualidade e as imagens não mudam.
+
+O horário de lazer urbano em `npc-activities.mjs` consulta o clima já utilizado pela escola: chuva direciona alunos a locais internos existentes. A rotina continua usando reservas de destino, calendário, colisões e regras de ausência; lazer não gera verba escolar nem despesa pessoal.
+
+### Checklist de desenvolvimento e homologação
+
+- Etapa 1: estabilidade de projeção, clipping, amostragem e clima integrado aos NPCs.
+- Já existiam na Beta 18: mission engine, interior engine, salários, transporte, atividades escolares/urbanas, relacionamento e persistência. Não considerar esses módulos integralmente homologados.
+- Próximas etapas: perfil real de FPS com telemetria de movimento/transições; padronização e revisão visual de personagens; rotinas sociais e distribuição de destinos; aprofundamento educacional e economia pessoal; expansão das cidades e eventos sazonais.
+- Critério de aceite: 30 FPS sustentados em dispositivo suportado, inspeção visual em múltiplas orientações, ausência de piscadas e regressões nos fluxos e saves. 60 FPS é uma meta de desempenho ideal, não uma garantia.
+- Evidência local: `npm run validate:release` passou; 20 mil amostras RGBA e 400 projeções idênticas ao cálculo anterior. O benchmark do sampler (786.432 amostras por repetição) mediu 25,47 ms antes e 23,40 ms depois (~8,1% menor custo). Render estático incremental: 1,57 → 1,62 ms (sem ganho medido). P95 de interiores, em modo sintético, sala 17,69 → 10,72 ms; refeitório 13,05 → 10,10 ms; boutique 1,80 → 1,55 ms; casa 0,32 → 0,33 ms. Resultados variam e não provam FPS do jogo.
+- Teste Chromium local não executou: binário /usr/lib/chromium/chromium ausente. A validação visual e em dispositivo real permanece pendente.

@@ -1,5 +1,5 @@
-export const GAME_VERSION='10.0.0-beta.18';
-export const RELEASE_DESCRIPTION='Tela ativa durante a partida e redução do trabalho repetido de renderização dos NPCs, sem alterar a arte.';
+export const GAME_VERSION='11.0.0-beta.1';
+export const RELEASE_DESCRIPTION='Um Mundo Vivo — estabilidade de projeção e sprites, atividades urbanas adaptadas à chuva.';
 
 // Releases use major.minor.patch and optional numbered alpha/beta/rc channels.
 // Invalid metadata and older builds must never prompt a downgrade.
