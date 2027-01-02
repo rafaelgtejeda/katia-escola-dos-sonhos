@@ -10,7 +10,7 @@ import {startBusTrip,advanceBusTrip,setBusDestination,busFrame,busStatus,busPhas
 import {drawBus} from './bus-art.mjs';
 import {CITY_RULES,CITY_SPAWN,CITY_ROOMS,DRESSES,cityState,cityScene,isCityScene,enterCityRoom,exitCityRoom,visitCity,leaveCity,rememberCityPosition,workCredit,settlePersonalSalary,purchaseDress,equipDress,activeDress,cityTrain,fitnessActive,personalLedgerLabel,salaryStatus} from './city.mjs';
 import {collectionReady,stationaryTime,collectionMovement,collectionBlocked,collectionContext} from './collection.mjs';
-import {GAME_VERSION,RELEASE_DESCRIPTION,isNewerVersion} from './version.mjs';
+import {GAME_VERSION,RELEASE_DESCRIPTION,isNewerVersion,updateKind,queryWorkerVersion} from './version.mjs';
 import {journal,missionState,syncMissions,pinnedMission,personalMissionFocus,pinMission,claimMission,delegateMission,eligibleWorkers,missionTitle,SEASONS,missionEvent} from './mission-engine.mjs';
 import {beginEncounter,stepEncounter,encounterFrame,encounterVisualFrame,ENCOUNTER_DURATION,encounterApproach,advanceBenchGaze} from './couple-animation.mjs';
 import {EXPANSION,EXPANSION_ROOMS,expansionStatus,campusBounds,hasExpansionRoom,canExpand,expandCampus,canBuildExpansion,buildExpansionRoom,expansionComplete,claimExpansion} from './expansion.mjs';
@@ -638,7 +638,7 @@ function act(a){
  if(a.startsWith('expVisit:')){const room=EXPANSION_ROOMS.find(r=>r.id===a.slice(9));if(room&&hasExpansionRoom(s,room.id))goCampusNode(room.id,room.station);return}
  if(a.startsWith('expRank:')){if(upgradeRoom(s,a.slice(8))){dirty=true;rebuild();persist();showPanel('expansion');toast('Ambiente melhorado!')}return}
  if(a==='expClaim'){if(claimExpansion(s)){dirty=true;refresh();persist();showPanel('expansion');sfx('reward');toast('Projeto de expansão concluído!')}return}
- if(a==='report'){showPanel('report');return}if(a==='checkUpdate'){checkUpdate(true);return}if(a==='resetPerf'){frameStats.reset();callbackStats.reset();showPanel('settings');return}if(a==='focusLabels'){s.focusLabels=!s.focusLabels;sceneRevision++;persist();showPanel('settings');return}if(a==='compactHUD'){s.compactHUD=!s.compactHUD;syncCompactHUD();persist();showPanel('settings');return}if(a==='career'){showPanel('career');return}if(a.startsWith('career:')){if(claimCareer(s,a.slice(7))){dirty=true;refresh();persist();showPanel('career');toast('Meta de evolução concluída!')}return}if(a==='mapZoom'){let plan=document.querySelector('.local-plan'),button=document.querySelector('.plan-zoom');if(plan&&button){let expanded=plan.classList.toggle('plan-expanded');button.textContent=expanded?'−':'＋';button.setAttribute('aria-pressed',String(expanded))}return}if(a==='frameRate'){s.frameRate=RATE_OPTIONS[(RATE_OPTIONS.indexOf(s.frameRate||0)+1)%RATE_OPTIONS.length];configureQuality();persist();showPanel('settings');return}if(a==='showFps'){s.showFps=!s.showFps;fpsMonitor.hidden=!s.showFps;fpsMonitor.textContent=perfText();persist();showPanel('settings');return}if(a==='update'&&pendingUpdate){persist();applyUpdate=true;pendingUpdate.postMessage('ACTIVATE_UPDATE');return}if(a==='quality'||a==='graphics'){nextQuality();showPanel('settings');return}if(a==='music'){s.music=!s.music;if(s.music)gameAudio.resumeFromGame();syncAmbience();persist();showPanel('settings');return}if(a==='resumeAudio'){gameAudio.resumeFromGame();toast('Áudio reativado. Confira os volumes.');return}if(a==='testAudio'){gameAudio.resumeFromGame();if(!s.sound||s.effectsVolume===0){toast('Ligue os efeitos e aumente o volume para testar.');return}sfx('bell');toast('Teste de áudio: sino escolar.');return}if(['dialog','calendar','payroll','decor','backup','map','settings'].includes(a)){showPanel(a);return}
+ if(a==='report'){showPanel('report');return}if(a==='checkUpdate'){checkUpdate(true);return}if(a==='resetPerf'){frameStats.reset();callbackStats.reset();showPanel('settings');return}if(a==='focusLabels'){s.focusLabels=!s.focusLabels;sceneRevision++;persist();showPanel('settings');return}if(a==='compactHUD'){s.compactHUD=!s.compactHUD;syncCompactHUD();persist();showPanel('settings');return}if(a==='career'){showPanel('career');return}if(a.startsWith('career:')){if(claimCareer(s,a.slice(7))){dirty=true;refresh();persist();showPanel('career');toast('Meta de evolução concluída!')}return}if(a==='mapZoom'){let plan=document.querySelector('.local-plan'),button=document.querySelector('.plan-zoom');if(plan&&button){let expanded=plan.classList.toggle('plan-expanded');button.textContent=expanded?'−':'＋';button.setAttribute('aria-pressed',String(expanded))}return}if(a==='frameRate'){s.frameRate=RATE_OPTIONS[(RATE_OPTIONS.indexOf(s.frameRate||0)+1)%RATE_OPTIONS.length];configureQuality();persist();showPanel('settings');return}if(a==='showFps'){s.showFps=!s.showFps;fpsMonitor.hidden=!s.showFps;fpsMonitor.textContent=perfText();persist();showPanel('settings');return}if(a==='update'&&pendingUpdate){persist();if(!saveRepository.save(s)){toast('Não foi possível salvar. Atualização cancelada.');return}applyUpdate=true;pendingUpdate.postMessage('ACTIVATE_UPDATE');return}if(a==='quality'||a==='graphics'){nextQuality();showPanel('settings');return}if(a==='music'){s.music=!s.music;if(s.music)gameAudio.resumeFromGame();syncAmbience();persist();showPanel('settings');return}if(a==='resumeAudio'){gameAudio.resumeFromGame();toast('Áudio reativado. Confira os volumes.');return}if(a==='testAudio'){gameAudio.resumeFromGame();if(!s.sound||s.effectsVolume===0){toast('Ligue os efeitos e aumente o volume para testar.');return}sfx('bell');toast('Teste de áudio: sino escolar.');return}if(['dialog','calendar','payroll','decor','backup','map','settings'].includes(a)){showPanel(a);return}
  if(a==='cloudsave'||a==='cloudload'){manageCloud(a);return}if(a==='export'){persist();downloadSnapshot(s);toast('Cópia exportada.');return}if(a==='import'){let f=$('save-file');f.onchange=async()=>{try{let file=f.files[0];if(!file)return;if(file.size>220000)throw Error('Arquivo muito grande.');let value=validateSnapshot(JSON.parse(await file.text()));if(confirm('Restaurar este progresso? A cópia local atual será substituída.'))restoreSnapshot(value)}catch(e){toast(e.message||'Arquivo inválido.')}};f.click();return}
  if(a==='install'){if(installEvent){installEvent.prompt();installEvent=null}else toast('No menu do navegador, escolha Adicionar à tela inicial.');return}if(a==='ambience'){s.ambience=s.ambience===false;syncAmbience();persist();showPanel('settings');return}
  if(a.startsWith('support:')){let id=selectedPerson,npc=npcState.find(n=>n.id===id);if(!npc||dist(p,npc)>1.9||!isOnDuty(s,id)){closePanel();toast('Aproxime-se para conversar.');return}if(meetNeed(s,id,a.slice(8),npcStats(s,id))){workCredit(s);dirty=true;persist();showPanel('dialog',id);toast('Kátia ajudou '+npc.name+'!')}else toast('Aguarde um pouco ou verifique a mochila.');return}
@@ -699,20 +699,61 @@ async function boot(){
   syncLoop()
  }catch(e){console.error(e);loadingFailure('Não foi possível iniciar o cenário.')}
 }
-let pendingUpdate=null,updateRegistration=null;
+let pendingUpdate=null,updateRegistration=null,noticeEpoch=0;
+function setPendingUpdate(worker){
+ if(pendingUpdate===worker)return;
+ pendingUpdate=worker;
+ $('settings').classList.toggle('update-ready',!!worker);
+ $('settings').setAttribute('aria-label',worker?'Configurações — atualização disponível':'Configurações');
+ if(worker)toast('Atualização disponível. Abra Configurações para aplicar.');
+ if(modal==='settings')showPanel('settings');
+}
+async function publishedRelease(){
+ try{const res=await fetch(new URL('version.json',location.href),{cache:'no-store'});if(res.ok)return (await res.json()).version}catch{}
+ return null;
+}
+async function inspectWaiting(published=null,manual=false){
+ const worker=updateRegistration?.waiting,epoch=++noticeEpoch;
+ if(!worker){setPendingUpdate(null);return 'none'}
+ const version=await queryWorkerVersion(worker);
+ if(epoch!==noticeEpoch||worker!==updateRegistration?.waiting)return 'changed';
+ const kind=updateKind(GAME_VERSION,version,published);
+ setPendingUpdate(kind==='newer'?worker:null);
+ // Already running this exact game: finish only the offline cache, no reload.
+ if(kind==='same-cache'&&manual){
+  persist();if(saveRepository.save(s))worker.postMessage('ACTIVATE_UPDATE');
+ }
+ return kind;
+}
 async function checkUpdate(manual=false){
- if(manual){try{let res=await fetch(new URL('version.json',location.href),{cache:'no-store'});if(res.ok){let published=(await res.json()).version;if(isNewerVersion(published,GAME_VERSION)){if(!confirm('Versão publicada: '+published+'. Salvar progresso e atualizar agora?'))return;persist();if(!saveRepository.save(s)){toast('Não foi possível salvar. Atualização cancelada.');return}try{await updateRegistration?.update()}catch{}let url=new URL('./',location.href);url.searchParams.set('_v',published);location.href=url.href;return}}}catch{}}
- if(!updateRegistration){if(manual)toast('Atualização indisponível neste navegador.');return}
- try{await updateRegistration.update();if(manual){if(updateRegistration.waiting||pendingUpdate)toast('Nova versão disponível. Abra Configurações para atualizar.');else if(updateRegistration.installing)toast('Baixando nova versão…');else toast('Nenhuma atualização disponível neste endereço.')}}catch{if(manual)toast('Não foi possível verificar. Confira a conexão.')}
+ const published=manual?await publishedRelease():null;
+ if(manual&&isNewerVersion(published,GAME_VERSION)){
+  if(!confirm('Versão publicada: '+published+'. Salvar progresso e atualizar agora?'))return;
+  persist();if(!saveRepository.save(s)){toast('Não foi possível salvar. Atualização cancelada.');return}
+  try{await updateRegistration?.update()}catch{}
+  const url=new URL('./',location.href);url.searchParams.set('_v',published);location.href=url.href;return;
+ }
+ if(!updateRegistration){if(manual)toast(published===GAME_VERSION?'Você já está na versão atual.':'Atualização indisponível neste navegador.');return}
+ try{
+  await updateRegistration.update();
+  const kind=await inspectWaiting(published,manual);
+  if(manual){
+   if(kind==='newer')toast('Nova versão disponível. Abra Configurações para atualizar.');
+   else if(published===GAME_VERSION||kind==='same-cache')toast('Você já está na versão '+GAME_VERSION+'.');
+   else if(updateRegistration.installing)toast('Verificando cache offline…');
+   else if(published)toast('Nenhuma versão mais recente neste endereço.');
+   else toast('Não foi possível confirmar a versão publicada. Confira a conexão.');
+  }
+ }catch{if(manual)toast(published===GAME_VERSION?'Você já está na versão atual.':'Não foi possível verificar. Confira a conexão.')}
 }
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
  navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
   updateRegistration=reg;
-  const notice=()=>{if(reg.waiting&&pendingUpdate!==reg.waiting){pendingUpdate=reg.waiting;$('settings').classList.add('update-ready');$('settings').setAttribute('aria-label','Configurações — atualização disponível');toast('Atualização disponível. Abra Configurações para aplicar.');if(modal==='settings')showPanel('settings')}};
+  const notice=()=>{void inspectWaiting()};
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
   notice();reg.addEventListener('updatefound',()=>reg.installing?.addEventListener('statechange',notice));
  }).catch(()=>{});
- navigator.serviceWorker.addEventListener('controllerchange',()=>{if(applyUpdate){persist();location.href=new URL('./',location.href).href}});
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(applyUpdate){persist();location.href=new URL('./',location.href).href}else setPendingUpdate(null)});
 }
 let applyUpdate=false;
 boot();

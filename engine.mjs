@@ -142,11 +142,23 @@ export class SoftwareRenderer{
  groundAt(x,y){return Renderer.prototype.groundAt.call(this,x,y)}
  setStatic(m){this.static=chunkMesh(m.data);this.cacheKey='';this.staticView=null}
  staticShade(chunk,night,key){if(chunk.shadeKey===key&&chunk.shades)return chunk.shades;let data=chunk.data,colors=new Uint32Array(data.length/27);for(let i=0;i<data.length;i+=27){let nx=(data[i+3]+data[i+12]+data[i+21])/3,ny=(data[i+4]+data[i+13]+data[i+22])/3,nz=(data[i+5]+data[i+14]+data[i+23])/3;colors[i/27]=this.triangleColor(data,i,nx,ny,nz,night)}chunk.shadeKey=key;chunk.shades=colors;return colors}
- triangleColor(data,i,nx,ny,nz,night){let diffuse=Math.max(0,-nx*.43+ny*.72+nz*.55),light=.64+.16*Math.max(ny,0)+.25*diffuse,local=night>0?localLight((data[i]+data[i+9]+data[i+18])/3,(data[i+1]+data[i+10]+data[i+19])/3,(data[i+2]+data[i+11]+data[i+20])/3,this.lights):{power:0,emit:0},rgb=nightTint(data[i+6]*light*1.04,data[i+7]*light*1.02,data[i+8]*light,night,local.power,local.emit),r=Math.round(rgb[0]*255),g=Math.round(rgb[1]*255),bl=Math.round(rgb[2]*255);return (255<<24)|(bl<<16)|(g<<8)|r}
+ triangleColor(data,i,nx,ny,nz,night){
+  const diffuse=Math.max(0,-nx*.43+ny*.72+nz*.55),light=.64+.16*Math.max(ny,0)+.25*diffuse;
+  const red=data[i+6]*light*1.04,green=data[i+7]*light*1.02,blue=data[i+8]*light;
+  // Daytime needs neither local-light allocations nor an RGB array.
+  if(!night)return (255<<24)|(Math.round(clamp(blue,0,1)*255)<<16)|(Math.round(clamp(green,0,1)*255)<<8)|Math.round(clamp(red,0,1)*255);
+  const local=localLight((data[i]+data[i+9]+data[i+18])/3,(data[i+1]+data[i+10]+data[i+19])/3,(data[i+2]+data[i+11]+data[i+20])/3,this.lights);
+  const rgb=nightTint(red,green,blue,night,local.power,local.emit),r=Math.round(rgb[0]*255),g=Math.round(rgb[1]*255),bl=Math.round(rgb[2]*255);return (255<<24)|(bl<<16)|(g<<8)|r
+ }
+
  raster(data,night,colors,depths,shades=null,rects=null){let rx=this.right,up=this.up,v=this.view,tx=this.target[0],ty=this.target[1],tz=this.target[2],W=this.canvas.width,H=this.canvas.height,hw=W/2,hh=H/2,kx=hw/this.halfW,ky=hh/this.half;
  const X=(x,y,z)=>hw+((x-tx)*rx[0]+(y-ty)*rx[1]+(z-tz)*rx[2])*kx,Y=(x,y,z)=>hh-((x-tx)*up[0]+(y-ty)*up[1]+(z-tz)*up[2])*ky,Z=(x,y,z)=>x*v[0]+y*v[1]+z*v[2];
  for(let i=0;i<data.length;i+=27){let x=data[i],y=data[i+1],z=data[i+2],x1=data[i+9],y1=data[i+10],z1=data[i+11],x2=data[i+18],y2=data[i+19],z2=data[i+20];let nx=(data[i+3]+data[i+12]+data[i+21])/3,ny=(data[i+4]+data[i+13]+data[i+22])/3,nz=(data[i+5]+data[i+14]+data[i+23])/3;if(nx*v[0]+ny*v[1]+nz*v[2]<-.05)continue;
  let ax=X(x,y,z),ay=Y(x,y,z),bx=X(x1,y1,z1),by=Y(x1,y1,z1),cx=X(x2,y2,z2),cy=Y(x2,y2,z2),az=Z(x,y,z),bz=Z(x1,y1,z1),cz=Z(x2,y2,z2);let minX=Math.max(0,Math.floor(Math.min(ax,bx,cx))),maxX=Math.min(W-1,Math.ceil(Math.max(ax,bx,cx))),minY=Math.max(0,Math.floor(Math.min(ay,by,cy))),maxY=Math.min(H-1,Math.ceil(Math.max(ay,by,cy)));if(maxX<minX||maxY<minY)continue;
+ if(rects?.length){
+  let intersects=false;for(const r of rects)if(maxX>=r.x0&&minX<=r.x1&&maxY>=r.y0&&minY<=r.y1){intersects=true;break}
+  if(!intersects)continue;
+ }
  let divisor=(by-cy)*(ax-cx)+(cx-bx)*(ay-cy);if(Math.abs(divisor)<.025)continue;let inv=1/divisor,du=(by-cy)*inv,dv=(cy-ay)*inv,dyu=(cx-bx)*inv,dyv=(ax-cx)*inv;
  let color=shades?shades[i/27]:this.triangleColor(data,i,nx,ny,nz,night);
  for(let r=0;r<(rects?.length||1);r++){let clip=rects?.[r],l=clip?Math.max(minX,clip.x0):minX,rr=clip?Math.min(maxX,clip.x1):maxX,top=clip?Math.max(minY,clip.y0):minY,bottom=clip?Math.min(maxY,clip.y1):maxY;if(l>rr||top>bottom)continue;
@@ -190,6 +202,7 @@ export class SoftwareRenderer{
   const W=this.canvas.width,H=this.canvas.height,sx=W/this.width,sy=H/this.height;
   let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
   const include=(l,t,r,b)=>{left=Math.min(left,l);top=Math.min(top,t);right=Math.max(right,r);bottom=Math.max(bottom,b)};
+  if(data.length>81000)return {x0:0,y0:0,x1:W-1,y1:H-1};
   if(data.length){
    let x0=Infinity,y0=Infinity,z0=Infinity,x1=-Infinity,y1=-Infinity,z1=-Infinity;
    for(let i=0;i<data.length;i+=9){let x=data[i],y=data[i+1],z=data[i+2];x0=Math.min(x0,x);y0=Math.min(y0,y);z0=Math.min(z0,z);x1=Math.max(x1,x);y1=Math.max(y1,y);z1=Math.max(z1,z)}
