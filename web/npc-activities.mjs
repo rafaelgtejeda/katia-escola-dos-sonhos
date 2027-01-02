@@ -47,9 +47,11 @@ export function recreationPlan(n,s,w){
  if(w.area!=='campus')return [step(pick(w,'lesson','books','exit')||n.home,'Brincando com jogos tranquilos no recreio coberto','chat',5),step(pick(w,'books','lesson','exit')||n.home,'Lendo com colegas no recreio coberto','read',5)];
  const court=surfaceGoal(w,'court','npc-court'),play=surfaceGoal(w,'playground','npc-playground'),rest=pick(w,'rest','classroom','library')||n.home;
  // Alternating cohorts distribute children across the actual available play spaces.
- const choice=(i+s.day+Math.floor((p.start||0)/60))%3;
+ const round=Math.max(0,Math.floor(n.recreationRound||0));
+ const choice=(i+s.day+Math.floor((p.start||0)/60)+round)%3;
+ const playKind=round%3===0?(i%2?'rope':'sand'):round%3===1?(i%2?'sand':'rope'):'hop';
  let first=choice===0&&court?step(court,'Jogando bola na quadra durante o recreio','ball',6):
-  choice===1&&play?step(play,'Brincando no parquinho durante o recreio',i%2?'rope':'sand',6):
+  choice===1&&play?step(play,'Brincando no parquinho durante o recreio',playKind,6):
   choice===2?step(rest,'Conversando no recreio','chat',5):
   court?step(court,'Jogando bola na quadra durante o recreio','ball',6):
   play?step(play,'Brincando no parquinho durante o recreio','rope',6):step(rest,'Brincando no recreio','hop',5);

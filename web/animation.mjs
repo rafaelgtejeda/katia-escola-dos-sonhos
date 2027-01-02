@@ -20,3 +20,12 @@ export function panoramaHalf(w,d,yaw,pitch,aspect){
  const a=Math.abs(Math.cos(yaw)),b=Math.abs(Math.sin(yaw));
  return Math.max((a*w+b*d)/2/Math.max(.25,aspect),(b*w+a*d)*Math.sin(pitch)/2+3.2)/.79
 }
+
+// Sample the same fixed tick as position. Gait wraps forward at one full stride;
+// heading takes the shortest arc even when crossing +/- PI.
+export function sampleActorPose(previous,current,alpha){
+ const t=Math.max(0,Math.min(1,Number.isFinite(alpha)?alpha:1));
+ const delta=Math.atan2(Math.sin(current.angle-previous.angle),Math.cos(current.angle-previous.angle));
+ const stride=(current.gait-previous.gait+1)%1;
+ return {angle:previous.angle+delta*t,gait:(previous.gait+stride*t)%1};
+}

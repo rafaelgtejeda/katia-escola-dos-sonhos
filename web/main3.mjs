@@ -12,7 +12,7 @@ import {CITY_RULES,CITY_SPAWN,CITY_ROOMS,DRESSES,cityState,cityScene,isCityScene
 import {collectionReady,stationaryTime,collectionMovement,collectionBlocked,collectionContext} from './collection.mjs';
 import {GAME_VERSION,RELEASE_DESCRIPTION,isNewerVersion} from './version.mjs';
 import {journal,missionState,syncMissions,pinnedMission,personalMissionFocus,pinMission,claimMission,delegateMission,eligibleWorkers,missionTitle,SEASONS,missionEvent} from './mission-engine.mjs';
-import {beginEncounter,stepEncounter,encounterFrame,ease,advanceBenchGaze} from './couple-animation.mjs';
+import {beginEncounter,stepEncounter,encounterFrame,encounterApproach,advanceBenchGaze} from './couple-animation.mjs';
 import {EXPANSION,EXPANSION_ROOMS,expansionStatus,campusBounds,hasExpansionRoom,canExpand,expandCampus,canBuildExpansion,buildExpansionRoom,expansionComplete,claimExpansion} from './expansion.mjs';
 import {careNeed,actionableNeed,completeNeed,finishPupilActivity,routineLocation} from './routines.mjs';
 import {startReport,currentReport,closeReport,CASH_CATEGORIES} from './management.mjs';
@@ -35,7 +35,7 @@ import {operations,periodAt,weatherAt,PERIODS,personnel,PRIORITY_NAMES,setPriori
 import {Renderer,SoftwareRenderer,Mesh,route,lerp,rgb,uniformTint,spriteProjection} from './engine.mjs';
 import {makeWorld,character,crown,wavingFlag} from './world.mjs';
 import {SLEEP_ATLAS,COUPLE_ATLAS,COUPLE_MOTION,coupleMotionFrame,restBreath,sleepingSprite,coupleBedSprite,restCamera,snapBedYaw} from './bed-sprites.mjs';
-import {advanceGait,gaitFrame,facingEight,panoramaHalf} from './animation.mjs';
+import {advanceGait,gaitFrame,facingEight,panoramaHalf,sampleActorPose} from './animation.mjs';
 import {bindFloatingJoystick} from './joystick.mjs';
 import {createNPCs,tickNPCGroup,npcStats,motivateNPC,STUDENTS,npcVisible,npcPresent} from './npc.mjs';
 import {UPGRADES,ITEMS,OUTFITS,OUTFIT_NAMES,CAMPUSES,STAFF,EVENTS,QUESTS,BADGES,DEFAULT,total,money,recyclingValue,addItem,recycle,cook,serve,organize,buy,progress,campusBuildings,reputation,unlockCampus,changeCampus,hireStaff,staffWork,canHire,resourceAvailable,resourceLevel,completeStaffTask,gardenIncome,resumeLocation,ingredientSource,mealServiceArea,MAX_BAG,upgradeBag,discardItem} from './model.mjs';
@@ -57,8 +57,8 @@ const outside=()=>area==='campus'||area==='city';
 const mobile=()=>innerWidth<700||matchMedia('(pointer:coarse)').matches;
 let quality=makeQuality(mobile(),false,s.graphics==='light'?'eco':s.quality||'auto',s.frameRate||0),realFps=0,collision=null,sceneRevision=0,nearId=null,lightFocus=null,aiCarry=0;
 const pacer=new FramePacer(),stepper=new FixedStepper(),poses=new PoseCache(),frameStats=new FrameStats(),callbackStats=new CallbackDiagnostics();
-const motion=new MotionTrack(p);let renderP={...p};
-function snapMotion(){motion.snap(p);renderP={...p}}
+const motion=new MotionTrack(p);let renderP={...p},previousPose={angle,gait:0};
+function snapMotion(){motion.snap(p);renderP={...p};previousPose={angle,gait}}
 const gameLoop=new GameLoop(frame);
 function syncLoop(){gameLoop.setMode(!started||paused||document.hidden?'off':modal?'menu':'play')}
 let profileRenderer=null,profileAngle=0,npcLabels=new Map(),lastLevel=s.level,gait=0;
@@ -230,7 +230,9 @@ function interact(n){if(!n||loveScene||busTrip||gymSession||restScene)return;if(
  if(n.kind==='lesson'){let reward=recordLesson(s,area,n);if(!reward){toast('Atividade em andamento, aguarde alguns segundos.');return}workCredit(s);feedback('Atividade concluída!','+'+reward+' 🪙')}
  persist()}
 function startLove(){if(!world.rafaelBenchOccupied||loveScene||restScene||!onBench(s.minutes)){toast('Rafael está a caminho de casa.');return}const status=loveStatus(s);if(status.cooldown){toast('Próximo encontro em '+timeLabel(status.cooldown)+'.');return}clearMove();floating?.cancel();joy={x:0,z:0};keys={};hold=false;loveEncounter=chooseLoveMoment(s,weatherAt(s.day).id);lovePhase=0;loveScene=LOVE.encounter;interruptCollection();if(coupleArt){let seat=world.romanceBench.katia;coupleEncounter=beginEncounter(p,{x:seat.x,z:world.romanceBench.z+1.05})}nearest();}
-function tickLove(dt){if(!loveScene)return;loveScene=Math.max(0,loveScene-dt);if(coupleEncounter){let f=stepEncounter(coupleEncounter,dt*4.42/LOVE.encounter);if(f.pose==='align'){let e=ease(f.progress);let q={x:lerp(coupleEncounter.from.x,coupleEncounter.to.x,e),z:lerp(coupleEncounter.from.z,coupleEncounter.to.z,e)};if(!isSolid(q.x,q.z)){p=q;angle=0}}}
+function tickLove(dt){if(!loveScene)return;loveScene=Math.max(0,loveScene-dt);if(coupleEncounter){const wasAlign=encounterFrame(coupleEncounter).pose==='align';const f=stepEncounter(coupleEncounter,dt*4.42/LOVE.encounter);
+ if(wasAlign||f.pose==='align'){const next=encounterApproach(coupleEncounter,p,(a,b)=>segmentFree(a,b,isSolid));p=next.position;walking=next.walking;gait=advanceGait(gait,next.distance);if(next.angle!==null)angle=next.angle;if(next.done){walking=false;angle=0}}
+ else walking=false;}
  if(loveScene<.001){loveScene=0;coupleEncounter=null;const result=completeLoveEncounter(s,loveEncounter);loveEncounter=null;lovePhase=-1;if(result){missionEvent(s,'romance');dirty=true;sfx('reward');toast((result.milestone?result.milestone.bond+'! ':'')+'Força do Amor ativada! +50% por 1 minuto.');persist()}nearest();return}
  const phase=loveScene>3.5?0:loveScene>1.5?1:2;if(phase!==lovePhase){lovePhase=phase;nearest()}
 }
@@ -240,7 +242,7 @@ function nearest(){near=null;let d=Infinity;for(let n of world.nodes){let distan
  if(journey){title='Indo: '+journey.label;sub='Toque para cancelar a rota';ico='📍'}if(loveScene){title=loveEncounter?.title||'Momento com Rafael';sub=loveCaption(loveEncounter,loveScene);ico='❤️'}if(busTrip){[title,sub]=busStatus(busPhase(busTrip),busTrip.destination);ico='🚌'}if(gymSession){[title,sub]=workoutStatus(gymSession,gymVisual);ico='🏋️'}$('action').disabled=busTrip?true:gymSession?gymSession.cancelled||gymSession.completed:journey?false:!actionable||!!loveScene||(near.kind==='romance'&&!!loveStatus(s).cooldown)||(near?.kind==='collect'&&!mayCollect(near,true))||(near?.kind==='cityRest'&&!canSleep(s));if($('action-title').textContent!==title)$('action-title').textContent=title;if($('action-sub').textContent!==sub)$('action-sub').textContent=sub;if($('action-icon').textContent!==ico)$('action-icon').textContent=ico }
 $('action').onclick=()=>{if(busTrip)return;if(gymSession){stopGym();return}if(journey){cancelJourney();return}if(activeNear()&&!hold){if(near.kind==='collect'&&total(s)>=s.capacity)showPanel('bag');else interact(near)}};$('action').onpointerdown=e=>{if(!journey&&activeNear()?.kind==='collect'&&mayCollect(near,true)){hold=near.id;lastAuto=0;$('action').setPointerCapture(e.pointerId)}};$('action').onpointerup=$('action').onpointercancel=$('action').onlostpointercapture=()=>{hold=false};
 let nextNear=0;
-function move(dt){if(busTrip||gymSession||restScene)return;if(modal||loveScene){walking=false;stationary=0;hold=false;clearCollectionFeedback();return}if(targetNode?.kind==='encourage'){let person=npcState.find(n=>n.id===targetNode.npcId);if(person&&moveTarget&&dist(person,moveTarget)>1.15){let n={...targetNode,x:person.x,z:person.z};setTarget({x:n.x,z:n.z},n)}}let prev={...p};let sx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0)+joy.x,sz=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0)+joy.z;
+function move(dt){if(busTrip||gymSession||restScene)return;if(modal||loveScene){if(!loveScene)walking=false;stationary=0;hold=false;clearCollectionFeedback();return}if(targetNode?.kind==='encourage'){let person=npcState.find(n=>n.id===targetNode.npcId);if(person&&moveTarget&&dist(person,moveTarget)>1.15){let n={...targetNode,x:person.x,z:person.z};setTarget({x:n.x,z:n.z},n)}}let prev={...p};let sx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0)+joy.x,sz=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0)+joy.z;
  let dx=0,dz=0;if(sx||sz){journey=null;path=[];targetNode=null;moveTarget=null;let m=Math.max(1,Math.hypot(sx,sz));sx/=m;sz/=m;dx=(sx*Math.cos(renderer.yaw)+sz*Math.sin(renderer.yaw));dz=(-sx*Math.sin(renderer.yaw)+sz*Math.cos(renderer.yaw))}
  else if(path.length){let q=path[0],d=dist(p,q);if(d<.08){path.shift();if(!path.length){let n=targetNode;clearMove();if(n)arriveNode(n);return}}if(path.length){let q=path[0],d=dist(p,q);dx=(q.x-p.x)/Math.max(d,.01);dz=(q.z-p.z)/Math.max(d,.01)}}
  let boost=loveStatus(s).multiplier*(fitnessActive(s)?CITY_RULES.fitnessBoost:1),speed=3.6*boost*(rested(s)?NIGHT.boost:1);if(path.length===1)speed=Math.min(speed,Math.max(1,dist(p,path[0])*6)*boost);let acc=1-Math.exp(-dt*(dx||dz?15:19));velocity.x=lerp(velocity.x,dx*speed,acc);velocity.z=lerp(velocity.z,dz*speed,acc);if(path.length&&!(sx||sz)){let q=path[0],d=dist(p,q),step=Math.min(d,speed*dt);velocity.x=dx*step/dt;velocity.z=dz*step/dt}let nx=p.x+velocity.x*dt,nz=p.z+velocity.z*dt;if((dx||dz)&&!path.length)for(let n of npcState){if(!npcPresent(s,n))continue;let ax=nx-n.x,az=nz-n.z,d=Math.hypot(ax,az);if(d<.5&&d>.001){let k=Math.min(.5-d,dt*1.4);let x=nx+ax/d*k,z=nz+az/d*k;if(!isSolid(x,z)){nx=x;nz=z}}}if(!isSolid(nx,p.z))p.x=nx;else velocity.x=0;if(!isSolid(p.x,nz))p.z=nz;else velocity.z=0;let distance=dist(p,prev);walking=distance>dt*.18;if(walking){let old=gait;gait=advanceGait(gait,distance);if(gaitFrame(old)!==gaitFrame(gait)&&gaitFrame(gait)%2===0)sfx('step')}if(walking){let desired=Math.atan2(velocity.x,velocity.z),diff=Math.atan2(Math.sin(desired-angle),Math.cos(desired-angle));angle+=diff*Math.min(1,dt*15)}
@@ -340,13 +342,13 @@ function outfitArt(d,angle,pose='idle',step=0){
 }
 
 const rafaelSeated=new Image(),katiaSeated=new Image();rafaelSeated.src='assets/rafael-seated.webp';katiaSeated.src='assets/katia-seated.webp';
-let compass=0;function katiaSprite(){compass=facingEight(angle,renderer.yaw,compass);const walkCol=Math.floor(compass/2);let o=s.outfit?rgb(OUTFITS[s.outfit]||OUTFITS[0]):null,at={x:renderP.x,z:renderP.z,height:gymVisual?2.48*gymVisual.scale:busTrip&&busVisual?.elevation>0?2.48-busVisual.elevation*.40:2.48,baseY:.07+groundOffset(world,renderP)+(busVisual?.elevation||0)+(gymVisual?.height||0),outfit:o};
+let compass=0;function katiaSprite(){const pose=busTrip||gymSession?{angle,gait}:sampleActorPose(previousPose,{angle,gait},stepper.carry/stepper.step);compass=facingEight(pose.angle,renderer.yaw,compass);const walkCol=Math.floor(compass/2);let o=s.outfit?rgb(OUTFITS[s.outfit]||OUTFITS[0]):null,at={x:renderP.x,z:renderP.z,height:gymVisual?2.48*gymVisual.scale:busTrip&&busVisual?.elevation>0?2.48-busVisual.elevation*.40:2.48,baseY:.07+groundOffset(world,renderP)+(busVisual?.elevation||0)+(gymVisual?.height||0),outfit:o};
  const dress=activeDress(s);
- const art=gymVisual?outfitArt(SPORTSWEAR,compass,gymVisual.pose,gaitFrame(gait)):outfitArt(dress,compass,walking?'walk':'idle',gaitFrame(gait));
+ const art=gymVisual?outfitArt(SPORTSWEAR,compass,gymVisual.pose,gaitFrame(pose.gait)):outfitArt(dress,compass,walking?'walk':'idle',gaitFrame(pose.gait));
  if(art)return {...at,...art,height:gymVisual?2.48:at.height};
- if(compass%2&&diagonalReady){let d=Math.floor(compass/2);if(!walking&&diagonalIdleReady)return {...at,image:diagonalIdle,cols:2,rows:2,col:d%2,row:Math.floor(d/2)};return {...at,image:diagonalImage,cols:4,rows:4,col:d,row:walking?gaitFrame(gait):1}}
+ if(compass%2&&diagonalReady){let d=Math.floor(compass/2);if(!walking&&diagonalIdleReady)return {...at,image:diagonalIdle,cols:2,rows:2,col:d%2,row:Math.floor(d/2)};return {...at,image:diagonalImage,cols:4,rows:4,col:d,row:walking?gaitFrame(pose.gait):1}}
  if(!walking&&idleReady)return {...at,image:idleImage,cols:4,rows:1,col:walkCol,row:0};
- if(spriteReady)return {...at,image:spriteImage,cols:4,rows:4,col:walkCol,row:walking?gaitFrame(gait):1};
+ if(spriteReady)return {...at,image:spriteImage,cols:4,rows:4,col:walkCol,row:walking?gaitFrame(pose.gait):1};
  return {...at,image:fallbackImage,cols:1,rows:1,col:0,row:0}}
 const coupleImages=Object.fromEntries(['forward','waiting','lower','lean','sitting'].map(key=>{let img=new Image();img.src=key==='forward'?'assets/couple-forward-v10.webp':'assets/couple-'+key+'.webp';return [key,img]}));
 function coupleCombined(){return !!(coupleArt&&coupleEncounter&&['lower','lean','sitting'].includes(encounterFrame(coupleEncounter).pose))}
@@ -450,7 +452,7 @@ function tickRest(dt){
 }
 $('rest-skip').onclick=finishRest;
 function simulate(dt){
- motion.begin(p);if(restScene)return
+ motion.begin(p);previousPose={angle,gait};if(restScene)return
  if(busTrip)tickTransit(dt);else if(gymSession)tickGym(dt);else{tickLove(dt);move(dt)}
  updateNPC(dt);const bench=world.romanceBench,node=world.nodes.find(n=>n.kind==='romance');benchGaze=advanceBenchGaze(benchGaze,p,bench&&node?{...node,benchX:bench.x,benchZ:bench.z}:null,dt,!!loveScene);
  clockCarry+=dt*4;while(clockCarry>=1){clockCarry--;advanceGameMinute()}

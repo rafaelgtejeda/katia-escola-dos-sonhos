@@ -173,3 +173,15 @@ interações e colisões. `npcMotionSample` interpola posição, ângulo pelo me
 arco e distância acumulada no passo de IA de 50 ms; o mesmo resultado alimenta
 sprite, sombra e acessórios. O estado de jogo e os atlas não são modificados
 pela amostragem visual. `tests/npc-motion-v11.mjs` cobre estes contratos.
+
+### Amostragem e movimento visual (11.0 beta.4)
+
+`spriteSampleAxis` prepara índices de texels e fração bilinear. Para sprites
+sem deformação, `samplePreparedSprite` usa uma coluna preparada por pixel X
+e uma linha por pixel Y; a composição premultiplicada permanece exata. O
+sampler escalar é mantido para a respiração animada. A rejeição no WebGL usa
+a silhueta projetada completa antes de qualquer upload de textura.
+`sampleActorPose` usa o mesmo alpha de posição do jogador, interpola ângulo
+pelo menor arco e passada circular. `encounterApproach` conclui a aproximação
+à âncora do banco com a função de colisão do mundo. Recreação alterna a cada
+ciclo finalizado sem criar um prêmio adicional ou mudar o save.

@@ -34,6 +34,8 @@ export function exposedRects(w,h,dx,dy){
 // Shift color and depth identically. Typed-array copyWithin safely handles overlap.
 export function scrollBuffer(buffer,w,h,dx,dy,empty){
  if(Math.abs(dx)>=w||Math.abs(dy)>=h){buffer.fill(empty);return}
+ // A vertical-only pan is a contiguous move, not H separate copy calls.
+ if(!dx){if(dy>0){buffer.copyWithin(dy*w,0,(h-dy)*w);buffer.fill(empty,0,dy*w)}else if(dy<0){buffer.copyWithin(0,-dy*w,h*w);buffer.fill(empty,(h+dy)*w)}return}
  const first=dy>0?h-1:0,last=dy>0?-1:h,step=dy>0?-1:1;
  const left=Math.max(0,dx),right=Math.min(w,w+dx),srcLeft=left-dx;
  for(let y=first;y!==last;y+=step){
@@ -77,4 +79,22 @@ export function atlasUVBounds(width,height,cols,rows,col,row){
  };
  const [u0,u1]=axis(width,cols,col),[v0,v1]=axis(height,rows,row);
  return {u0,u1,v0,v1};
+}
+
+
+// Non-deforming sprites have invariant horizontal samples across the entire
+// projected rectangle. Split coordinate preparation from the same four taps.
+// The scalar sampler remains authoritative for breathing/deformed sprites.
+export function spriteSampleAxis(value,min,max){
+ const x=Math.max(min,Math.min(max,value)),i=Math.floor(x);
+ return {i,j:Math.min(max,i+1),f:x-i};
+}
+export function samplePreparedSprite(src,stride,x,y,out){
+ const i00=(y.i*stride+x.i)*4,i10=(y.i*stride+x.j)*4,i01=(y.j*stride+x.i)*4,i11=(y.j*stride+x.j)*4,u=x.f,v=y.f;
+ const a00=src[i00+3],a10=src[i10+3],a01=src[i01+3],a11=src[i11+3];
+ if((a00|a10|a01|a11)===0){out[0]=out[1]=out[2]=out[3]=0;return out}
+ const w00=(1-u)*(1-v)*a00/255,w10=u*(1-v)*a10/255,w01=(1-u)*v*a01/255,w11=u*v*a11/255,a=w00+w10+w01+w11;
+ if(a){const inv=1/a;for(let c=0;c<3;c++)out[c]=(src[i00+c]*w00+src[i10+c]*w10+src[i01+c]*w01+src[i11+c]*w11)*inv}
+ else out[0]=out[1]=out[2]=0;
+ out[3]=a;return out;
 }

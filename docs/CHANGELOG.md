@@ -1,6 +1,14 @@
 # Kátia: Escola dos Sonhos — histórico
 Jogo original de gerenciamento escolar, em português brasileiro.
 
+## 11.0.0-beta.4 — Fluidez e recreação
+
+- CPU reutiliza coordenadas de amostragem dos sprites não deformados, mantendo a operação RGBA idêntica; deslocamentos verticais do cenário usam cópia contígua.
+- WebGL ignora sprites totalmente fora da tela antes de preparar texturas e evita procurar luzes durante o dia.
+- Kátia sincroniza direção e passada com a posição visual; a aproximação ao banco avança a passada pela distância percorrida e completa o último passo no limite da fase.
+- Turmas alternam quadra, parquinho e convivência ao concluir ciclos de recreio, incluindo corda, areia e pulos. Horário, colisões e recompensas continuam nos sistemas existentes.
+- Sem troca de atlas, resolução ou formato de save. FPS de dispositivo continua pendente.
+
 ## 11.0.0-beta.3 — Movimento e presença dos NPCs
 
 - Posição, orientação e fase de caminhada são amostradas no mesmo relógio de IA.

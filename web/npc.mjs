@@ -100,7 +100,7 @@ function tickCommercial(n,s,w,dt,solid,neighbors){
  startStep(n,task(node,role==='Atendente'?'Organizando a loja':role==='Instrutor'?'Orientando os exercícios':role==='Cliente'?'Escolhendo vestidos':role==='Aluna da academia'?'Fazendo exercícios':'Passeando pela cidade',5,activity),w,solid,neighbors);
 }
 export function tickNPC(n,s,w,dt,solid,onComplete=()=>{},neighbors=[]){
- if(n.student){const key=routineKey(s),scene=pupilScene(s,n.id);if(n.routineKey!==key||n.routineScene!==scene){releaseDestination(n);n.routineKey=key;n.routineScene=scene;n.steps=[];n.path=[];n.phase='choose';n.wait=0;n.resting=false;n.need=null;n.cargo=null;n.walking=false}}
+ if(n.student){const key=routineKey(s),scene=pupilScene(s,n.id);if(n.routineKey!==key||n.routineScene!==scene){releaseDestination(n);n.routineKey=key;n.routineScene=scene;n.recreationRound=0;n.steps=[];n.path=[];n.phase='choose';n.wait=0;n.resting=false;n.need=null;n.cargo=null;n.walking=false}}
  if(!npcVisible(s,n)){
   releaseDestination(n);n.steps=[];n.path=[];n.phase='choose';n.walking=false;n.wait=0;n.resting=false;n.need=null;n.cargo=null;n.wasVisible=false;
   n.status=n.student&&pupilScene(s,n.id)?'Em '+pupilSceneLabel(s,n.id):n.cityActor?'Estabelecimento fechado':isAbsent(s,n.id)?'Ausente hoje':'Fora do expediente';return
@@ -129,7 +129,7 @@ export function tickNPC(n,s,w,dt,solid,onComplete=()=>{},neighbors=[]){
   if(n.step.cargo)n.cargo=n.step.cargo;
   const peer=neighbors.find(o=>o.id&&o.id!==n.id&&dist(n,o)<3)?.id;
   if(n.resting){const kind=n.need||'rest',result=completeNeed(s,n.id,st,kind,peer);if(result.done)onComplete(n,result.reward);n.need=null;n.resting=false;n.phase='choose';n.wait=result.done?.5:5;n.status=result.done?'Pausa concluída':kind==='meal'?'Aguardando merenda':'Aguardando próxima pausa';return}
-  if(!n.steps.length){if(n.student){const result=finishPupilActivity(s,n.id,st,peer);if(result.done)onComplete(n,result.reward)}else{let value=scheduledWork(s,n.id,n.cargo);st.energy=Math.min(100,st.energy+personnel(s,n.id).training*3);if(value)recordAction(s,n.id);onComplete(n,value)}n.cargo=null;n.wait=1.5;n.status=(!n.student&&staffBlockReason(s,n.id))||'Tarefa concluída'}
+  if(!n.steps.length){if(n.student){if(periodAt(s.minutes).id==='break'&&w.area==='campus')n.recreationRound=(n.recreationRound||0)+1;const result=finishPupilActivity(s,n.id,st,peer);if(result.done)onComplete(n,result.reward)}else{let value=scheduledWork(s,n.id,n.cargo);st.energy=Math.min(100,st.energy+personnel(s,n.id).training*3);if(value)recordAction(s,n.id);onComplete(n,value)}n.cargo=null;n.wait=1.5;n.status=(!n.student&&staffBlockReason(s,n.id))||'Tarefa concluída'}
   n.phase='choose';n.walking=false;
  }
 }
