@@ -32,3 +32,14 @@ export function stableLabelPosition(point,w,h,viewport,blocked,now,previous=null
  if(now-previous.since<130)return {pos:null,state:previous};
  return {pos,state:{slot,pending:null,since:now}};
 }
+
+// Move labels using a composite transform rather than changing their layout
+// coordinates independently. Preserve the original center anchor.
+export function placeWorldLabel(element,x,y,visible){
+ const a=Math.round(x),b=Math.round(y),display=visible?'flex':'none';
+ if(element.style.display!==display)element.style.display=display;
+ if(visible&&(element._x!==a||element._y!==b)){
+  element._x=a;element._y=b;
+  element.style.transform='translate3d('+a+'px,'+b+'px,0) translate(-50%,-50%)';
+ }
+}
